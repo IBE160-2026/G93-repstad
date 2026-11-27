@@ -19,4 +19,4 @@
 - [ ] 2026-11-27 [tilbakemelding-prd](996-2026-11-27-16-57-15-tilbakemelding-prd.md) — Samkjør obligatorisk forslagstype (FR-8) med UX-reservevisningen uten type i arkitekturfasen, før implementering (PRD §9 spm. 8).
 - [ ] 2026-11-27 [tilbakemelding-prd](996-2026-11-27-16-57-15-tilbakemelding-prd.md) — Kontroller foreløpige lengdegrenser 300/200/15 000 tegn mot testdata og modell (PRD §9 spm. 6).
 - [x] 2026-11-27 [tilbakemelding-prd](996-2026-11-27-16-57-15-tilbakemelding-prd.md) — Vurder å flytte §8.1 og §10.1 til egne filer hvis faglærer fortsatt opplever PRD-en som for lang (ca. 8 500 ord). (løst 2026-11-27: §10.1 flyttet, PRD kortet til ca. 7 800 ord, §8.1 beholdt som hovedkilde)
-- [ ] 2026-11-27 [tilbakemelding-prd](996-2026-11-27-16-57-15-tilbakemelding-prd.md) — Endelig selvstendig gjennomgang av revidert PRD og sporingsfil før godkjenning.
+- [x] 2026-11-27 [tilbakemelding-prd](996-2026-11-27-16-57-15-tilbakemelding-prd.md) — Endelig selvstendig gjennomgang av revidert PRD og sporingsfil før godkjenning. (løst 2026-11-27: PRD-revisjonen er gjennomgått og godkjent av Syvert, committet i c385d43)
