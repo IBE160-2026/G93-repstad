@@ -9,10 +9,14 @@
 - [x] 2026-11-05 [tilbakemelding-product-brief](999-2026-11-05-10-26-05-tilbakemelding-product-brief.md) — Skissere hvordan koblinger, mangler og utkast presenteres i grensesnittet. (løst 2026-11-11, UX-design)
 - [x] 2026-11-05 [tilbakemelding-product-brief](999-2026-11-05-10-26-05-tilbakemelding-product-brief.md) — Repo-plan: testdata i egen mappe, API-nøkkel i `.env` som ikke committes. (løst 2026-11-05)
 - [x] 2026-11-05 [tilbakemelding-product-brief](999-2026-11-05-10-26-05-tilbakemelding-product-brief.md) — Gå videre til PRD (brief oppdatert 2026-11-05) (løst 2026-11-05, PRD ferdigstilt)
-- [ ] 2026-11-05 [prd](998-2026-11-05-11-19-28-prd.md) — Avklare terskel for riktig kravtype (PRD §9 spm. 1) før evalueringen kjøres.
-- [ ] 2026-11-05 [prd](998-2026-11-05-11-19-28-prd.md) — Avklare samlet bestått for øvrige kvalitetsmål ved tre kjøringer (PRD §9 spm. 2) før evalueringen kjøres.
-- [ ] 2026-11-05 [prd](998-2026-11-05-11-19-28-prd.md) — Avklare om T6 teller i samlet bestått (PRD §9 spm. 3) før evalueringen kjøres.
-- [ ] 2026-11-05 [prd](998-2026-11-05-11-19-28-prd.md) — Gruppen må bekrefte foreløpig budsjettramme på 200 kr (PRD §9 spm. 4) før modellvalg.
+- [x] 2026-11-05 [prd](998-2026-11-05-11-19-28-prd.md) — Avklare terskel for riktig kravtype (PRD §9 spm. 1) før evalueringen kjøres. (løst 2026-11-27, PRD §9.1 og §8.1 – [tilbakemelding-prd](996-2026-11-27-16-57-15-tilbakemelding-prd.md))
+- [x] 2026-11-05 [prd](998-2026-11-05-11-19-28-prd.md) — Avklare samlet bestått for øvrige kvalitetsmål ved tre kjøringer (PRD §9 spm. 2) før evalueringen kjøres. (løst 2026-11-27, PRD §9.1 og §8.1 – [tilbakemelding-prd](996-2026-11-27-16-57-15-tilbakemelding-prd.md))
+- [x] 2026-11-05 [prd](998-2026-11-05-11-19-28-prd.md) — Avklare om T6 teller i samlet bestått (PRD §9 spm. 3) før evalueringen kjøres. (løst 2026-11-27, PRD §9.1 og §8.1 – [tilbakemelding-prd](996-2026-11-27-16-57-15-tilbakemelding-prd.md))
+- [x] 2026-11-05 [prd](998-2026-11-05-11-19-28-prd.md) — Gruppen må bekrefte foreløpig budsjettramme på 200 kr (PRD §9 spm. 4) før modellvalg. (løst 2026-11-27, PRD §9.1 og §8.1 – [tilbakemelding-prd](996-2026-11-27-16-57-15-tilbakemelding-prd.md))
 - [ ] 2026-11-05 [prd](998-2026-11-05-11-19-28-prd.md) — Vurdere brukerutprøving med målgruppen etter at MVP-en virker (PRD §9 spm. 7).
 - [ ] 2026-11-11 [ux-design](997-2026-11-11-22-37-57-ux-design.md) — Ta stilling til merknadene til arkitekturen i EXPERIENCE.md (typefelt for forslag, flagg for redigert søknadsutkast, metadata på lagrede svar).
 - [ ] 2026-11-11 [ux-design](997-2026-11-11-22-37-57-ux-design.md) — Kontroller Excalidraw-skissene visuelt på excalidraw.com (bare filformatet er kontrollert).
+- [ ] 2026-11-27 [tilbakemelding-prd](996-2026-11-27-16-57-15-tilbakemelding-prd.md) — Samkjør obligatorisk forslagstype (FR-8) med UX-reservevisningen uten type i arkitekturfasen, før implementering (PRD §9 spm. 8).
+- [ ] 2026-11-27 [tilbakemelding-prd](996-2026-11-27-16-57-15-tilbakemelding-prd.md) — Kontroller foreløpige lengdegrenser 300/200/15 000 tegn mot testdata og modell (PRD §9 spm. 6).
+- [x] 2026-11-27 [tilbakemelding-prd](996-2026-11-27-16-57-15-tilbakemelding-prd.md) — Vurder å flytte §8.1 og §10.1 til egne filer hvis faglærer fortsatt opplever PRD-en som for lang (ca. 8 500 ord). (løst 2026-11-27: §10.1 flyttet, PRD kortet til ca. 7 800 ord, §8.1 beholdt som hovedkilde)
+- [ ] 2026-11-27 [tilbakemelding-prd](996-2026-11-27-16-57-15-tilbakemelding-prd.md) — Endelig selvstendig gjennomgang av revidert PRD og sporingsfil før godkjenning.
