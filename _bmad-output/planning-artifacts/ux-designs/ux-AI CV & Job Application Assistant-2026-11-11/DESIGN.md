@@ -3,7 +3,7 @@ name: AI CV & Job Application Assistant
 description: Visuell identitet for en norsk webapp på desktop der nyutdannede sammenligner CV-tekst med en stillingsannonse. Retning «Rolig og ryddig» – nummererte seksjonskort på lys bakgrunn, én blå handlingsfarge og tre statusfarger som alltid vises sammen med ikon og tekst.
 status: final
 created: 2026-11-11
-updated: 2026-11-11
+updated: 2026-11-27
 sources:
   - "{planning_artifacts}/prds/prd-AI CV & Job Application Assistant-2026-11-05/prd.md"
   - "{planning_artifacts}/briefs/brief-AI CV & Job Application Assistant-2026-09-26/brief.md"
@@ -344,7 +344,7 @@ Komponentene kan bygges med vanlig HTML og CSS eller med et standard komponentbi
 - **Lasteindikator** (`spinner`) og **statuslinje** (`status-line`): roterende ring foran statusteksten. Tekstene og oppførselen står i EXPERIENCE.md.
 - **Demobanner** (`demo-banner`): helt øverst, over toppteksten, i full bredde, med «Demomodus» i fet skrift. → [`key-demomodus`](mockups/key-demomodus.html)
 - **Testkombinasjonsliste** (`test-option`, valgt: `test-option-selected`): rutenett med 3 × 2 radioalternativer, hvert med fet tittel («T1 – God match») og beskrivelse under. Valgt alternativ har blå kant på 2 px og lyseblå flate.
-- **Metadatalinje** (`metadata-line`): grå boks øverst i Kravanalyse i demomodus, som starter med «Lagret svar, ikke fasit.» i fet skrift.
+- **Metadatalinje** (`metadata-line`): grå boks øverst i Kravanalyse i demomodus, som starter med «Lagret svar, ikke fasit.» i fet skrift. Samme stil brukes også til informasjonslinjen om endret tekst i seksjon 4 i vanlig modus (EXPERIENCE.md).
 - **Bekreftelsesdialog** (`dialog`): 460 px bred, med tittel, forklaring og høyrejustert knapperad (ghost først, primær sist). → [`key-resultater`](mockups/key-resultater.html)
 - **Fokusindikator** (`focus-indicator`): blå ramme på 2 px med 2 px avstand rundt alle elementer som kan få fokus.
 

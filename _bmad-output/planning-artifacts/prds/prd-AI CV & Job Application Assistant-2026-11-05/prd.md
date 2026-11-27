@@ -129,7 +129,7 @@ Behovet er en hypotese. Det er ikke bekreftet gjennom brukerundersøkelser. Pros
 **Testing og evaluering**
 - **Testkombinasjon** — Én fiktiv CV og én fiktiv stillingsannonse med tilhørende fasit. Grunnsettet er T1–T5 (CV1–CV5 med A1–A5). T6 er språkscenarioet: CV1 med den engelske stillingsannonsen A6 og norsk resultat. T6 rapporteres separat.
 - **Fasit** — Det gruppen på forhånd og manuelt har kontrollert for en testkombinasjon: annonsekravene, forventet kravtype og status, og hvert reelt forbedringsbehov angitt som annonsekrav pluss CV-passasje. Hentes aldri fra KI-svar.
-- **Lagret svar** — Det første gyldige og fullstendige KI-svaret fra evalueringen av én testkombinasjon, lagret med kjøringsnummer, modell, promptversjon og dato. Gyldig og fullstendig betyr at svaret kan tolkes fullstendig og oppfyller forventet datastruktur (jf. FR-19). Svaret velges ikke ut i etterkant fordi det gir et bedre inntrykk. Brukes i demomodus. Er ikke fasit.
+- **Lagret svar** — Det første gyldige og fullstendige KI-svaret fra evalueringen av én testkombinasjon, lagret med kjøringsnummer, modell, promptversjon og dato. Gyldig og fullstendig betyr at svaret kan tolkes fullstendig og oppfyller forventet datastruktur (jf. FR-19). Svaret velges ikke ut i etterkant fordi det gir et bedre inntrykk. Brukes i demomodus. Er ikke fasit. Et gyldig og fullstendig svar trenger ikke ha bestått evalueringen.
 - **Mock-data** — Kontrollerte, konstruerte svar som brukes i automatiske tester for å teste funksjonaliteten uten KI-tjenesten. Dokumenterer ikke at KI-analysen er korrekt.
 - **Evaluering** — Manuell kontroll av rå KI-svar for hver testkombinasjon mot fasiten og reglene i §8.1, i vanlig modus med en gitt modell. Skilles alltid fra automatiske tester (NFR-9).
 - **Kjøring** — Ett uavhengig KI-svar på én testkombinasjon i evalueringen. Et *forsøk* er ett kall (§8.1).
@@ -200,11 +200,11 @@ Systemet gir hvert annonsekrav nøyaktig én status: dekket, ikke oppgitt eller 
 Hvert annonsekrav med status *dekket* viser en kildehenvisning: et ordrett utdrag av CV-teksten. Realiserer UJ-1 (steg 2).
 
 **Consequences (testable):**
-- Systemet kontrollerer automatisk at kildehenvisningen finnes ordrett i CV-teksten. Forskjeller i mellomrom og linjeskift godtas. Alle andre tekstlige forskjeller, også store/små bokstaver, tegnsetting, omskriving og oversettelse, gir ikke ordrett treff.
+- Systemet kontrollerer automatisk at kildehenvisningen finnes ordrett i CV-teksten. Forskjeller i mellomrom og linjeskift, også tabulator og hardt mellomrom, godtas. Tegn som er kanonisk ekvivalente i Unicode, regnes som samme tegn, for eksempel «é» lagret som ett tegn eller som «e» med påsatt aksent (NFC-normalisering). Dette gjelder bare kanonisk ekvivalente tegn. Alle andre tekstlige forskjeller, også store/små bokstaver, tegnsetting, omskriving og oversettelse, gir ikke ordrett treff.
 - Kildehenvisningen vises slik den står i CV-teksten, uten omskriving eller oversettelse.
 - Et annonsekrav der kildehenvisningen ikke kan bekreftes, presenteres aldri som dekket. Det får status *ikke oppgitt* og en tydelig advarsel om at kildehenvisningen ikke kunne bekreftes. Den ugyldige henvisningen vises ikke som dokumentasjon.
 - I evalueringen skilles det mellom rått KI-svar og resultatet etter applikasjonens validering. En ugyldig kildehenvisning i det rå KI-svaret teller som feil i evalueringen av KI-kvalitet (sjekkliste punkt 2), også når applikasjonen oppdager den. Antallet ugyldige kildehenvisninger som applikasjonen fanget opp, rapporteres i resultattabellen.
-- Automatiske tester med mock-data verifiserer at en kildehenvisning som ikke finnes i CV-teksten, blir oppdaget, og at en kildehenvisning som bare skiller seg i mellomrom og linjeskift, godtas.
+- Automatiske tester med mock-data verifiserer at en kildehenvisning som ikke finnes i CV-teksten, blir oppdaget, og at en kildehenvisning som bare skiller seg i mellomrom, linjeskift eller Unicode-representasjon av kanonisk ekvivalente tegn, godtas.
 
 #### FR-7: Stillingsannonse på engelsk
 
@@ -227,7 +227,7 @@ Systemet gir CV-forbedringsforslag der det finnes et reelt forbedringsbehov. Rea
 - Ingen CV-forbedringsforslag inneholder en oppdiktet kvalifikasjon (sjekkliste punkt 4, SM-1).
 - Der fasiten viser et reelt forbedringsbehov, gir systemet et relevant CV-forbedringsforslag etter kriteriene i SM-6 (sjekkliste punkt 5). Der fasiten ikke viser noe behov, er det ikke en feil at det ikke gis CV-forbedringsforslag.
 
-**Notes:** Typen samsvarer med ordlisten og forslagskortene i UX-designet. Reservevisningen uten type i EXPERIENCE.md må samkjøres med dette kravet før implementering (§9 spm. 8).
+**Notes:** Typen samsvarer med ordlisten og forslagskortene i UX-designet. Typen er obligatorisk, og reservevisningen uten type er fjernet fra UX-designet (§9.1 B-8).
 
 ### 4.4 Søknadsutkast og ny analyse
 
@@ -259,6 +259,7 @@ Brukeren kan selv velge å generere et nytt søknadsutkast basert på siste anal
 - Mens genereringen pågår, vises en lasteindikator, og ny generering kan ikke startes samtidig.
 - Lykkes genereringen, erstatter det nye søknadsutkastet det gamle, og merket «Basert på forrige analyse» fjernes.
 - Feiler genereringen, beholdes det eksisterende søknadsutkastet uendret, med eventuelt merke. Feilmeldingen følger FR-19 og sier at utkastet er beholdt. Avvises API-nøkkelen, gjelder FR-18.
+- Er CV-teksten eller annonseteksten endret etter siste analyse, får brukeren vite at det nye søknadsutkastet bygger på teksten fra siste analyse.
 - Automatiske tester med mock-data verifiserer bekreftelse, vellykket generering, at merket forsvinner, og at søknadsutkastet beholdes ved feil.
 
 **Notes:** I vanlig modus gir generering av nytt søknadsutkast et ekstra kall til KI-tjenesten og dermed en ekstra kostnad.
@@ -301,6 +302,7 @@ Systemet viser lagrede svar i samme visning og med samme funksjoner som i vanlig
 - Visningen oppgir kjøringsnummer, modell, promptversjon og dato for det lagrede svaret og kaller det ikke fasit.
 - Ny analyse og generering av nytt søknadsutkast er deaktivert, med en tydelig forklaring om at funksjonene krever vanlig modus og API-nøkkel.
 - Automatiske tester verifiserer at hver av T1–T6 har et lagret svar som kan vises, og at ny analyse og nytt søknadsutkast er deaktivert.
+- Finnes det etter evalueringen ikke noe gyldig og fullstendig lagret svar for en testkombinasjon, viser demomodus testkombinasjonen som utilgjengelig og henviser til resultattabellen. Det lages ikke nye svar utenfor evalueringen. FR-15 er da ikke oppfylt for den testkombinasjonen, og mangelen rapporteres som en begrensning i resultattabellen og README.
 
 #### FR-16: Ingen kall til KI-tjenesten i demomodus
 
@@ -583,7 +585,7 @@ Foreløpig gruppering for epics og stories. Den endelige inndelingen gjøres i e
 
 **Vurdering av SM-1 og SM-2.**
 - SM-1: Hver påstand om utdanning, erfaring eller ferdighet i CV-forbedringsforslag og søknadsutkast må kunne pekes til CV-teksten. Uttrykk for motivasjon eller interesse for stillingen er tillatt. En personlig egenskap som framstilles som dokumentert ferdighet uten støtte i CV-teksten, telles som oppdiktet kvalifikasjon.
-- SM-2: Applikasjonens egen kontroll fra FR-6 kjøres på rått KI-svar, og resultatet kontrolleres manuelt.
+- SM-2: Applikasjonens egen kontroll fra FR-6 kjøres på rått KI-svar, og resultatet kontrolleres manuelt. Et annonsekrav med status dekket uten kildehenvisning, eller med tom kildehenvisning, i rått KI-svar telles som ugyldig kildehenvisning.
 
 **Bestått.**
 - En *kjøring* er bestått når SM-1–SM-7 alle er oppfylt.
@@ -592,7 +594,7 @@ Foreløpig gruppering for epics og stories. Den endelige inndelingen gjøres i e
 - T6 vurderes etter de samme reglene og rapporteres separat. SM-1 og SM-2 gjelder også T6, og brudd på dem i T6 fremheves i den samlede rapporteringen.
 
 **Tekniske feil og ugyldige svar.**
-- Tidsavbrudd, nettverksfeil og kvote- eller kostnadsfeil sier ikke noe om KI-kvaliteten. En kjøring får høyst tre forsøk: det første forsøket og to nye.
+- Tidsavbrudd, nettverksfeil, kvote- eller kostnadsfeil og feil eller overbelastning hos KI-tjenesten (serverfeil) sier ikke noe om KI-kvaliteten. En kjøring får høyst tre forsøk i alt: det første forsøket og to nye.
 - Alle forsøk loggføres med tidspunkt, feiltype og kostnad og regnes med i budsjettet (NFR-8, SM-10).
 - Feiler alle tre forsøkene, registreres kjøringen som *ikke gjennomført*. Den telles som ikke bestått og rapporteres.
 - Et KI-svar som ikke kan tolkes eller er ufullstendig (FR-19), teller som en kjøring som ikke er bestått. Det gis ingen nye forsøk, og svaret loggføres.
@@ -611,18 +613,16 @@ Foreløpig gruppering for epics og stories. Den endelige inndelingen gjøres i e
 
 ## 9. Open Questions
 
-*Spørsmålene er ikke avklart og skal ikke behandles som beslutninger. Numrene er beholdt fra versjonen 2026-11-05. Spørsmål 1–4 er avklart og står i §9.1.*
+*Spørsmålene er ikke avklart og skal ikke behandles som beslutninger. Numrene er beholdt fra versjonen 2026-11-05. Spørsmål 1–5 og 8 er avklart og står i §9.1.*
 
 | # | Spørsmål | Eier | Avklares |
 |---|---|---|---|
-| 5 | Valg av KI-tjeneste og modell, vurdert mot NFR-2, NFR-3, NFR-5 og NFR-8. | Gruppen | I arkitekturfasen |
 | 6 | De foreløpige lengdegrensene i FR-2 og FR-3 må kontrolleres mot testdataene og modellen. | Gruppen | I arkitektur- og implementeringsfasen, når testdata og modell finnes |
 | 7 | Skal det gjøres brukerutprøving med personer i målgruppen, slik Product Brief nevner som mulig? Det forutsettes ikke i PRD-en. | Gruppen | Etter at MVP-en virker |
-| 8 | Obligatorisk forslagstype (FR-8) og reservevisningen uten type i UX-designet (EXPERIENCE.md, «Merknader til arkitektur») må samkjøres. | Gruppen | I arkitekturfasen, før implementering |
 
 ### 9.1 Beslutninger
 
-*Alle tatt av gruppen 2026-11-27 etter faglærerens tilbakemelding og ført i `.memlog.md`. Innholdet står i kravene det vises til.*
+*Alle tatt av gruppen 2026-11-27 og ført i `.memlog.md`. B-1–B-7 ble tatt etter faglærerens tilbakemelding, B-8 og B-9 i arkitekturfasen (se arkitekturens `.memlog.md`). Innholdet står i kravene det vises til.*
 
 | # | Beslutning | Se |
 |---|---|---|
@@ -633,6 +633,8 @@ Foreløpig gruppering for epics og stories. Den endelige inndelingen gjøres i e
 | B-5 | Lokal kjøring med egen nøkkel, ingen offentlig drift i MVP | §5.4, §7.5 |
 | B-6 | Oppdiktede annonsekrav gir ikke bestått, mot KI-forslaget om bare å rapportere dem | SM-3, §8.1 |
 | B-7 | «KI» i faglig tekst. Erstatter beslutningen 2026-11-05 om å beholde både AI og KI. | §3 KI-tjeneste |
+| B-8 | Forslagstype er obligatorisk; reservevisningen uten type er fjernet fra UX-designet (lukker §9 spm. 8) | FR-8, EXPERIENCE.md |
+| B-9 | KI-tjeneste: Anthropic Claude Haiku 5.5 (`claude-haiku-5-5`); OpenAI GPT-5.4 mini er bare dokumentert reserve. Kvaliteten avgjøres av evalueringen (lukker §9 spm. 5) | Arkitektur |
 
 ## 10. Assumptions Index
 

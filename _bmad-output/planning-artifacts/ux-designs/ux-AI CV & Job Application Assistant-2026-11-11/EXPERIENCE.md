@@ -2,7 +2,7 @@
 name: AI CV & Job Application Assistant
 status: final
 created: 2026-11-11
-updated: 2026-11-11
+updated: 2026-11-27
 sources:
   - "{planning_artifacts}/prds/prd-AI CV & Job Application Assistant-2026-11-05/prd.md"
   - "{planning_artifacts}/briefs/brief-AI CV & Job Application Assistant-2026-09-26/brief.md"
@@ -96,9 +96,21 @@ Første setning er fet. Etter hver melding om analyse i tabellen nedenfor legges
 | Nettverksfeil | «**Analysen ble ikke fullført.** Appen fikk ikke kontakt med AI-tjenesten. Sjekk nettforbindelsen og prøv igjen.» | Prøv igjen |
 | Kvote- eller kostnadsgrense | «**Analysen ble ikke fullført.** AI-tjenesten avviste forespørselen fordi en bruks- eller kostnadsgrense er nådd. Prøv igjen senere.» | Prøv igjen |
 | Svar som ikke kan tolkes eller er ufullstendig | «**Analysen ble ikke fullført.** Svaret fra AI-tjenesten var ufullstendig og kan ikke vises.» | Prøv igjen |
+| Feil eller overbelastning hos AI-tjenesten | «**Analysen ble ikke fullført.** AI-tjenesten svarte med en feil eller er overbelastet akkurat nå. Vent litt og prøv igjen.» | Prøv igjen |
+| Feil i appen | «**Analysen ble ikke fullført.** Det oppstod en feil i appen. Kommer feilen tilbake, start appen på nytt slik README beskriver.» | Prøv igjen |
+| Ingen kontakt med appen | «**Analysen ble ikke fullført.** Nettleseren fikk ikke kontakt med appen. Sjekk at appen fortsatt kjører i terminalen, og prøv igjen.» | Prøv igjen |
 | Ugyldig API-nøkkel | «**AI-tjenesten godtok ikke API-nøkkelen.** Sjekk nøkkelen i `.env`-fila (se README). Du kan også gå til demomodus og se lagrede svar for fiktive eksempler – teksten du har limt inn og eventuelle resultater blir da ikke tatt med.» | Gå til demomodus · Lukk |
 | Ugyldig API-nøkkel ved nytt søknadsutkast | Samme tekst som over, vist i seksjon 4. Utkastet er beholdt. | Gå til demomodus · Lukk |
 | Nytt søknadsutkast feilet | «**Det nye søknadsutkastet ble ikke laget.** Utkastet ditt er beholdt uendret.» + andre setning fra raden for samme feiltype over (for eksempel «AI-tjenesten svarte ikke innen ett minutt.») | Prøv igjen |
+
+### Feilmeldinger i demomodus (FR-15)
+
+Vises i seksjon 1, uten «Prøv igjen», fordi ingenting sendes til AI-tjenesten.
+
+| Feil | Melding | Knapper |
+|---|---|---|
+| Ingen gyldig lagret svar | «**Det finnes ikke noe gyldig lagret svar for T{n}.** Evalueringen ga ikke et gyldig og fullstendig svar for denne testkombinasjonen. Se resultattabellen i repoet.» | – |
+| Lagret svar kan ikke vises | «**Det lagrede svaret for T{n} kan ikke vises** fordi fila ikke bestod kontrollen. Velg en annen testkombinasjon, eller hent filene på nytt fra repoet (se README).» | Lukk |
 
 ## Component Patterns
 
@@ -123,9 +135,10 @@ Her står oppførselen. Det visuelle står i DESIGN.md → Components.
 | Merke «Basert på forrige analyse» | Seksjon 4, vanlig modus | Vises når en ny analyse er ferdig og et søknadsutkast finnes. Fjernes bare når et nytt søknadsutkast er laget (FR-10, FR-11). Vises aldri i demomodus. |
 | Kopier søknadsutkast | Seksjon 4 | Kopierer hele den nåværende teksten, også endringene, med ett klikk. Knappen viser «Kopiert ✓» i cirka 2 sekunder og meldes til skjermleser. Ved feil vises meldingen om manuell kopiering. |
 | Generer nytt søknadsutkast | Seksjon 4, vanlig modus | Vises når et utkast finnes. Er utkastet redigert, åpnes dialogen først. Ellers starter genereringen direkte. Knappen blir «Genererer …» og er låst mens genereringen pågår. Lykkes den, byttes teksten og merket fjernes. Feiler den, beholdes utkastet og merket, og en varselboks vises i seksjon 4 (FR-11). Avvises API-nøkkelen, vises E2 i seksjon 4 (FR-18). |
+| Informasjonslinje om endret tekst | Seksjon 4, vanlig modus, over «Generer nytt søknadsutkast» | Vises bare når et utkast finnes og CV-teksten eller annonseteksten i feltene er endret etter siste analyse. Fast tekst i stil `metadata-line`: «Det nye utkastet bygger på teksten fra siste analyse. Du har endret CV-teksten eller annonseteksten etter det. Kjør «Analyser på nytt» først hvis endringene skal være med.» Knappen deaktiveres ikke. Forsvinner etter neste analyse (FR-11). |
 | Bekreftelsesdialog | Over siden | Modal. Fokus starter på «Behold mitt utkast». Esc og klikk utenfor virker som «Behold mitt utkast». Når dialogen lukkes, går fokus tilbake til knappen som åpnet den. Brukes ved «Generer nytt søknadsutkast» og ved «Vis analyse» for en ny testkombinasjon i demomodus når utkastet er redigert. |
 | Varselboks | Seksjon 1 (analyse) / seksjon 4 (nytt utkast) | Vises over handlingsraden. Den blir stående til brukeren prøver igjen, lukker den eller starter en ny handling. Inneholder aldri brukerens tekst (FR-21). |
-| Testkombinasjonsliste | Seksjon 1, demomodus | Radioknapper T1–T6 med tittel og beskrivelse (FR-14). Ingen er valgt ved oppstart. Valg med klikk, mellomrom eller piltaster fyller **bare** de låste feltene med den fiktive CV-teksten og annonseteksten. Seksjon 2–4 endres ikke før «Vis analyse». |
+| Testkombinasjonsliste | Seksjon 1, demomodus | Radioknapper T1–T6 med tittel og beskrivelse (FR-14). Ingen er valgt ved oppstart. Valg med klikk, mellomrom eller piltaster fyller **bare** de låste feltene med den fiktive CV-teksten og annonseteksten. Seksjon 2–4 endres ikke før «Vis analyse». En testkombinasjon uten gyldig lagret svar merkes «Ikke tilgjengelig» under beskrivelsen. Velges den, er «Vis analyse» deaktivert, og meldingen «Ingen gyldig lagret svar» står synlig i seksjon 1 som forklaring (FR-15). |
 | Vis analyse | Seksjon 1, demomodus | Aktiv når den valgte testkombinasjonen ikke allerede vises. Bytter seksjon 2–4 til de lagrede svarene for den valgte kombinasjonen med en gang. Det gjøres ingen kall og det er ingen lasting (FR-16). Er søknadsutkastet redigert, åpnes bekreftelsesdialogen først. Velger brukeren «Behold mitt utkast», settes listen og feltene tilbake til kombinasjonen som vises. |
 | Deaktivert handling med forklaring | Demomodus | «Analyser på nytt» (ved siden av «Vis analyse») og «Generer nytt søknadsutkast» er synlige men deaktivert, med teksten «Krever vanlig modus med API-nøkkel.» ved siden av (FR-15). |
 
@@ -143,7 +156,7 @@ Tilstandsnavnene (S0, S1, …) samsvarer med flytskissen.
 | **S3 Ny analyse ferdig** | Seksjon 2–4 | Seksjon 2 og 3 er erstattet. Søknadsutkastet er beholdt med merket «Basert på forrige analyse» (FR-10). Rulling og fokus: se Interaction Primitives. Statuslinjen: «Analysen er oppdatert. Søknadsutkastet ditt er beholdt.» → [`mockups/key-resultater.html`](mockups/key-resultater.html) |
 | **S4 Nytt søknadsutkast** | Seksjon 4 | Mens genereringen pågår, er alt låst som i S1. Deretter er teksten byttet og merket fjernet (FR-11). |
 | **D Dialog** | Over siden | Se Bekreftelsesdialog i Component Patterns. → [`mockups/key-resultater.html`](mockups/key-resultater.html) |
-| **E1 Feil fra AI-tjenesten** | Seksjon 1 eller 4 | Varselboks med melding etter type og «Prøv igjen». Teksten brukeren har limt inn og alle resultater er beholdt (FR-19). Et ufullstendig svar vises aldri som resultat. «Prøv igjen» sender teksten som står i feltene nå, etter ny lengdekontroll. → [`mockups/key-lasting-og-feil.html`](mockups/key-lasting-og-feil.html) |
+| **E1 Feil fra AI-tjenesten** | Seksjon 1 eller 4 | Varselboks med melding etter type og «Prøv igjen». Teksten brukeren har limt inn og alle resultater er beholdt (FR-19). Et ufullstendig svar vises aldri som resultat. I seksjon 1 sender «Prøv igjen» teksten som står i feltene nå, etter ny lengdekontroll. I seksjon 4 lager «Prøv igjen» et nytt utkast fra teksten fra siste analyse. → [`mockups/key-lasting-og-feil.html`](mockups/key-lasting-og-feil.html) |
 | **E2 Ugyldig API-nøkkel** | Seksjon 1 (analyse) eller seksjon 4 (nytt søknadsutkast) | Varselboks med «Gå til demomodus» og «Lukk». Modus byttes aldri automatisk (FR-18). Velger brukeren demomodus, går siden til M0 med banner. Den innlimte teksten og alle resultater forsvinner. Varselteksten sier fra om dette. → [`mockups/key-lasting-og-feil.html`](mockups/key-lasting-og-feil.html) |
 | **Ingen forslag** | Seksjon 3 | Tom-tekst i stedet for kort. Det er ikke en feil (FR-8). |
 | **Tom kravgruppe** | Seksjon 2 | Tom-tekst under gruppetittelen. |
@@ -234,15 +247,15 @@ Ingrid har klonet repoet og startet appen etter README, uten `.env`-fil. Hun har
 | FR-8 CV-forbedringsforslag | Forslagskort, tilstanden «Ingen forslag» |
 | FR-9 Søknadsutkast | Seksjon 4, Kopier |
 | FR-10 Ny analyse beholder utkast | S3, merket «Basert på forrige analyse» |
-| FR-11 Nytt søknadsutkast | Generer nytt søknadsutkast, Bekreftelsesdialog, S4, E1 i seksjon 4, Én AI-handling om gangen |
+| FR-11 Nytt søknadsutkast | Generer nytt søknadsutkast, Informasjonslinje om endret tekst, Bekreftelsesdialog, S4, E1 i seksjon 4, Én AI-handling om gangen |
 | FR-12 Oppstart i demomodus | M0 |
 | FR-13 Merking av demomodus | Demobanner |
 | FR-14 Valg av testkombinasjon | Liste over testkombinasjoner |
-| FR-15 Lagrede svar | M1, metadatalinje, «Analyser på nytt» og «Generer nytt søknadsutkast» deaktivert med forklaring |
+| FR-15 Lagrede svar | M1, metadatalinje, «Analyser på nytt» og «Generer nytt søknadsutkast» deaktivert med forklaring, «Ikke tilgjengelig»-merking i testkombinasjonslisten, feilmeldinger i demomodus |
 | FR-16 Ingen AI-kall i demo | «Vis analyse» uten lasting, ingen personvernboks |
 | FR-17 Skrivebeskyttede felt | Låste felt med README-henvisning |
 | FR-18 Ugyldig API-nøkkel | E2 (seksjon 1 og seksjon 4) |
-| FR-19 Andre feil | E1, tabellen over feilmeldinger |
+| FR-19 Andre feil | E1, tabellen over feilmeldinger, også feil eller overbelastning hos AI-tjenesten, feil i appen og ingen kontakt med appen |
 | FR-20 Ingen permanent lagring | Omlasting/lukking, personverntekst |
 | FR-21 Ingen logging av innhold | Varselboksen viser aldri brukerens tekst (logging avgjøres i arkitekturen) |
 | FR-22 Informasjon og bekreftelse | Personvernboks, Analyser-knapp |
@@ -253,7 +266,7 @@ Ingrid har klonet repoet og startet appen etter README, uten `.env`-fil. Hun har
 
 ## Merknader til arkitektur
 
-- **Forslagstype:** forslagskortene viser *Fremhev / Omformuler / Flytt*. Det krever at hvert CV-forbedringsforslag har et felt for type i datastrukturen. Hvis arkitekturen ikke tar det med, vises kortet uten kicker.
+- **Forslagstype:** forslagskortene viser *Fremhev / Omformuler / Flytt*. Typen er et obligatorisk felt i datastrukturen (arkitektur, FR-8). Et KI-svar der et forslag mangler gyldig type, behandles som ufullstendig svar (FR-19), så kortet vises alltid med type.
 - **«Redigert»-flagg:** appen må holde rede på om søknadsutkastet er endret siden det ble laget (FR-11 og bytte av testkombinasjon). Flagget gjelder bare for økten.
 - **Metadata i demomodus:** de lagrede svarene må ha kjøringsnummer, modell, promptversjon og dato (FR-15).
 - **Statuslinjen** og låsing under AI-kall krever bare tilstand i klienten, ingen lagring.
