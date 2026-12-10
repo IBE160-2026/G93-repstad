@@ -1,0 +1,58 @@
+[project]
+name = "cv-assistent"
+version = "0.1.0"
+description = "AI CV & Job Application Assistant – lokal webapp (IBE160, G93)"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+  "fastapi==0.165.0",
+  "starlette==1.10.0",
+  "pydantic==2.14.4",
+  "pydantic-settings==2.16.3",
+  "uvicorn==0.54.0",
+  "anthropic==2.14.0",
+]
+
+[project.scripts]
+cv-assistent = "app.api.main:start"
+
+[dependency-groups]
+dev = [
+  "httpx2==2.16.2",
+  "pytest==9.2.0",
+  "ruff==0.17.6",
+  "playwright==1.65.2",
+  "pytest-playwright==0.10.0",
+]
+
+[build-system]
+requires = ["uv_build==0.13.10"]
+build-backend = "uv_build"
+
+[tool.uv]
+required-version = ">=0.13.10"
+
+[tool.uv.build-backend]
+module-name = "app"
+module-root = ""
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+# .agents, .claude og _bmad er installerte BMAD-verktøy som ikke endres.
+# _bmad-output er prosjektets egne planleggings- og implementeringsdokumenter, ikke appkode.
+extend-exclude = [".agents", ".claude", "_bmad", "_bmad-output"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers"]
+# Advarsler er feil. Eneste unntak: FastAPI 0.165.0 importerer det utdaterte
+# `opentelemetry._logs` (opentelemetry-api 1.46.x). Fjernes når det er rettet.
+filterwarnings = [
+  "error",
+  "ignore:The opentelemetry._logs module is deprecated:DeprecationWarning",
+]
+markers = ["browser: nettlesertester med Playwright (krever Chromium)"]

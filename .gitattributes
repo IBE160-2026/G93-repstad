@@ -1,0 +1,15 @@
+# Testdata, fasit og lagrede svar lagres byte for byte (AD-16).
+data/** -text
+
+# LF i prosjektets egne filer. Reglene er forankret til prosjektroten
+# og gjelder ikke BMAD-mappene.
+app/** text=auto eol=lf
+tests/** text=auto eol=lf
+web/** text=auto eol=lf
+eval/** text=auto eol=lf
+/.env.example text eol=lf
+/.gitattributes text eol=lf
+/.python-version text eol=lf
+/pyproject.toml text eol=lf
+/uv.lock text eol=lf
+/README.md text eol=lf
