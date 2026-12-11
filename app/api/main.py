@@ -4,7 +4,9 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from app.api.feilbehandler import registrer_feilbehandlere
 from app.api.ruter import ruter
+from app.ki.port import KIKilde
 from app.konfig import PROSJEKTROT, Konfig
 
 VERT = "127.0.0.1"
@@ -12,10 +14,12 @@ PORT = 8000
 WEB_MAPPE = PROSJEKTROT / "web"
 
 
-def lag_app(konfig: Konfig, kilde: object | None = None) -> FastAPI:
+def lag_app(konfig: Konfig, kilde: KIKilde | None = None) -> FastAPI:
     """Lager appen.
 
-    `kilde` er KI-porten. Typen `KIKilde` innføres i Story 1.2; til da er den `None`.
+    `kilde` er KI-porten (AD-3). Testene og utviklingsserveren setter inn en
+    mock-port. `start()` sender ingen port før Anthropic-adapteren finnes
+    (Story 1.6); til da gir analyse i vanlig modus `intern_feil`.
     API-dokumentasjonen er slått av (AD-13). `web/` monteres etter API-rutene,
     slik at de statiske filene aldri skygger for `/api`.
     """
@@ -27,6 +31,7 @@ def lag_app(konfig: Konfig, kilde: object | None = None) -> FastAPI:
     )
     app.state.konfig = konfig
     app.state.kilde = kilde
+    registrer_feilbehandlere(app)
     app.include_router(ruter)
     app.mount("/", StaticFiles(directory=WEB_MAPPE, html=True, follow_symlink=False), name="web")
     return app

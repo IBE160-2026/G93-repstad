@@ -9,7 +9,7 @@ at alle mulige veier ut av prosessen er stengt (se conftest.py).
 import socket
 
 import pytest
-from conftest import _er_loopback
+from loopback import er_loopback as _er_loopback
 
 UTENFOR = "192.0.2.1"
 

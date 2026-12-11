@@ -12,7 +12,7 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 En lokal webapp som skal sammenligne en CV med en stillingsannonse ved hjelp av KI og hjelpe brukeren med et søknadsutkast. Appen kjører bare på din egen maskin, på `http://127.0.0.1:8000`.
 
-> **Status:** Prosjektet er under utvikling. Foreløpig finnes bare prosjektskjelettet: appen starter, viser en forside og rapporterer modus via `GET /api/status`. Analyse, søknadsutkast og demosvar er **ikke implementert ennå**. README oppdateres når funksjonene kommer.
+> **Status:** Prosjektet er under utvikling. Appen starter, rapporterer modus via `GET /api/status`, og én analyse kan kjøres ende til ende **bare mot en mock-port** i tester og i utviklingsserveren (se under). Ekte KI-kall, lengdekontroll, personvernbekreftelse, kildekontroll, søknadsutkast i grensesnittet og demosvar er **ikke implementert ennå**. README oppdateres når funksjonene kommer.
 
 ## Forutsetninger
 
@@ -31,7 +31,11 @@ cd G93-repstad
 uv sync --locked
 ```
 
-`uv sync --locked` installerer nøyaktig de versjonene som står i `uv.lock`, også utviklingsverktøyene (pytest, Ruff og Playwright). Nettlesertester med Playwright finnes ikke ennå; når de kommer, beskrives det her hvordan nettleseren installeres.
+`uv sync --locked` installerer nøyaktig de versjonene som står i `uv.lock`, også utviklingsverktøyene (pytest, Ruff og Playwright). Nettlesertestene trenger i tillegg Chromium, som lastes ned én gang (krever nett, legges utenfor repoet):
+
+```bash
+uv run playwright install chromium
+```
 
 ## Oppstart
 
@@ -49,7 +53,15 @@ uv run cv-assistent
 | `ANTHROPIC_API_KEY` er satt | Vanlig modus |
 
 - **Demomodus** skal vise lagrede svar for forhåndsdefinerte testkombinasjoner, uten KI-kall. Foreløpig rapporterer appen bare at den er i demomodus; demosvarene er ikke implementert ennå.
-- **Vanlig modus** skal sende CV og annonse til KI-tjenesten (Anthropic). Foreløpig rapporterer appen bare at den er i vanlig modus; KI-kall er ikke implementert ennå. Om nøkkelen er gyldig, kan først sjekkes når KI-kallene finnes.
+- **Vanlig modus** skal sende CV og annonse til KI-tjenesten (Anthropic). KI-kall er ikke implementert ennå: fram til Anthropic-adapteren finnes, svarer `POST /api/analyse` i vanlig modus med feiltypen `intern_feil` uten å kontakte noen tjeneste. Om nøkkelen er gyldig, kan først sjekkes når KI-kallene finnes.
+
+### Utviklingsserver med mock-port (bare for utvikling)
+
+```bash
+uv run python tests/utviklingsserver.py
+```
+
+Starter appen på `http://127.0.0.1:8000` med en mock-port som svarer med fiktive data fra `tests/mockdata/`. Den er tydelig merket i terminalen, bruker en falsk nøkkel, leser verken miljøet eller `.env`, gjør ingen KI-kall og er ikke en modus i appen. Analysen viser foreløpig bare kravtekstene som en liste. Kildekontrollen (at sitatene faktisk finnes i CV-teksten) er ikke implementert ennå, så status «dekket» i mock-svaret er ikke kontrollert. Mock-svarene er skrevet for hånd til teknisk testing. De er merket `metadata.kilde = "ki"` fordi de går gjennom samme flyt som vanlig modus, med `modell` og `promptversjon` lik `"mock"`. De er ikke KI-genererte svar og skal aldri inngå i evalueringen eller som lagrede demosvar.
 
 ### Aktivere vanlig modus med egen nøkkel
 
@@ -83,10 +95,14 @@ Appen kjører uten nøkler, i demomodus.
 ## Automatiske tester og kodekontroll
 
 ```bash
-uv run pytest
+uv run pytest                    # alle tester (nettlesertestene krever Chromium)
+uv run pytest -m "not browser"   # uten nettlesertestene
 uv run ruff check
 uv run ruff format --check
 ```
+
+- Nettlesertestene (`tests/browser/`) starter appen med mock-port på en ledig port på `127.0.0.1`. Nettleseren får bare kontakte testserverens eksakte adresse; alle andre forespørsler fra siden avbrytes, og testen feiler da med mindre den selv forventer blokkeringen. Service workers er blokkert. Dette dekker ikke Chromiums egen bakgrunnstrafikk utenfor siden, WebSocket eller lokale `data:`- og `blob:`-URL-er.
+- Nettlesertestene kjøres alltid sist. Det er en midlertidig teknisk løsning: Playwrights synkrone API holder en asyncio-løkke i gang resten av testøkten, slik at asynkrone tester etter en nettlesertest ellers feiler.
 
 - Testene bruker aldri en ekte API-nøkkel. En nettverksvakt i `tests/conftest.py` stopper tilkoblinger og navneoppslag utenfor maskinen (loopback) gjennom de fire socket-funksjonene den erstatter (`connect`, `connect_ex`, `create_connection` og `getaddrinfo`). Den blokkerer ikke all mulig nettverkstrafikk, for eksempel fra underprosesser eller C-utvidelser. Den reduserer risikoen for utilsiktede eksterne kall, men er ingen absolutt garanti.
 - Advarsler behandles som feil i testene. Det eneste unntaket er en midlertidig advarsel om det utdaterte `opentelemetry._logs`, som FastAPI 0.165.0 utløser ved import. Unntaket gjelder bare den meldingen og fjernes når feilen er rettet i FastAPI eller OpenTelemetry.

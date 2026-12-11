@@ -1,0 +1,94 @@
+// Én tilstand med fast form (AD-18). Bare handlingene i denne fila endrer den.
+// Tilstanden eksporteres aldri direkte; `hentTilstand()` gir en kopi.
+// Ingenting lagres utenfor minnet (AD-2).
+
+const tilstand = {
+  modus: null, // "vanlig" | "demo" etter GET /api/status
+  grenser: null, // fra GET /api/status
+  felter: { cv: "", annonse: "" }, // rå feltverdi
+  bekreftet: false, // FR-22; settes av avkrysningen som kommer i Story 1.3
+  pagaende: null, // null | "analyse" | "utkast"
+  feil: null, // null | { omrade: "seksjon1" | "seksjon4", feil: [...] }
+  analysert_input: null, // null | { cv, annonse }; settes bare ved vellykket analyse
+  analyse: null, // null | { krav, forslag, antall_nedgradert, metadata }
+  utkast: null, // null | { generert_tekst, tekst, basert_paa_forrige_analyse }
+  demo: { liste: [], valgt: null, vist: null },
+};
+
+const abonnenter = new Set();
+
+function varsle() {
+  for (const abonnent of abonnenter) {
+    abonnent(hentTilstand());
+  }
+}
+
+function tilLf(tekst) {
+  return tekst.replace(/\r\n?/g, "\n");
+}
+
+export function hentTilstand() {
+  return structuredClone(tilstand);
+}
+
+export function abonner(abonnent) {
+  abonnenter.add(abonnent);
+  return () => abonnenter.delete(abonnent);
+}
+
+export function settStatus(status) {
+  tilstand.modus = status.modus;
+  tilstand.grenser = { ...status.grenser };
+  varsle();
+}
+
+export function settFelt(navn, verdi) {
+  if (tilstand.pagaende !== null || !(navn in tilstand.felter)) {
+    return;
+  }
+  tilstand.felter[navn] = verdi;
+  varsle();
+}
+
+// Eneste inngang til et analysekall. Gir forespørselen som skal sendes, eller
+// `null` når en KI-handling allerede pågår (AD-6). Kontrollen av bekreftelsen
+// (FR-22) og lengdekontrollen (AD-14) legges inn her i Story 1.3.
+export function startAnalyse() {
+  if (tilstand.pagaende !== null) {
+    return null;
+  }
+  tilstand.pagaende = "analyse";
+  tilstand.feil = null;
+  const foresporsel = {
+    cv: tilstand.felter.cv,
+    annonse: tilstand.felter.annonse,
+    med_utkast: tilstand.utkast === null,
+  };
+  varsle();
+  return foresporsel;
+}
+
+export function analyseFullfort(resultat, sendt) {
+  tilstand.analysert_input = { cv: sendt.cv, annonse: sendt.annonse };
+  tilstand.analyse = structuredClone({
+    krav: resultat.krav,
+    forslag: resultat.forslag,
+    antall_nedgradert: resultat.antall_nedgradert,
+    metadata: resultat.metadata,
+  });
+  // Nytt utkast bare når det ble bedt om (FR-10): et eksisterende utkast overskrives aldri.
+  if (sendt.med_utkast && resultat.soknadsutkast !== null) {
+    const tekst = tilLf(resultat.soknadsutkast);
+    tilstand.utkast = { generert_tekst: tekst, tekst, basert_paa_forrige_analyse: false };
+  } else if (tilstand.utkast !== null) {
+    tilstand.utkast.basert_paa_forrige_analyse = true;
+  }
+  tilstand.pagaende = null;
+  varsle();
+}
+
+export function analyseFeilet(feil) {
+  tilstand.feil = { omrade: "seksjon1", feil: structuredClone(feil) };
+  tilstand.pagaende = null;
+  varsle();
+}

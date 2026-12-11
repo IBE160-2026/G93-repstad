@@ -1,0 +1,59 @@
+{
+  "krav": [
+    {
+      "id": "K1",
+      "tekst": "Bachelorgrad innen økonomi eller tilsvarende",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "kildehenvisning": "Bachelorgrad i økonomi og administrasjon"
+    },
+    {
+      "id": "K2",
+      "tekst": "Erfaring med Excel",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "kildehenvisning": "Erfaring med Excel, inkludert pivottabeller og enkle formler."
+    },
+    {
+      "id": "K3",
+      "tekst": "Førerkort klasse B",
+      "kravtype": "skal_krav",
+      "status": "ikke_oppgitt",
+      "kildehenvisning": null
+    },
+    {
+      "id": "K4",
+      "tekst": "Erfaring med regnskap",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "mangler",
+      "kildehenvisning": null
+    },
+    {
+      "id": "K5",
+      "tekst": "Erfaring med kundebehandling",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "dekket",
+      "kildehenvisning": "Kundebehandler, Eksempelbutikken AS, 2021–2024."
+    }
+  ],
+  "forslag": [
+    {
+      "type": "fremhev",
+      "krav_ider": [
+        "K2"
+      ],
+      "forslag": "Løft Excel-erfaringen høyere opp i CV-en.",
+      "begrunnelse": "Excel er et skal-krav i annonsen.",
+      "cv_grunnlag": "Erfaring med Excel, inkludert pivottabeller og enkle formler."
+    },
+    {
+      "type": "omformuler",
+      "krav_ider": [
+        "K5"
+      ],
+      "forslag": "Beskriv kundebehandlingen med konkrete oppgaver.",
+      "begrunnelse": "Kundebehandling er en ønsket kvalifikasjon.",
+      "cv_grunnlag": "Svarte på henvendelser fra kunder på telefon og e-post"
+    }
+  ]
+}

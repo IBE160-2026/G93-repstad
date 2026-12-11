@@ -14,3 +14,12 @@ Funn fra kodegjennomganger som ikke hører til storyen der de ble funnet.
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-1-teknisk-spike-og-prosjektskjelett.md`
   summary: Unntaket for `DeprecationWarning` fra `opentelemetry._logs` i `pyproject.toml` må fjernes når FastAPI eller OpenTelemetry har rettet importen.
   evidence: FastAPI 0.165.0 importerer det utdaterte `opentelemetry._logs` (opentelemetry-api 1.46.1); unntaket er midlertidig og har ellers ingen oppfølging.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-2-vertikal-skive-med-mock-port.md`
+  summary: Nettlesertestene kjøres sist (`pytest_collection_finish` i `tests/conftest.py`) som midlertidig teknisk løsning; varig løsning er å kjøre dem i en egen pytest-kjøring eller prosess.
+  evidence: pytest-playwrights `playwright`- og `browser`-fixturer varer hele økten og holder en asyncio-løkke i gang i hovedtråden, slik at AnyIO-tester og `asyncio.run` etter en nettlesertest feiler; en asynkron nettlesertest vil fortsatt feile.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-2-vertikal-skive-med-mock-port.md`
+  summary: AD-10-formatet gjelder ennå ikke uventede unntak (gir ren tekst 500), 405 på `/api/*`, ukjente `/api`-stier (faller til StaticFiles) eller kropp med ugyldig UTF-8.
+  evidence: `app/api/feilbehandler.py` registrerer bare `KIFeil` og `RequestValidationError`; `web/js/api.js` gjør da `intern_feil` om til `server_utilgjengelig`. Hører til den globale feilbehandleren i Story 1.7/1.8.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-2-vertikal-skive-med-mock-port.md`
+  summary: `Rasvar.innstillinger` er en `dict` som kan endres selv om modellen er `frozen` (AD-9).
+  evidence: `frozen=True` i Pydantic fryser ikke innholdet i `dict`; feltet fylles først av Anthropic-adapteren i Story 1.6, og bør da gjøres uforanderlig eller kopieres.

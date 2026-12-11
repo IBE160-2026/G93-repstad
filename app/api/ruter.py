@@ -2,8 +2,10 @@
 
 from fastapi import APIRouter, Request
 
+from app.api.feilbehandler import feilsvar
 from app.core import inputkontroll
-from app.core.kontrakt import Grenser, Status
+from app.core.kontrakt import AnalyseForesporsel, Analyseresultat, Grenser, Status
+from app.core.pipeline import kjor_analyse
 
 ruter = APIRouter(prefix="/api")
 
@@ -18,3 +20,19 @@ def hent_status(request: Request) -> Status:
             maks=inputkontroll.MAKS,
         ),
     )
+
+
+@ruter.post("/analyse", response_model=Analyseresultat)
+async def analyser(foresporsel: AnalyseForesporsel, request: Request):
+    """Én analyse: ett kall til porten (AD-6).
+
+    Demomodus når aldri porten (AD-5). Midlertidig fram til Story 1.6: `start()`
+    sender ingen port, så vanlig modus uten innsatt port gir `intern_feil` uten
+    noe kall. I tester og utviklingsserveren settes en mock-port inn eksplisitt.
+    """
+    if request.app.state.konfig.modus == "demo":
+        return feilsvar("ikke_tilgjengelig_i_demo")
+    kilde = request.app.state.kilde
+    if kilde is None:
+        return feilsvar("intern_feil")
+    return await kjor_analyse(kilde, foresporsel)

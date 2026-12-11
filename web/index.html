@@ -4,10 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI CV &amp; Job Application Assistant</title>
+  <script type="module" src="/js/main.js"></script>
 </head>
 <body>
   <main>
     <h1>AI CV &amp; Job Application Assistant</h1>
+
+    <section id="seksjon1" aria-labelledby="seksjon1-overskrift">
+      <h2 id="seksjon1-overskrift"></h2>
+      <label id="cv-etikett" for="cv"></label>
+      <textarea id="cv" rows="12" autocomplete="off" spellcheck="false"></textarea>
+      <label id="annonse-etikett" for="annonse"></label>
+      <textarea id="annonse" rows="12" autocomplete="off" spellcheck="false"></textarea>
+      <button id="analyser" type="button" disabled></button>
+    </section>
+
+    <section id="seksjon2" aria-labelledby="kravanalyse-overskrift" hidden>
+      <h2 id="kravanalyse-overskrift" tabindex="-1"></h2>
+      <ul id="krav-liste"></ul>
+    </section>
   </main>
 </body>
 </html>
