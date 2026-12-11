@@ -10,7 +10,7 @@ gjelder alle tekstfeltene i `Annonsekrav` (`id`, `tekst` og `kildehenvisning`),
 talt som Unicode-kodepunkter.
 
 Et dekket krav uten eller med tom kildehenvisning er ikke en strukturfeil; det
-nedgraderes av kildekontrollen (AD-8), som kommer i Story 1.4.
+nedgraderes av kildekontrollen (AD-8, `app/core/kildekontroll.py`).
 """
 
 from typing import Annotated, Literal

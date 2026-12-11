@@ -2,12 +2,8 @@
 
 `behandle_rasvar` er den eneste veien fra råsvar til resultat. Trinnene er faste:
 1. svarstatus (bare `end_turn`), 2. streng validering mot skjemaet (AD-7),
-3. kildekontroll (AD-8, kommer i Story 1.4), 4. nytt validert resultat.
-Råsvaret endres aldri (AD-9).
-
-Story 1.2: trinn 3 er ikke implementert ennå. Kravene sendes videre med statusen
-og kildehenvisningen fra svaret, og ingenting nedgraderes. Det betyr at
-kildevalideringen (FR-6) ikke er oppfylt før Story 1.4.
+3. kildekontroll (AD-8, `app/core/kildekontroll.py`), 4. nytt validert resultat.
+Råsvaret endres aldri (AD-9): nedgraderinger skjer bare i det validerte resultatet.
 """
 
 from datetime import date
@@ -16,13 +12,13 @@ from pydantic import BaseModel, ValidationError
 
 from app.core.feil import Inputfeil, KIFeil
 from app.core.inputkontroll import kontroller, trim
+from app.core.kildekontroll import kontroller_krav
 from app.core.kontrakt import (
     AnalyseForesporsel,
     Analyseresultat,
     Forslag,
     Metadata,
     Rasvar,
-    ValidertKrav,
 )
 from app.core.modeller import AnalysesvarMedUtkast, AnalysesvarUtenUtkast
 
@@ -43,7 +39,7 @@ def behandle_rasvar(
 ) -> Analyseresultat:
     """Gjør et råsvar om til et validert analyseresultat, eller kaster `KIFeil`.
 
-    `cv` brukes av kildekontrollen i trinn 3 (Story 1.4).
+    `cv` er CV-teksten som ble sendt til porten; kildekontrollen sammenligner mot den.
     """
     # Trinn 1: svarstatus (hvitliste). Ukjente verdier og `None` avvises også.
     if rasvar.stop_reason != "end_turn":
@@ -52,21 +48,12 @@ def behandle_rasvar(
     # Trinn 2: strukturell validering.
     svar = _valider(rasvar, skjema)
 
-    # Trinn 3: kildekontroll (AD-8) kobles inn her i Story 1.4.
+    # Trinn 3: kildekontroll (AD-8). Nedgradering gjør ikke svaret ugyldig.
+    krav, antall_nedgradert = kontroller_krav(svar.krav, cv)
 
     # Trinn 4: nytt validert resultat med metadata fra inngangen.
     return Analyseresultat(
-        krav=[
-            ValidertKrav(
-                id=krav.id,
-                tekst=krav.tekst,
-                kravtype=krav.kravtype,
-                status=krav.status,
-                kildehenvisning=krav.kildehenvisning,
-                kildehenvisning_ubekreftet=False,
-            )
-            for krav in svar.krav
-        ],
+        krav=krav,
         forslag=[
             Forslag(
                 type=forslag.type,
@@ -77,7 +64,7 @@ def behandle_rasvar(
             for forslag in svar.forslag
         ],
         soknadsutkast=getattr(svar, "soknadsutkast", None),
-        antall_nedgradert=0,
+        antall_nedgradert=antall_nedgradert,
         metadata=metadata,
     )
 

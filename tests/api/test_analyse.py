@@ -3,6 +3,8 @@
 Testene bruker bare falsk nøkkel, `_env_file=None` og innsatt mock-port.
 """
 
+import json
+
 import pytest
 from mockkilde import MockKilde, lag_rasvar, les_mockdata
 
@@ -215,3 +217,48 @@ def test_grenseverdier_godtas_og_trimmes(lag_klient, falsk_nokkel, cv_lengde, an
     assert port.kall == [
         {"cv": "x" * cv_lengde, "annonse": "y" * annonse_lengde, "med_utkast": False}
     ]
+
+
+def test_ubekreftet_sitat_lekker_ikke_i_api_svaret(lag_klient, falsk_nokkel):
+    """FR-6, AD-8: et oppdiktet sitat nedgraderes og finnes bare i råsvaret."""
+    data = json.loads(les_mockdata("analysesvar_med_utkast.json"))
+    data["krav"][0]["kildehenvisning"] = KJENNING + " Sertifisert revisor"
+    port = MockKilde(rasvar=lag_rasvar(json.dumps(data, ensure_ascii=False)))
+    svar = lag_klient(falsk_nokkel, kilde=port).post(
+        "/api/analyse", json={"cv": CV, "annonse": ANNONSE, "med_utkast": True}
+    )
+    assert svar.status_code == 200
+    resultat = svar.json()
+    assert resultat["antall_nedgradert"] == 1
+    assert resultat["krav"][0] == {
+        "id": "K1",
+        "tekst": data["krav"][0]["tekst"],
+        "kravtype": data["krav"][0]["kravtype"],
+        "status": "ikke_oppgitt",
+        "kildehenvisning": None,
+        "kildehenvisning_ubekreftet": True,
+    }
+    assert KJENNING not in svar.text
+    assert "Sertifisert revisor" not in svar.text
+
+
+def test_sitat_paa_krav_som_ikke_er_dekket_blir_null_og_lekker_ikke(lag_klient, falsk_nokkel):
+    """R6: `ikke_oppgitt` og `mangler` får alltid `null` og telles ikke (AD-8)."""
+    data = json.loads(les_mockdata("analysesvar_med_utkast.json"))
+    assert [data["krav"][i]["status"] for i in (2, 3)] == ["ikke_oppgitt", "mangler"]
+    data["krav"][2]["kildehenvisning"] = KJENNING + " A"
+    data["krav"][3]["kildehenvisning"] = KJENNING + " B"
+    port = MockKilde(rasvar=lag_rasvar(json.dumps(data, ensure_ascii=False)))
+    svar = lag_klient(falsk_nokkel, kilde=port).post(
+        "/api/analyse", json={"cv": CV, "annonse": ANNONSE, "med_utkast": True}
+    )
+    assert svar.status_code == 200
+    resultat = svar.json()
+    assert resultat["antall_nedgradert"] == 0
+    for i, status in ((2, "ikke_oppgitt"), (3, "mangler")):
+        assert resultat["krav"][i]["status"] == status
+        assert resultat["krav"][i]["kildehenvisning"] is None
+        assert resultat["krav"][i]["kildehenvisning_ubekreftet"] is False
+    # Bekreftede sitater går videre uendret.
+    assert resultat["krav"][0]["kildehenvisning"] == data["krav"][0]["kildehenvisning"]
+    assert KJENNING not in svar.text

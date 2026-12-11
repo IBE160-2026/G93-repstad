@@ -43,7 +43,8 @@ def test_gyldig_rasvar_gir_analyseresultat():
 def test_trinn_4_kopierer_alle_verdier_uendret():
     """Alle feltverdier i krav og forslag går uendret videre (uten `cv_grunnlag`).
 
-    Trinn 3 (kildekontroll) finnes ikke før Story 1.4, så ingenting nedgraderes her.
+    Alle sitatene i mockdataene står ordrett i `fiktiv_cv.txt`, så kildekontrollen
+    (trinn 3) bekrefter dem, og de bekreftede sitatene går videre slik KI-en skrev dem.
     """
     forventet = json.loads(GYLDIG)
     resultat = behandle_rasvar(lag_rasvar(GYLDIG), CV, AnalysesvarMedUtkast, metadata())
@@ -165,3 +166,70 @@ async def test_kjor_analyse_stopper_lengdefeil_for_porten(cv, annonse, forventet
         await kjor_analyse(port, AnalyseForesporsel(cv=cv, annonse=annonse, med_utkast=True))
     assert [(f.type, f.felt, f.grense, f.lengde) for f in feil.value.feil] == forventet
     assert port.kall == []
+
+
+OPPDIKTET = "OPPDIKTET-SITAT-4b1e"
+
+
+def rasvar_med_ubekreftede() -> str:
+    """Mocksvaret med to av tre `dekket`-krav endret: ett oppdiktet, ett uten sitat."""
+    data = json.loads(GYLDIG)
+    data["krav"][1]["kildehenvisning"] = OPPDIKTET
+    data["krav"][4]["kildehenvisning"] = None
+    return json.dumps(data, ensure_ascii=False)
+
+
+def test_trinn_3_nedgraderer_ubekreftede_og_bevarer_rasvaret():
+    tekst = rasvar_med_ubekreftede()
+    rasvar = lag_rasvar(tekst)
+    for_kopi = rasvar.model_copy(deep=True)
+    resultat = behandle_rasvar(rasvar, CV, AnalysesvarMedUtkast, metadata())
+
+    assert resultat.antall_nedgradert == 2
+    status = [(k.id, k.status, k.kildehenvisning_ubekreftet) for k in resultat.krav]
+    assert status == [
+        ("K1", "dekket", False),
+        ("K2", "ikke_oppgitt", True),
+        ("K3", "ikke_oppgitt", False),
+        ("K4", "mangler", False),
+        ("K5", "ikke_oppgitt", True),
+    ]
+    assert [k.kildehenvisning for k in resultat.krav][1:] == [None] * 4
+    # Råsvaret er uendret, og det oppdiktede sitatet finnes bare der (AD-9).
+    assert rasvar == for_kopi
+    assert rasvar.rasvar_tekst == tekst
+    assert OPPDIKTET in rasvar.rasvar_tekst
+    assert OPPDIKTET not in resultat.model_dump_json()
+
+
+@pytest.mark.anyio
+async def test_kildekontrollen_bruker_den_trimmede_cv_teksten():
+    """R5: sitatet sammenlignes med CV-teksten som ble sendt til porten (trimmet, AD-14).
+
+    U+FEFF er i trimmingssettet (AD-14), men er et vanlig tegn i kildekontrollen
+    (AD-8). Et sitat med U+FEFF foran gir derfor treff bare mot den utrimmede teksten.
+    """
+    bom = chr(0xFEFF)
+    data = json.loads(GYLDIG)
+    data["krav"][0]["kildehenvisning"] = bom + trim(CV)[:20]
+    port = MockKilde(rasvar=lag_rasvar(json.dumps(data, ensure_ascii=False)))
+    foresporsel = AnalyseForesporsel(cv=bom + CV, annonse=ANNONSE, med_utkast=True)
+    resultat = await kjor_analyse(port, foresporsel)
+    assert port.kall[0]["cv"] == trim(CV)
+    assert resultat.krav[0].status == "ikke_oppgitt"
+    assert resultat.krav[0].kildehenvisning_ubekreftet is True
+    assert resultat.antall_nedgradert == 1
+
+
+def test_bekreftet_sitat_gaar_videre_slik_ki_en_skrev_det():
+    """R6: K1 bekreftes etter normalisering, men sendes videre uendret."""
+    data = json.loads(GYLDIG)
+    original = data["krav"][0]["kildehenvisning"]
+    variant = "  " + original.replace(" ", "\n" + chr(0x00A0), 1) + "\t"
+    data["krav"][0]["kildehenvisning"] = variant
+    resultat = behandle_rasvar(
+        lag_rasvar(json.dumps(data, ensure_ascii=False)), CV, AnalysesvarMedUtkast, metadata()
+    )
+    assert resultat.krav[0].status == "dekket"
+    assert resultat.krav[0].kildehenvisning == variant
+    assert resultat.antall_nedgradert == 0

@@ -26,6 +26,14 @@ export const TEKSTER = Object.freeze({
   analyserPaaNytt: "Analyser på nytt",
   analyserHjelp: "Lim inn begge tekstene og bekreft informasjonen for å starte analysen.",
   kravanalyse: "Kravanalyse",
+  // Statusnavn som i statusmerkene (DESIGN.md). Full statusforklaring kommer i Story 1.5.
+  status: Object.freeze({
+    dekket: "✓ Dekket",
+    ikke_oppgitt: "? Ikke oppgitt",
+    mangler: "✕ Mangler",
+  }),
+  ubekreftetKilde:
+    "⚠ Kildehenvisningen kunne ikke bekreftes i CV-teksten, så kravet vises ikke som dekket.",
   teller: (antall, maks) => `${formaterTall(antall)} / ${formaterTall(maks)} tegn`,
   forKort: (felt, grense, lengde) =>
     `${FELTNAVN[felt]} er for kort til å analysere. Den må ha minst ${formaterTall(grense)} tegn (nå ${formaterTall(lengde)}). Ingenting er sendt.`,
