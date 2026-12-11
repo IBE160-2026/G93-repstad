@@ -2,11 +2,13 @@
 // Tilstanden eksporteres aldri direkte; `hentTilstand()` gir en kopi.
 // Ingenting lagres utenfor minnet (AD-2).
 
+import { kontroller, lengde, trim } from "./tegn.js";
+
 const tilstand = {
   modus: null, // "vanlig" | "demo" etter GET /api/status
   grenser: null, // fra GET /api/status
   felter: { cv: "", annonse: "" }, // rå feltverdi
-  bekreftet: false, // FR-22; settes av avkrysningen som kommer i Story 1.3
+  bekreftet: false, // FR-22; personvernbekreftelsen, bare i minnet
   pagaende: null, // null | "analyse" | "utkast"
   feil: null, // null | { omrade: "seksjon1" | "seksjon4", feil: [...] }
   analysert_input: null, // null | { cv, annonse }; settes bare ved vellykket analyse
@@ -42,26 +44,56 @@ export function settStatus(status) {
   varsle();
 }
 
+// Endring i et felt fjerner feltets egen feilmelding (UX-DR8). Andre feil står.
 export function settFelt(navn, verdi) {
   if (tilstand.pagaende !== null || !(navn in tilstand.felter)) {
     return;
   }
   tilstand.felter[navn] = verdi;
+  if (tilstand.feil !== null && tilstand.feil.omrade === "seksjon1") {
+    const gjenstaende = tilstand.feil.feil.filter((feil) => feil.felt !== navn);
+    tilstand.feil = gjenstaende.length > 0 ? { omrade: "seksjon1", feil: gjenstaende } : null;
+  }
   varsle();
 }
 
+// Personvernbekreftelsen (FR-22). Gjelder resten av økten og lagres bare i minnet (AD-2).
+export function settBekreftet(verdi) {
+  tilstand.bekreftet = verdi === true;
+  varsle();
+}
+
+// Om «Analyser» kan brukes: vanlig modus, ingen KI-handling pågår, bekreftelsen
+// er gitt og begge feltene har tekst etter trimming (UX-DR7). Tar en tilstand.
+export function kanAnalysere(t) {
+  return (
+    t.modus === "vanlig" &&
+    t.grenser !== null &&
+    t.pagaende === null &&
+    t.bekreftet === true &&
+    lengde(t.felter.cv) > 0 &&
+    lengde(t.felter.annonse) > 0
+  );
+}
+
 // Eneste inngang til et analysekall. Gir forespørselen som skal sendes, eller
-// `null` når en KI-handling allerede pågår (AD-6). Kontrollen av bekreftelsen
-// (FR-22) og lengdekontrollen (AD-14) legges inn her i Story 1.3.
+// `null` uten kall når analysen ikke kan startes (AD-6, FR-22) eller lengdekontrollen
+// gir feil (AD-14). Lengdefeil legges i `feil` (S0a). Forespørselen har trimmet tekst.
 export function startAnalyse() {
-  if (tilstand.pagaende !== null) {
+  if (!kanAnalysere(tilstand)) {
+    return null;
+  }
+  const lengdefeil = kontroller(tilstand.felter.cv, tilstand.felter.annonse, tilstand.grenser);
+  if (lengdefeil.length > 0) {
+    tilstand.feil = { omrade: "seksjon1", feil: lengdefeil };
+    varsle();
     return null;
   }
   tilstand.pagaende = "analyse";
   tilstand.feil = null;
   const foresporsel = {
-    cv: tilstand.felter.cv,
-    annonse: tilstand.felter.annonse,
+    cv: trim(tilstand.felter.cv),
+    annonse: trim(tilstand.felter.annonse),
     med_utkast: tilstand.utkast === null,
   };
   varsle();

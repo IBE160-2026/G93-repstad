@@ -3,24 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI CV &amp; Job Application Assistant</title>
+  <title>AI CV-assistent</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
   <script type="module" src="/js/main.js"></script>
 </head>
 <body>
-  <main>
-    <h1>AI CV &amp; Job Application Assistant</h1>
-
-    <section id="seksjon1" aria-labelledby="seksjon1-overskrift">
-      <h2 id="seksjon1-overskrift"></h2>
-      <label id="cv-etikett" for="cv"></label>
-      <textarea id="cv" rows="12" autocomplete="off" spellcheck="false"></textarea>
-      <label id="annonse-etikett" for="annonse"></label>
-      <textarea id="annonse" rows="12" autocomplete="off" spellcheck="false"></textarea>
-      <button id="analyser" type="button" disabled></button>
+  <header class="app-header">
+    <h1 id="appnavn" class="app-tittel"></h1>
+    <p id="topptekst" class="tagline"></p>
+  </header>
+  <main class="side">
+    <section id="seksjon1" class="section-card" aria-labelledby="seksjon1-overskrift">
+      <h2 id="seksjon1-overskrift" class="section-title"><span class="step-number">1</span> <span id="seksjon1-tittel"></span></h2>
+      <div class="felt-rad">
+        <div class="felt">
+          <label id="cv-etikett" for="cv"></label>
+          <textarea id="cv" class="input-field" rows="10" autocomplete="off" spellcheck="false" aria-describedby="cv-feil cv-teller"></textarea>
+          <p id="cv-feil" class="feltfeil" hidden></p>
+          <p id="cv-teller" class="tegnteller"></p>
+        </div>
+        <div class="felt">
+          <label id="annonse-etikett" for="annonse"></label>
+          <textarea id="annonse" class="input-field" rows="10" autocomplete="off" spellcheck="false" aria-describedby="annonse-feil annonse-teller"></textarea>
+          <p id="annonse-feil" class="feltfeil" hidden></p>
+          <p id="annonse-teller" class="tegnteller"></p>
+        </div>
+      </div>
+      <div id="personvern" class="privacy-box" hidden>
+        <p><strong id="personvern-tittel"></strong> <span id="personvern-tekst"></span></p>
+        <label class="avkrysning"><input type="checkbox" id="bekreftet" autocomplete="off" aria-describedby="personvern-tittel personvern-tekst"> <span id="bekreftelse-etikett"></span></label>
+      </div>
+      <div class="handlingsrad">
+        <p id="analyser-hjelp" class="hjelpetekst" hidden></p>
+        <button id="analyser" type="button" class="knapp-primar" disabled></button>
+      </div>
     </section>
 
-    <section id="seksjon2" aria-labelledby="kravanalyse-overskrift" hidden>
-      <h2 id="kravanalyse-overskrift" tabindex="-1"></h2>
+    <section id="seksjon2" class="section-card" aria-labelledby="kravanalyse-overskrift" hidden>
+      <h2 id="kravanalyse-overskrift" class="section-title" tabindex="-1"><span class="step-number">2</span> <span id="kravanalyse-tittel"></span></h2>
       <ul id="krav-liste"></ul>
     </section>
   </main>

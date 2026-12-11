@@ -23,3 +23,15 @@ Funn fra kodegjennomganger som ikke hører til storyen der de ble funnet.
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-2-vertikal-skive-med-mock-port.md`
   summary: `Rasvar.innstillinger` er en `dict` som kan endres selv om modellen er `frozen` (AD-9).
   evidence: `frozen=True` i Pydantic fryser ikke innholdet i `dict`; feltet fylles først av Anthropic-adapteren i Story 1.6, og bør da gjøres uforanderlig eller kopieres.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-3-innliming-lengdekontroll-og-bekreftelse.md`
+  summary: Tilbakeknappen kan gjenopprette siden fra nettleserens bfcache med tekst og bekreftelse i minnet; «alt forsvinner» er bare verifisert ved ny innlasting. Forespørsler har heller ingen øvre størrelse før JSON-parsing og trimming.
+  evidence: Story 1.8. `Cache-Control: no-store` alene er ikke tilstrekkelig bevis på at tilbakefunksjonen ikke gjenoppretter tilstanden; det må testes i nettleseren (tilbake/frem etter en analyse). Størrelsesgrensen hører til sikkerhetsmellomvaren.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-3-innliming-lengdekontroll-og-bekreftelse.md`
+  summary: En enslig surrogathalvdel i JSON godtas av den strenge `str`-valideringen og kan gi `UnicodeEncodeError` senere i adapteren eller ved UTF-8-koding av svaret.
+  evidence: Python og `Array.from` teller den likt (én), så lengdekontrollen er konsistent; bør gi 400 `ugyldig_foresporsel`. Story 1.6/1.8.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-3-innliming-lengdekontroll-og-bekreftelse.md`
+  summary: Skriving kan bli treg med flere MB innlimt tekst: hvert tastetrykk gir flere `Array.from` over begge felt og en `structuredClone` av tilstanden.
+  evidence: `web/js/render/seksjon1.js`, `kanAnalysere` i `state.js`. Henger sammen med størrelsesgrensen i Story 1.8.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-3-innliming-lengdekontroll-og-bekreftelse.md`
+  summary: Visuelle og tilgjengelighetsdetaljer i seksjon 1 som ikke kreves av AC-ene.
+  evidence: Story 5.2: hjelpeteksten nås ikke med Tab fordi deaktivert knapp ikke får fokus (teksten er synlig ved knappen); feltfeil annonseres ikke aktivt (bare via `aria-describedby` og fokus); 2 px feilkant flytter innholdet 1 px; tall som «15 000» kan brytes over linjer; visuell kontroll av fokusring, rød kant, rød teller og deaktivert knapp; små mål mot mockupen.

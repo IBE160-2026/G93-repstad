@@ -1,0 +1,59 @@
+{
+  "beskrivelse": "Felles testvektorer for tegntelling (AD-14). Teksten bygges som foran + kjerne × antall + bak, og 'lengde' er forventet antall Unicode-kodepunkter etter trimming. Kjøres mot app/core/inputkontroll.py og web/js/tegn.js.",
+  "vektorer": [
+    {"navn": "tom", "foran": "", "kjerne": "", "antall": 0, "bak": "", "lengde": 0},
+    {"navn": "bare-trimmingstegn", "foran": "\t\n\u000b\f\r                  　﻿", "kjerne": "", "antall": 0, "bak": "", "lengde": 0},
+    {"navn": "alle-trimmingstegn-rundt", "foran": "\t\n\u000b\f\r                  　﻿", "kjerne": "abc", "antall": 1, "bak": "﻿　                  \r\f\u000b\n\t", "lengde": 3},
+    {"navn": "U+0009", "foran": "\t", "kjerne": "a", "antall": 1, "bak": "\t", "lengde": 1},
+    {"navn": "U+000A", "foran": "\n", "kjerne": "a", "antall": 1, "bak": "\n", "lengde": 1},
+    {"navn": "U+000B", "foran": "\u000b", "kjerne": "a", "antall": 1, "bak": "\u000b", "lengde": 1},
+    {"navn": "U+000C", "foran": "\f", "kjerne": "a", "antall": 1, "bak": "\f", "lengde": 1},
+    {"navn": "U+000D", "foran": "\r", "kjerne": "a", "antall": 1, "bak": "\r", "lengde": 1},
+    {"navn": "U+0020", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+00A0", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+1680", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+2000", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+2001", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+2002", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+2003", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+2004", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+2005", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+2006", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+2007", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+2008", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+2009", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+200A", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+2028", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+2029", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+202F", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+205F", "foran": " ", "kjerne": "a", "antall": 1, "bak": " ", "lengde": 1},
+    {"navn": "U+3000", "foran": "　", "kjerne": "a", "antall": 1, "bak": "　", "lengde": 1},
+    {"navn": "U+FEFF", "foran": "﻿", "kjerne": "a", "antall": 1, "bak": "﻿", "lengde": 1},
+    {"navn": "innebygde-mellomrom-teller", "foran": "", "kjerne": "a \t \n　b", "antall": 1, "bak": "", "lengde": 7},
+    {"navn": "U+200B-trimmes-ikke", "foran": "​", "kjerne": "a", "antall": 1, "bak": "​", "lengde": 3},
+    {"navn": "U+0085-trimmes-ikke", "foran": "\u0085", "kjerne": "a", "antall": 1, "bak": "\u0085", "lengde": 3},
+    {"navn": "U+180E-trimmes-ikke", "foran": "᠎", "kjerne": "a", "antall": 1, "bak": "᠎", "lengde": 3},
+    {"navn": "U+001C-trimmes-ikke", "foran": "\u001c", "kjerne": "a", "antall": 1, "bak": "\u001f", "lengde": 3},
+    {"navn": "emoji-utenfor-BMP", "foran": "", "kjerne": "😀", "antall": 1, "bak": "", "lengde": 1},
+    {"navn": "emoji-familie-zwj", "foran": " ", "kjerne": "👨‍👩‍👧", "antall": 1, "bak": " ", "lengde": 5},
+    {"navn": "matematisk-bokstav", "foran": "", "kjerne": "𝐀", "antall": 1, "bak": "", "lengde": 1},
+    {"navn": "kombinerende-tegn-uten-NFC", "foran": "", "kjerne": "é", "antall": 1, "bak": "", "lengde": 2},
+    {"navn": "forhandssammensatt", "foran": "", "kjerne": "é", "antall": 1, "bak": "", "lengde": 1},
+    {"navn": "nul-inne", "foran": "", "kjerne": "a\u0000b", "antall": 1, "bak": "", "lengde": 3},
+    {"navn": "nul-trimmes-ikke", "foran": "\u0000", "kjerne": "a", "antall": 1, "bak": "\u0000", "lengde": 3},
+    {"navn": "crlf-inne-teller-to", "foran": "\r\n", "kjerne": "a\r\nb", "antall": 1, "bak": "\r\n", "lengde": 4},
+    {"navn": "cv-301", "foran": " ", "kjerne": "a", "antall": 301, "bak": " ", "lengde": 301},
+    {"navn": "annonse-201", "foran": "\n", "kjerne": "b", "antall": 201, "bak": "\n", "lengde": 201},
+    {"navn": "maks-14999", "foran": "﻿", "kjerne": "c", "antall": 14999, "bak": " ", "lengde": 14999},
+    {"navn": "cv-299", "foran": "  ", "kjerne": "a", "antall": 299, "bak": "\n", "lengde": 299},
+    {"navn": "cv-300", "foran": "  ", "kjerne": "a", "antall": 300, "bak": "\n", "lengde": 300},
+    {"navn": "annonse-199", "foran": " ", "kjerne": "b", "antall": 199, "bak": "　", "lengde": 199},
+    {"navn": "annonse-200", "foran": " ", "kjerne": "b", "antall": 200, "bak": "　", "lengde": 200},
+    {"navn": "maks-15000", "foran": "\t", "kjerne": "c", "antall": 15000, "bak": "\r\n", "lengde": 15000},
+    {"navn": "maks-15001", "foran": "\t", "kjerne": "c", "antall": 15001, "bak": "\r\n", "lengde": 15001},
+    {"navn": "emoji-299", "foran": "", "kjerne": "😀", "antall": 299, "bak": "", "lengde": 299},
+    {"navn": "emoji-300", "foran": "", "kjerne": "😀", "antall": 300, "bak": "", "lengde": 300},
+    {"navn": "emoji-15000", "foran": " ", "kjerne": "😀", "antall": 15000, "bak": " ", "lengde": 15000},
+    {"navn": "emoji-15001", "foran": " ", "kjerne": "😀", "antall": 15001, "bak": " ", "lengde": 15001}
+  ]
+}

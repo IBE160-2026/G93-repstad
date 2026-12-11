@@ -7,6 +7,7 @@ import pytest
 from mockkilde import MockKilde, lag_rasvar, les_mockdata
 
 from app.core.feil import KIFeil
+from app.core.inputkontroll import trim
 
 CV = les_mockdata("fiktiv_cv.txt")
 ANNONSE = les_mockdata("fiktiv_annonse.txt")
@@ -46,7 +47,7 @@ def test_gyldig_analyse_med_utkast(lag_klient, falsk_nokkel):
         "kjoring",
         "dato",
     ]
-    assert port.kall == [{"cv": CV, "annonse": ANNONSE, "med_utkast": True}]
+    assert port.kall == [{"cv": trim(CV), "annonse": trim(ANNONSE), "med_utkast": True}]
 
 
 def test_gyldig_analyse_uten_utkast(lag_klient, falsk_nokkel):
@@ -143,3 +144,74 @@ def test_ugyldig_foresporsel_gjengir_ikke_inndata(lag_klient, falsk_nokkel, kwar
     assert "input" not in svar.text
     assert "detail" not in svar.text
     assert port.kall == []
+
+
+FYLL = KJENNING + "x" * 15_001  # kjenningsstrengen sikrer at brukerteksten ikke gjengis
+
+
+@pytest.mark.parametrize(
+    ("cv", "annonse", "forventet"),
+    [
+        ("x" * 299, "y" * 200, [("for_kort", "cv", 300, 299)]),
+        (" " + KJENNING + "x" * 300, "y" * 199, [("for_kort", "annonse", 200, 199)]),
+        (FYLL[:15_001], "y" * 200, [("for_lang", "cv", 15_000, 15_001)]),
+        ("x" * 300, FYLL[:15_001], [("for_lang", "annonse", 15_000, 15_001)]),
+        (
+            KJENNING,
+            FYLL[:15_001],
+            [("for_kort", "cv", 300, len(KJENNING)), ("for_lang", "annonse", 15_000, 15_001)],
+        ),
+        (
+            "",
+            " 　﻿ \n",
+            [("for_kort", "cv", 300, 0), ("for_kort", "annonse", 200, 0)],
+        ),
+        ("\U0001f600" * 299, "y" * 200, [("for_kort", "cv", 300, 299)]),
+        ("\U0001f600" * 15_001, "y" * 200, [("for_lang", "cv", 15_000, 15_001)]),
+    ],
+    ids=[
+        "cv-299",
+        "annonse-199",
+        "cv-15001",
+        "annonse-15001",
+        "begge-feil",
+        "tom-og-bare-mellomrom",
+        "emoji-299",
+        "emoji-15001",
+    ],
+)
+def test_lengdefeil_gir_422_uten_kall(lag_klient, falsk_nokkel, cv, annonse, forventet):
+    port = MockKilde()
+    svar = lag_klient(falsk_nokkel, kilde=port).post(
+        "/api/analyse", json={"cv": cv, "annonse": annonse, "med_utkast": True}
+    )
+    assert svar.status_code == 422
+    assert svar.json() == {
+        "feil": [
+            {"type": t, "felt": felt, "grense": grense, "lengde": lengde}
+            for t, felt, grense, lengde in forventet
+        ]
+    }
+    assert KJENNING not in svar.text
+    assert port.kall == []
+
+
+@pytest.mark.parametrize(
+    ("cv_lengde", "annonse_lengde"),
+    [(300, 200), (15_000, 15_000)],
+    ids=["minimum", "maksimum"],
+)
+def test_grenseverdier_godtas_og_trimmes(lag_klient, falsk_nokkel, cv_lengde, annonse_lengde):
+    port = MockKilde()
+    svar = lag_klient(falsk_nokkel, kilde=port).post(
+        "/api/analyse",
+        json={
+            "cv": "\t" + "x" * cv_lengde + " ",
+            "annonse": " " + "y" * annonse_lengde + "\r\n",
+            "med_utkast": False,
+        },
+    )
+    assert svar.status_code == 200
+    assert port.kall == [
+        {"cv": "x" * cv_lengde, "annonse": "y" * annonse_lengde, "med_utkast": False}
+    ]

@@ -14,7 +14,8 @@ from datetime import date
 
 from pydantic import BaseModel, ValidationError
 
-from app.core.feil import KIFeil
+from app.core.feil import Inputfeil, KIFeil
+from app.core.inputkontroll import kontroller, trim
 from app.core.kontrakt import (
     AnalyseForesporsel,
     Analyseresultat,
@@ -86,10 +87,16 @@ async def kjor_analyse(port, foresporsel: AnalyseForesporsel) -> Analyseresultat
 
     `port` er en `KIKilde` (`app/ki/port.py`). Kjernen importerer ikke `app.ki`
     (AD-1), så porten brukes strukturelt; samsvaret kontrolleres i `test_port.py`.
-    Inputkontrollen (AD-14) kobles inn foran kallet i Story 1.3.
+    Backend trimmer og kontrollerer selv (AD-14), uavhengig av frontend. Ved
+    lengdefeil kastes `Inputfeil` før porten kalles, og bare trimmet tekst går videre.
     """
+    cv = trim(foresporsel.cv)
+    annonse = trim(foresporsel.annonse)
+    lengdefeil = kontroller(cv, annonse)
+    if lengdefeil:
+        raise Inputfeil(lengdefeil)
     skjema = AnalysesvarMedUtkast if foresporsel.med_utkast else AnalysesvarUtenUtkast
-    rasvar = await port.analyser(foresporsel.cv, foresporsel.annonse, foresporsel.med_utkast)
+    rasvar = await port.analyser(cv, annonse, foresporsel.med_utkast)
     metadata = Metadata(
         kilde="ki",
         modell=rasvar.modell,
@@ -99,4 +106,4 @@ async def kjor_analyse(port, foresporsel: AnalyseForesporsel) -> Analyseresultat
         kjoring=None,
         dato=date.today().isoformat(),
     )
-    return behandle_rasvar(rasvar, foresporsel.cv, skjema, metadata)
+    return behandle_rasvar(rasvar, cv, skjema, metadata)

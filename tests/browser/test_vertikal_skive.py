@@ -11,6 +11,7 @@ from mockkilde import les_mockdata
 from playwright.sync_api import expect
 
 from app.core.feil import KIFeil
+from app.core.inputkontroll import trim
 
 pytestmark = pytest.mark.browser
 
@@ -35,7 +36,7 @@ HENT_TILSTAND = "async () => (await import('/js/state.js')).hentTilstand()"
 def test_en_analyse_ende_til_ende(side, testserver):
     side.goto(testserver.opphav + "/")
     knapp = side.get_by_role("button", name="Analyser")
-    expect(knapp).to_be_enabled()
+    expect(side.locator("#personvern")).to_be_visible()  # status er hentet
 
     tilstand = side.evaluate(HENT_TILSTAND)
     assert list(tilstand) == NOKLER_AD18
@@ -46,6 +47,9 @@ def test_en_analyse_ende_til_ende(side, testserver):
 
     side.get_by_label("CV-tekst").fill(CV)
     side.get_by_label("Annonsetekst").fill(ANNONSE)
+    expect(knapp).to_be_disabled()  # bekreftelsen mangler (FR-22)
+    side.get_by_label("Jeg har lest informasjonen").check()
+    expect(knapp).to_be_enabled()
 
     # 1. Mislykket analyse: `analysert_input` settes ikke (AD-6).
     testserver.kilde.feil = KIFeil("tjenestefeil")
@@ -67,7 +71,9 @@ def test_en_analyse_ende_til_ende(side, testserver):
     expect(side.get_by_role("heading", name="2 Kravanalyse")).to_be_visible()
 
     tilstand = side.evaluate(HENT_TILSTAND)
-    assert tilstand["analysert_input"] == {"cv": CV, "annonse": ANNONSE}
+    # `analysert_input` er nøyaktig den trimmede teksten som ble sendt (AD-6, AD-14).
+    assert tilstand["analysert_input"] == {"cv": trim(CV), "annonse": trim(ANNONSE)}
+    expect(knapp).to_have_text("Analyser på nytt")
     assert tilstand["pagaende"] is None
     assert tilstand["feil"] is None
     assert tilstand["utkast"]["basert_paa_forrige_analyse"] is False
@@ -78,8 +84,9 @@ def test_en_analyse_ende_til_ende(side, testserver):
         f"async () => ({HENT_TILSTAND})()"
         ".then((t) => t.pagaende === null && t.utkast.basert_paa_forrige_analyse)"
     )
+    cv, annonse = trim(CV), trim(ANNONSE)
     assert testserver.kilde.kall == [
-        {"cv": CV, "annonse": ANNONSE, "med_utkast": True},
-        {"cv": CV, "annonse": ANNONSE, "med_utkast": True},
-        {"cv": CV, "annonse": ANNONSE, "med_utkast": False},
+        {"cv": cv, "annonse": annonse, "med_utkast": True},
+        {"cv": cv, "annonse": annonse, "med_utkast": True},
+        {"cv": cv, "annonse": annonse, "med_utkast": False},
     ]

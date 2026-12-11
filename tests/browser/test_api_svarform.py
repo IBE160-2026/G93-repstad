@@ -63,6 +63,64 @@ def test_ukjent_svarform_gir_server_utilgjengelig(side, testserver, kropp):
     assert testserver.kilde.kall == []
 
 
+@pytest.mark.parametrize(
+    "kropp",
+    [
+        '{"feil": null}',
+        '{"feil": []}',
+        '{"feil": [null]}',
+        '{"feil": [{"felt": "cv"}]}',
+        '{"feil": [{"type": "for_kort", "felt": "cv", "grense": null, "lengde": 12}]}',
+        '{"feil": [{"type": "for_kort", "felt": "cv", "grense": 300, "lengde": "12"}]}',
+        '{"feil": [{"type": "for_lang", "felt": "cv", "grense": 15000, "lengde": 1.5}]}',
+        '{"feil": [{"type": "for_kort", "felt": null, "grense": 300, "lengde": 12}]}',
+        '{"feil": [{"type": "for_kort", "felt": "epost", "grense": 300, "lengde": 12}]}',
+        '{"feil": [{"type": "for_kort", "felt": "annonse", "grense": 200, "lengde": 1},'
+        ' {"type": "for_kort", "felt": "cv", "grense": 300, "lengde": 1}]}',
+        '{"feil": [{"type": "for_kort", "felt": "cv", "grense": 300, "lengde": 1},'
+        ' {"type": "for_kort", "felt": "cv", "grense": 300, "lengde": 1}]}',
+        '{"feil": [{"type": "tjenestefeil"}, {"type": "kvote"}]}',
+    ],
+    ids=[
+        "feil-null",
+        "tom-liste",
+        "element-null",
+        "uten-type",
+        "grense-null",
+        "lengde-tekst",
+        "lengde-desimal",
+        "felt-null",
+        "ukjent-felt",
+        "feil-rekkefolge",
+        "to-cv",
+        "to-andre-feil",
+    ],
+)
+def test_ugyldig_feilform_gir_server_utilgjengelig(side, testserver, kropp):
+    """R7: ugyldige feildata gir aldri NaN, feil feltfeil eller unntak."""
+    side.goto(testserver.opphav + "/")
+    side.route(
+        "**/api/analyse",
+        lambda route: route.fulfill(status=422, content_type="application/json", body=kropp),
+    )
+    assert side.evaluate(KALL_ANALYSER) == SERVER_UTILGJENGELIG
+
+
+def test_gyldig_lengdefeil_godtas(side, testserver):
+    side.goto(testserver.opphav + "/")
+    kropp = (
+        '{"feil": [{"type": "for_kort", "felt": "cv", "grense": 300, "lengde": 0},'
+        ' {"type": "for_lang", "felt": "annonse", "grense": 15000, "lengde": 15001}]}'
+    )
+    side.route(
+        "**/api/analyse",
+        lambda route: route.fulfill(status=422, content_type="application/json", body=kropp),
+    )
+    svar = side.evaluate(KALL_ANALYSER)
+    assert svar["ok"] is False
+    assert [f["felt"] for f in svar["feil"]] == ["cv", "annonse"]
+
+
 def test_gyldig_svarform_godtas(side, testserver):
     side.goto(testserver.opphav + "/")
     side.route(

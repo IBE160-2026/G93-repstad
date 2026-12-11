@@ -1,0 +1,217 @@
+/* Oppsett og komponenter for seksjon 1–2 (UX-DR2–8, 31, 35). Farger, typografi, avstander og
+   radier kommer fra tokens.css; kantbredder, fokusring (2px, DESIGN.md) og avkrysningsboksens
+   størrelse er faste verdier. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--farge-background);
+  color: var(--farge-text);
+  font: var(--type-body);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Topptekst (UX-DR3) */
+.app-header {
+  background: var(--farge-surface);
+  border-bottom: 1px solid var(--farge-border);
+  padding: var(--avstand-4) var(--page-gutter);
+}
+
+.app-tittel {
+  margin: 0;
+  font: var(--type-app-title);
+}
+
+.tagline {
+  margin: var(--avstand-1) 0 0;
+  font: var(--type-small);
+  color: var(--farge-text-muted);
+}
+
+/* Side og seksjonskort (UX-DR2) */
+.side {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--avstand-6) var(--page-gutter);
+  display: grid;
+  gap: var(--avstand-5);
+}
+
+.section-card {
+  background: var(--farge-surface);
+  border: 1px solid var(--farge-border);
+  border-radius: var(--radius-md);
+  padding: var(--avstand-5) var(--avstand-6);
+}
+
+.section-title {
+  margin: 0 0 var(--avstand-4);
+  font: var(--type-section-title);
+  display: flex;
+  align-items: center;
+  gap: var(--avstand-2);
+}
+
+.section-title:focus-visible {
+  outline: 2px solid var(--farge-focus-ring);
+  outline-offset: 2px;
+}
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--step-number-size);
+  height: var(--step-number-size);
+  border-radius: var(--radius-full);
+  background: var(--farge-primary);
+  color: var(--farge-on-primary);
+  font: var(--type-badge);
+}
+
+/* Inndatafelt (UX-DR5) */
+.felt-rad {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--avstand-4); /* DESIGN.md: to like kolonner med {spacing.4} mellomrom */
+}
+
+.felt label {
+  display: block;
+  margin-bottom: var(--avstand-2);
+  font: var(--type-label);
+}
+
+.input-field {
+  display: block;
+  width: 100%;
+  min-height: var(--input-min-hoyde);
+  padding: var(--avstand-3);
+  background: var(--farge-surface);
+  color: var(--farge-text);
+  border: 1px solid var(--farge-field-border);
+  border-radius: var(--radius-md);
+  font: var(--type-field);
+  resize: vertical;
+}
+
+.input-field::placeholder {
+  color: var(--farge-text-muted);
+}
+
+.input-field:read-only {
+  background: var(--farge-table-header);
+  border: 1px dashed var(--farge-field-border-readonly);
+}
+
+/* Feltfeil (UX-DR8): rød kant og melding under feltet */
+.input-field.feil {
+  border: 2px solid var(--farge-danger);
+}
+
+.feltfeil {
+  margin: var(--avstand-2) 0 0;
+  font: var(--type-small);
+  font-weight: 700;
+  color: var(--farge-danger);
+}
+
+/* Varseltegnet er pynt og leses ikke opp (tomt alternativ, R9). */
+.feltfeil::before {
+  content: "⚠ " / "";
+}
+
+.tegnteller {
+  margin: var(--avstand-1) 0 0;
+  min-height: 1.45em;
+  font: var(--type-small);
+  color: var(--farge-text-muted);
+  text-align: right;
+}
+
+.tegnteller.over {
+  color: var(--farge-danger);
+  font-weight: 600;
+}
+
+/* Personvernboks (UX-DR6) */
+.privacy-box {
+  margin-top: var(--avstand-5);
+  padding: var(--avstand-4);
+  background: var(--farge-primary-subtle);
+  border: 1px solid var(--farge-primary-subtle-border);
+  border-radius: var(--radius-md);
+}
+
+.privacy-box p {
+  margin: 0;
+}
+
+.avkrysning {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--avstand-2);
+  margin-top: var(--avstand-3);
+  font: var(--type-label);
+  cursor: pointer;
+}
+
+.avkrysning input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--farge-primary);
+}
+
+/* Handlingsrad og knapp (UX-DR4, UX-DR7) */
+.handlingsrad {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--avstand-4);
+  margin-top: var(--avstand-5);
+}
+
+.hjelpetekst {
+  margin: 0 auto 0 0;
+  font: var(--type-small);
+  color: var(--farge-text-muted);
+}
+
+.knapp-primar {
+  padding: var(--avstand-2) var(--avstand-4);
+  border: 1px solid var(--farge-primary);
+  border-radius: var(--radius-md);
+  background: var(--farge-primary);
+  color: var(--farge-on-primary);
+  font: var(--type-label);
+  cursor: pointer;
+}
+
+.knapp-primar:disabled {
+  background: var(--farge-disabled-bg);
+  color: var(--farge-disabled-text);
+  border-color: var(--farge-disabled-border);
+  cursor: not-allowed;
+}
+
+/* Synlig fokus overalt (UX-DR31) */
+:focus-visible {
+  outline: 2px solid var(--farge-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Under 1024 px legges feltene under hverandre (UX-DR35). */
+@media (max-width: 1023px) {
+  .felt-rad {
+    grid-template-columns: 1fr;
+  }
+}

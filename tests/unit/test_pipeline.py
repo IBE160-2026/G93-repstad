@@ -6,7 +6,8 @@ from datetime import date
 import pytest
 from mockkilde import MockKilde, lag_rasvar, les_mockdata
 
-from app.core.feil import KIFeil
+from app.core.feil import Inputfeil, KIFeil
+from app.core.inputkontroll import trim
 from app.core.kontrakt import AnalyseForesporsel, Analyseresultat, Metadata
 from app.core.modeller import SKJEMAVERSJON, AnalysesvarMedUtkast, AnalysesvarUtenUtkast
 from app.core.pipeline import behandle_rasvar, kjor_analyse
@@ -107,7 +108,7 @@ async def test_kjor_analyse(med_utkast, har_utkast):
     port = MockKilde()
     foresporsel = AnalyseForesporsel(cv=CV, annonse=ANNONSE, med_utkast=med_utkast)
     resultat = await kjor_analyse(port, foresporsel)
-    assert port.kall == [{"cv": CV, "annonse": ANNONSE, "med_utkast": med_utkast}]
+    assert port.kall == [{"cv": trim(CV), "annonse": trim(ANNONSE), "med_utkast": med_utkast}]
     assert (resultat.soknadsutkast is not None) is har_utkast
     assert resultat.metadata.kilde == "ki"
     assert resultat.metadata.modell == "mock"
@@ -129,3 +130,38 @@ async def test_kjor_analyse_med_ufullstendig_svar_fra_porten():
     with pytest.raises(KIFeil) as feil:
         await kjor_analyse(port, AnalyseForesporsel(cv=CV, annonse=ANNONSE, med_utkast=True))
     assert feil.value.type == "ufullstendig_svar"
+
+
+@pytest.mark.anyio
+async def test_kjor_analyse_trimmer_selv_og_sender_trimmet_tekst():
+    """Backend trimmer uavhengig av frontend (AD-14)."""
+    port = MockKilde()
+    foresporsel = AnalyseForesporsel(
+        cv="﻿ \n" + trim(CV) + "　\r\n",
+        annonse=" " + trim(ANNONSE) + "\t",
+        med_utkast=True,
+    )
+    await kjor_analyse(port, foresporsel)
+    assert port.kall == [{"cv": trim(CV), "annonse": trim(ANNONSE), "med_utkast": True}]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    ("cv", "annonse", "forventet"),
+    [
+        ("x" * 299, "y" * 200, [("for_kort", "cv", 300, 299)]),
+        ("x" * 300, "　" * 5, [("for_kort", "annonse", 200, 0)]),
+        (
+            "x" * 15_001,
+            "y" * 199,
+            [("for_lang", "cv", 15_000, 15_001), ("for_kort", "annonse", 200, 199)],
+        ),
+    ],
+    ids=["cv-for-kort", "annonse-bare-mellomrom", "begge-feil"],
+)
+async def test_kjor_analyse_stopper_lengdefeil_for_porten(cv, annonse, forventet):
+    port = MockKilde()
+    with pytest.raises(Inputfeil) as feil:
+        await kjor_analyse(port, AnalyseForesporsel(cv=cv, annonse=annonse, med_utkast=True))
+    assert [(f.type, f.felt, f.grense, f.lengde) for f in feil.value.feil] == forventet
+    assert port.kall == []
