@@ -27,6 +27,7 @@ NOKLER_AD18 = [
     "feil",
     "analysert_input",
     "siste_analyse_feilet",
+    "sist_fullfort",  # avvik fra AD-18, Story 2.5 (beslutningspunkt 1)
     "analyse",
     "utkast",
     "demo",

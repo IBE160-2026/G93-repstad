@@ -58,9 +58,12 @@ export function forsteFeltMedFeil(tilstand) {
   return null;
 }
 
+// Meldingene for analysen. «Nytt søknadsutkast er laget.» og lasteteksten for nytt
+// utkast vises i statuslinjen i seksjon 4 (A1, `render/utkast.js`), ikke her, så
+// ingen melding leses opp to ganger.
 const MELDINGER = { ferdig: "analyseFerdig", oppdatert: "analyseOppdatert" };
 
-// Statuslinjen (UX-DR9): lasteteksten mens et kall pågår, ellers meldingen som
+// Statuslinjen (UX-DR9): lasteteksten mens analysen pågår (S1), ellers meldingen som
 // `statusmelding` avleder av tilstanden.
 export function tegnSeksjon1(tilstand, el) {
   tegnFelt(tilstand, "cv", el.cv);
@@ -75,9 +78,9 @@ export function tegnSeksjon1(tilstand, el) {
   const melding = statusmelding(tilstand);
   el.statuslinje.textContent = analyserer
     ? TEKSTER.lasterAnalyse
-    : melding === null
-      ? ""
-      : TEKSTER[MELDINGER[melding]];
+    : Object.hasOwn(MELDINGER, melding ?? "")
+      ? TEKSTER[MELDINGER[melding]]
+      : "";
 
   const kan = kanAnalysere(tilstand);
   el.analyser.disabled = !kan;

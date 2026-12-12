@@ -1,22 +1,28 @@
 // Kobler sammen siden: tekster, hendelser, API og tegning fra tilstanden.
 
-import { analyser, hentStatus } from "./api.js";
+import { analyser, hentStatus, lagSoknadsutkast } from "./api.js";
 import { tegnForslag } from "./render/forslag.js";
 import { tegnKravanalyse } from "./render/kravanalyse.js";
 import { forsteFeltMedFeil, tegnSeksjon1 } from "./render/seksjon1.js";
-import { kopierUtkast, tegnUtkast } from "./render/utkast.js";
+import { kopierUtkast, nullstillKopistatus, tegnUtkast } from "./render/utkast.js";
 import { tegnVarsel, varselType } from "./render/varsel.js";
 import {
   abonner,
   analyseFeilet,
   analyseFullfort,
   hentTilstand,
+  kanGenerere,
   lukkFeil,
+  lukkUtkastfeil,
   redigerUtkast,
   settBekreftet,
   settFelt,
   settStatus,
   startAnalyse,
+  startUtkast,
+  utkastErRedigert,
+  utkastFeilet,
+  utkastFullfort,
 } from "./state.js";
 import { TEKSTER } from "./tekster.js";
 
@@ -52,12 +58,29 @@ const el = {
     kopier: hent("kopier"),
     status: hent("kopier-status"),
     merke: hent("utkast-merke"),
+    generer: hent("generer"),
+    info: hent("utkast-info"),
+    spinner: hent("spinner-utkast"),
+    statuslinje: hent("statuslinje-utkast"),
   },
   varsel: {
     boks: hent("varsel"),
     melding: hent("varsel-melding"),
     provIgjen: hent("prov-igjen"),
     lukk: hent("lukk-varsel"),
+  },
+  varselUtkast: {
+    boks: hent("varsel-utkast"),
+    melding: hent("varsel-utkast-melding"),
+    provIgjen: hent("prov-igjen-utkast"),
+    lukk: hent("lukk-varsel-utkast"),
+  },
+  dialog: {
+    dialog: hent("erstatt-dialog"),
+    tittel: hent("erstatt-tittel"),
+    tekst: hent("erstatt-tekst"),
+    behold: hent("behold"),
+    erstatt: hent("erstatt"),
   },
 };
 
@@ -81,6 +104,13 @@ function settTekster() {
   el.seksjon4.kopier.textContent = TEKSTER.kopier;
   el.varsel.provIgjen.textContent = TEKSTER.provIgjen;
   el.varsel.lukk.textContent = TEKSTER.lukk;
+  el.seksjon4.generer.textContent = TEKSTER.generer;
+  el.varselUtkast.provIgjen.textContent = TEKSTER.provIgjen;
+  el.varselUtkast.lukk.textContent = TEKSTER.lukk;
+  el.dialog.tittel.textContent = TEKSTER.dialogTittel;
+  el.dialog.tekst.textContent = TEKSTER.dialogTekst;
+  el.dialog.behold.textContent = TEKSTER.behold;
+  el.dialog.erstatt.textContent = TEKSTER.erstatt;
 }
 
 function tegn(tilstand) {
@@ -88,6 +118,7 @@ function tegn(tilstand) {
   tegnVarsel(tilstand, el.varsel);
   tegnKravanalyse(tilstand, el.seksjon2);
   tegnForslag(tilstand, el.seksjon3);
+  tegnVarsel(tilstand, el.varselUtkast, "seksjon4");
   tegnUtkast(tilstand, el.seksjon4);
 }
 
@@ -157,6 +188,168 @@ async function kjorAnalyse() {
   }
 }
 
+// --- Nytt søknadsutkast (Story 2.5) ---------------------------------------------------
+
+// Knappen som åpnet dialogen; fokus går tilbake dit når dialogen lukkes (UX-DR19).
+let dialogApner = null;
+
+// Én generering: kall → tilstand → fokus. Fokus og rulling står ved suksess (som S3);
+// knappen mister fokus mens den er låst og får det tilbake. Ved feil får varselboksen
+// i seksjon 4 fokus, med samme regler som i seksjon 1.
+async function genererNa() {
+  // Fokusmålet er alltid hovedknappen: startet fra «Prøv igjen» forsvinner den knappen
+  // med boksen, og startet fra dialogen er dialogen lukket (`apner` er bare for dialogen).
+  const hadde = el.seksjon4.generer;
+  const foresporsel = startUtkast();
+  if (foresporsel === null) {
+    // Ingen kall og ingen lås (R4); fokus havner aldri på en lukket dialog.
+    fokusPaaGenerer();
+    return;
+  }
+  const svar = await lagSoknadsutkast(foresporsel);
+  if (svar.ok) {
+    utkastFullfort(svar.data);
+    // Et nytt utkast med samme tekst som før nullstiller også kopistatusen (punkt 5).
+    nullstillKopistatus(el.seksjon4);
+    gjenopprettFokus(hadde);
+    return;
+  }
+  utkastFeilet(svar.feil);
+  const aktiv = document.activeElement;
+  if (aktiv === document.body || aktiv === hadde) {
+    el.varselUtkast.boks.focus();
+  } else {
+    gjenopprettFokus(hadde);
+  }
+}
+
+// «Generer nytt søknadsutkast» og «Prøv igjen» i seksjon 4: uredigert utkast gir kall
+// direkte, redigert utkast åpner dialogen først (FR-11). Uten bekreftelse (PF-14) eller
+// mens noe pågår gjøres ingenting; knappene er da også deaktivert.
+function kjorUtkast(apner) {
+  const tilstand = hentTilstand();
+  if (!kanGenerere(tilstand)) {
+    return;
+  }
+  if (utkastErRedigert(tilstand)) {
+    dialogApner = apner;
+    el.dialog.dialog.showModal();
+    el.dialog.behold.focus();
+    return;
+  }
+  genererNa();
+}
+
+// Lukker dialogen. «Behold» (også Esc og klikk utenfor) gir ingen endring og ingen
+// kall; fokus går tilbake til knappen som åpnet den. «Erstatt» starter genereringen.
+function lukkDialog(valg) {
+  const apner = dialogApner;
+  dialogApner = null;
+  if (el.dialog.dialog.open) {
+    el.dialog.dialog.close();
+  }
+  if (valg === "erstatt") {
+    genererNa();
+  } else if (apner instanceof HTMLElement) {
+    apner.focus();
+  }
+}
+
+function koblDialog() {
+  const { dialog, behold, erstatt } = el.dialog;
+  // Andre klikk i et dobbeltklikk på «Generer» (`detail > 1`) lander i dialogen som
+  // nettopp åpnet seg. Det velger ingenting og lukker den ikke (R3).
+  behold.addEventListener("click", (hendelse) => {
+    if (hendelse.detail <= 1) {
+      lukkDialog("behold");
+    }
+  });
+  erstatt.addEventListener("click", (hendelse) => {
+    if (hendelse.detail <= 1) {
+      lukkDialog("erstatt");
+    }
+  });
+  // Esc: nettleserens `cancel` erstattes av «Behold».
+  dialog.addEventListener("cancel", (hendelse) => {
+    hendelse.preventDefault();
+    lukkDialog("behold");
+  });
+  // Klikk utenfor: klikket treffer `<dialog>` selv utenfor innholdsboksen (sløret).
+  // Både trykket og slippet må være utenfor, så å dra fra innholdet og slippe på
+  // sløret ikke lukker dialogen, og andre klikk i et dobbeltklikk teller ikke (R3).
+  const erUtenfor = (hendelse) => {
+    if (hendelse.target !== dialog) {
+      return false;
+    }
+    const r = dialog.getBoundingClientRect();
+    return (
+      hendelse.clientX < r.left ||
+      hendelse.clientX > r.right ||
+      hendelse.clientY < r.top ||
+      hendelse.clientY > r.bottom
+    );
+  };
+  let trykkUtenfor = false;
+  dialog.addEventListener("pointerdown", (hendelse) => {
+    trykkUtenfor = erUtenfor(hendelse);
+  });
+  dialog.addEventListener("click", (hendelse) => {
+    const lukk = trykkUtenfor && erUtenfor(hendelse) && hendelse.detail <= 1;
+    trykkUtenfor = false;
+    if (lukk) {
+      lukkDialog("behold");
+      return;
+    }
+    // Et klikk som ikke lukker (dobbeltklikk, dra og slipp, klikk på teksten), skal ikke
+    // ta fokus ut av knappene i dialogen (UX-DR19).
+    const aktiv = document.activeElement;
+    if (aktiv !== behold && aktiv !== erstatt) {
+      behold.focus();
+    }
+  });
+  // Lukkes dialogen på en annen måte (for eksempel av nettleseren uten `cancel`),
+  // ryddes det likevel, og fokus går tilbake (R3).
+  dialog.addEventListener("close", () => {
+    if (dialogApner !== null) {
+      lukkDialog("behold");
+    }
+  });
+  // Fokus holdes inne i dialogen: Tab og Shift+Tab går rundt mellom de to knappene.
+  dialog.addEventListener("keydown", (hendelse) => {
+    // Holdes Enter eller mellomrom inne fra «Generer», velger gjentatte tastetrykk
+    // ingenting i dialogen (R3).
+    if (hendelse.repeat && (hendelse.key === "Enter" || hendelse.key === " ")) {
+      hendelse.preventDefault();
+      return;
+    }
+    if (hendelse.key !== "Tab") {
+      return;
+    }
+    const forste = behold;
+    const siste = erstatt;
+    if (hendelse.shiftKey && document.activeElement === forste) {
+      hendelse.preventDefault();
+      siste.focus();
+    } else if (!hendelse.shiftKey && document.activeElement === siste) {
+      hendelse.preventDefault();
+      forste.focus();
+    }
+  });
+}
+
+// Fokus til «Generer», eller til bekreftelsen når knappen er deaktivert.
+function fokusPaaGenerer() {
+  const maal = el.seksjon4.generer.disabled ? el.bekreftet : el.seksjon4.generer;
+  maal.focus();
+}
+
+// «Lukk» i seksjon 4 (bare E2): bare meldingen fjernes, og fokus går til knappen, eller
+// til bekreftelsen når knappen er deaktivert.
+function lukkVarselUtkast() {
+  lukkUtkastfeil();
+  fokusPaaGenerer();
+}
+
 async function start() {
   // AD-2: gjenopprettes siden fra nettleserens tilbake/fram-cache (bfcache), lastes den
   // på nytt, så tekst, resultater og bekreftelse ikke kommer tilbake. `no-store` gjør
@@ -181,6 +374,14 @@ async function start() {
   // lengdekontroll, bekreftelse og én handling om gangen. Ingen automatiske forsøk.
   el.varsel.provIgjen.addEventListener("click", kjorAnalyse);
   el.varsel.lukk.addEventListener("click", lukkVarsel);
+  el.seksjon4.generer.addEventListener("click", () => kjorUtkast(el.seksjon4.generer));
+  // «Prøv igjen» i seksjon 4 går samme vei som knappen: bekreftelse, én handling, og
+  // dialog først når utkastet er redigert (FR-11, Story 2.5 punkt 3).
+  el.varselUtkast.provIgjen.addEventListener("click", () =>
+    kjorUtkast(el.varselUtkast.provIgjen),
+  );
+  el.varselUtkast.lukk.addEventListener("click", lukkVarselUtkast);
+  koblDialog();
   // R8: tekst som allerede står i feltene (skrevet før modulen lastet, eller fylt inn
   // av nettleseren uten `input`-hendelse) leses inn, så teller og knapp stemmer.
   // Bekreftelsen gjenopprettes aldri: første tegning setter avkrysningen til

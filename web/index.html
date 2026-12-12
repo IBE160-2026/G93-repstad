@@ -61,14 +61,32 @@
 
     <section id="seksjon4" class="section-card" aria-labelledby="utkast-overskrift" hidden>
       <h2 id="utkast-overskrift" class="section-title"><span class="step-number">4</span> <span id="utkast-tittel"></span></h2>
+      <div id="varsel-utkast" class="alert-error" role="alert" tabindex="-1" hidden>
+        <p id="varsel-utkast-melding" class="varsel-melding"></p>
+        <div class="varsel-knapper">
+          <button id="prov-igjen-utkast" type="button" class="knapp-sekundar"></button>
+          <button id="lukk-varsel-utkast" type="button" class="knapp-ghost"></button>
+        </div>
+      </div>
+      <p id="utkast-info" class="metadata-line" hidden></p>
       <div class="utkast-handlinger">
         <span id="utkast-merke" class="draft-tag" hidden></span>
+        <p class="status-line"><span id="spinner-utkast" class="spinner" aria-hidden="true" hidden></span><span id="statuslinje-utkast" role="status" aria-live="polite"></span></p>
         <p id="kopier-status" class="kopier-status" role="status" aria-live="polite"></p>
+        <button id="generer" type="button" class="knapp-sekundar"></button>
         <button id="kopier" type="button" class="knapp-primar"></button>
       </div>
       <textarea id="utkast" class="input-field draft-field" rows="10" autocomplete="off" spellcheck="true" aria-labelledby="utkast-tittel" aria-describedby="utkast-merke utkast-hjelp"></textarea>
       <p id="utkast-hjelp" class="tegnteller"></p>
     </section>
   </main>
+  <dialog id="erstatt-dialog" class="dialog" aria-labelledby="erstatt-tittel" aria-describedby="erstatt-tekst">
+    <h2 id="erstatt-tittel" class="dialog-tittel"></h2>
+    <p id="erstatt-tekst"></p>
+    <div class="dialog-knapper">
+      <button id="behold" type="button" class="knapp-ghost" autofocus></button>
+      <button id="erstatt" type="button" class="knapp-primar"></button>
+    </div>
+  </dialog>
 </body>
 </html>

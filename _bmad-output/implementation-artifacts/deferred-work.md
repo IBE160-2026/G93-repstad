@@ -114,3 +114,17 @@ Står igjen:
 - **Grensene 100 krav / 1 000 tegn er foreløpige [F]:** de skal kontrolleres mot svar på testdataene før de låses (U-7). Allerede åpent i `issues.md` fra arkitekturen.
 - **Minstelengde på sitater (steg 4):** kildekontrollen (AD-8) godtar et sitat på ett tegn, for eksempel «a», som nesten alltid står i CV-teksten. Dette gjelder både KI-svar og krav fra klienten. En minstelengde ville endre AD-8 (planleggingsdokument) og er ikke gjort. README sier at kontrollen bare bekrefter at sitatet står i CV-teksten.
 - **Story 2.5:** 422 `for_lang` for kravgrensene har `felt: null`. Frontend må vise den uten feltnavn (beslutningspunkt 1).
+
+## Fra Story 2.5 (steg 3, 2026-12-12)
+
+- **Avvik fra AD-18: tilstandsfeltet `sist_fullfort`** (`"analyse"`, `"utkast"` eller `null`). AD-18 har ingen fast form for hvilken handling som ble fullført sist, og den trengs for å vise «Nytt søknadsutkast er laget.» (beslutningspunkt 1). Feltet endres bare i `state.js`. ARCHITECTURE-SPINE er ikke endret.
+- **Løst i 2.5:** typen til `soknadsutkast` i `harAnalyseform` (fra 2.3/2.4), `for_lang` med `felt: null` (fra 2.4, vises som `intern_feil` i seksjon 4, beslutningspunkt 6) og nullstilling av kopistatus ved nytt utkast med samme tekst (fra 2.2, `nullstillKopistatus` kalles etter `utkastFullfort`).
+- **Feiltyper uten egen tekst i seksjon 4** (lengdefeil, 400, 409 og ukjente typer) får teksten for `intern_feil` (beslutningspunkt 6). Demomodus (409) kan ikke nås fra grensesnittet før Epic 3.
+
+## Fra Story 2.5 (steg 4, 2026-12-12)
+
+- **E1 i seksjon 4 har bare «Prøv igjen» (A2, godkjent):** følger EXPERIENCE.md ordrett. Fjernes bekreftelsen mens boksen vises, står den med en deaktivert «Prøv igjen» til neste handling (ny analyse eller nytt utkast). Seksjon 1 har også «Lukk».
+- **Fokus ved feil:** varselboksen i seksjon 4 får fokus bare når fokus står på `body` eller på knappen. Har brukeren flyttet fokus selv mens kallet pågikk, flyttes det ikke. Samme regel som i seksjon 1.
+- **Demomodus:** «Generer nytt søknadsutkast» er deaktivert uten forklaring i demomodus. Teksten «Krever vanlig modus …» kommer i Epic 3.
+- **Feltfeil når genereringen feiler (følge av R5):** lengdefeil ved feltene (S0a) står når et nytt utkast startes. Feiler genereringen, erstatter feilen i seksjon 4 dem, fordi tilstanden har ett feilområde (AD-18). De kommer tilbake ved neste «Analyser».
+- **Godtatt uten endring:** varselboksen har `role="alert"` og får fokus, så noen skjermlesere kan lese meldingen to ganger (samme mønster som i seksjon 1). Hjelpeteksten om bekreftelse står i seksjon 1, langt fra knappen i seksjon 4 (beslutningspunkt 2).

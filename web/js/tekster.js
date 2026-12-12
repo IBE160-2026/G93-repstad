@@ -1,5 +1,5 @@
 // Alle faste tekster i grensesnittet (AD-18). Ordlyden følger EXPERIENCE.md ordrett.
-// Tekstene for seksjon 3–4 og demo kommer i senere stories.
+// Tekstene for demo kommer i senere stories.
 
 // Tall med mellomrom som tusenskille: 15000 → «15 000».
 export function formaterTall(tall) {
@@ -67,6 +67,21 @@ export const TEKSTER = Object.freeze({
   kopier: "Kopier søknadsutkast",
   kopiert: "Kopiert ✓",
   kopieringFeilet: "Kunne ikke kopiere. Marker teksten og kopier den manuelt.",
+  // Nytt søknadsutkast (Story 2.5, UX-DR18–20, EXPERIENCE.md).
+  generer: "Generer nytt søknadsutkast",
+  genererer: "Genererer …",
+  lasterUtkast: "Genererer nytt søknadsutkast …",
+  nyttUtkastLaget: "Nytt søknadsutkast er laget.",
+  utkastInfo:
+    "Det nye utkastet bygger på teksten fra siste analyse. Du har endret CV-teksten eller annonseteksten etter det. Kjør «Analyser på nytt» først hvis endringene skal være med.",
+  dialogTittel: "Erstatte søknadsutkastet ditt?",
+  dialogTekst:
+    "Du har endret søknadsutkastet. Et nytt utkast erstatter teksten din, og endringene dine går tapt.",
+  behold: "Behold mitt utkast",
+  erstatt: "Erstatt",
+  // Feil ved nytt utkast: fet første setning, så denne, så andre setning for feiltypen.
+  utkastIkkeLaget: "Det nye søknadsutkastet ble ikke laget.",
+  utkastBeholdt: "Utkastet ditt er beholdt uendret.",
   ingenForslag:
     "Ingen CV-forbedringsforslag for denne stillingsannonsen. Analysen fant ikke noe i CV-teksten som bør fremheves, omformuleres eller flyttes.",
   analyserer: "Analyserer …",

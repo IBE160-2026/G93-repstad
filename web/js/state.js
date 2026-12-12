@@ -4,6 +4,8 @@
 
 import { kontroller, lengde, trim } from "./tegn.js";
 
+const LENGDEFEIL = new Set(["for_kort", "for_lang"]);
+
 const tilstand = {
   modus: null, // "vanlig" | "demo" etter GET /api/status
   grenser: null, // fra GET /api/status
@@ -13,6 +15,9 @@ const tilstand = {
   feil: null, // null | { omrade: "seksjon1" | "seksjon4", feil: [...] }
   analysert_input: null, // null | { cv, annonse }; settes bare ved vellykket analyse
   siste_analyse_feilet: false, // sann fra mislykket til neste vellykkede analyse (UX-DR9)
+  // Avvik fra AD-18 (Story 2.5, beslutningspunkt 1): hvilken KI-handling som sist ble
+  // fullført, så statuslinjen kan skille «Nytt søknadsutkast er laget.» fra analysen.
+  sist_fullfort: null, // null | "analyse" | "utkast"
   analyse: null, // null | { krav, forslag, antall_nedgradert, metadata }
   utkast: null, // null | { generert_tekst, tekst, basert_paa_forrige_analyse }
   demo: { liste: [], valgt: null, vist: null },
@@ -84,17 +89,30 @@ export function kanAnalysere(t) {
 // feltene er endret etter siste analyse (meldingen ville da gjelde tekst som ikke
 // lenger står der). «oppdatert» bare når et eksisterende utkast
 // ble beholdt (`basert_paa_forrige_analyse`); et nytt utkast gir «ferdig» (R2).
+// «nytt_utkast» (S4, Story 2.5) når siste fullførte handling var et nytt utkast. Den
+// vises også når feltene er endret, fordi utkastet bygger på `analysert_input`, og
+// informasjonslinjen i seksjon 4 sier fra om endringen. Ingen melding før noe er
+// fullført, eller etter at siste handling feilet (`sist_fullfort === null`).
+// `siste_analyse_feilet` og feil i seksjon 1 gjelder bare analysemeldingene: et nytt
+// utkast etter en mislykket analyse gir likevel «nytt_utkast» (R1). «nytt_utkast» vises
+// i seksjon 4, de andre i seksjon 1 (A1).
 export function statusmelding(t) {
   if (
     t.pagaende !== null ||
-    t.feil !== null ||
-    t.siste_analyse_feilet ||
+    t.sist_fullfort === null ||
     t.analyse === null ||
     t.analysert_input === null
   ) {
     return null;
   }
   if (t.modus === "vanlig" && t.bekreftet !== true) {
+    return null;
+  }
+  if (t.sist_fullfort === "utkast") {
+    const feilIUtkast = t.feil !== null && t.feil.omrade === "seksjon4";
+    return t.utkast !== null && !feilIUtkast ? "nytt_utkast" : null;
+  }
+  if (t.feil !== null || t.siste_analyse_feilet) {
     return null;
   }
   if (
@@ -116,6 +134,10 @@ export function startAnalyse() {
   const lengdefeil = kontroller(tilstand.felter.cv, tilstand.felter.annonse, tilstand.grenser);
   if (lengdefeil.length > 0) {
     tilstand.feil = { omrade: "seksjon1", feil: lengdefeil };
+    // Et forsøk på analyse er neste handling: meldingen om nytt utkast fjernes (UX-DR9).
+    if (tilstand.sist_fullfort === "utkast") {
+      tilstand.sist_fullfort = null;
+    }
     varsle();
     return null;
   }
@@ -133,6 +155,7 @@ export function startAnalyse() {
 export function analyseFullfort(resultat, sendt) {
   tilstand.analysert_input = { cv: sendt.cv, annonse: sendt.annonse };
   tilstand.siste_analyse_feilet = false;
+  tilstand.sist_fullfort = "analyse";
   tilstand.analyse = structuredClone({
     krav: resultat.krav,
     // Bare feltene seksjon 3 bruker (AD-20); ekstra felt i svaret lagres ikke (R5).
@@ -160,6 +183,7 @@ export function analyseFeilet(feil) {
   tilstand.feil = { omrade: "seksjon1", feil: structuredClone(feil) };
   // Resultater og `analysert_input` fra forrige vellykkede analyse beholdes (FR-21).
   tilstand.siste_analyse_feilet = true;
+  tilstand.sist_fullfort = null;
   tilstand.pagaende = null;
   varsle();
 }
@@ -188,5 +212,110 @@ export function redigerUtkast(tekst) {
     return;
   }
   tilstand.utkast.tekst = normalisert;
+  varsle();
+}
+
+// --- Nytt søknadsutkast (Story 2.5, FR-11, AD-6, PF-14) ---------------------------
+
+// «Redigert» er avledet: teksten avviker fra det som sist ble generert (AD-18).
+export function utkastErRedigert(t) {
+  return t.utkast !== null && t.utkast.tekst !== t.utkast.generert_tekst;
+}
+
+// Om «Generer nytt søknadsutkast» kan brukes: vanlig modus, ingen KI-handling pågår,
+// bekreftelsen er gitt (PF-14), og det finnes et utkast og en vellykket analyse å bygge på.
+export function kanGenerere(t) {
+  return (
+    t.modus === "vanlig" &&
+    t.pagaende === null &&
+    t.bekreftet === true &&
+    t.utkast !== null &&
+    t.analyse !== null &&
+    t.analysert_input !== null
+  );
+}
+
+// Informasjonslinjen i seksjon 4 (UX-DR18): feltene, trimmet etter AD-14, avviker fra
+// teksten i siste vellykkede analyse. Avledet, ikke lagret; forsvinner etter neste analyse.
+export function tekstEndretEtterAnalyse(t) {
+  return (
+    t.modus === "vanlig" &&
+    t.utkast !== null &&
+    t.analysert_input !== null &&
+    (trim(t.felter.cv) !== t.analysert_input.cv ||
+      trim(t.felter.annonse) !== t.analysert_input.annonse)
+  );
+}
+
+// Eneste inngang til et kall for nytt utkast. Gir forespørselen, eller `null` uten kall.
+// Grunnlaget er alltid `analysert_input` og den validerte kravanalysen, aldri feltene
+// slik de står nå (AD-6). Kravene sendes med bare de seks feltene i kontrakten (AD-20).
+// Dialogen ved redigert utkast håndteres før dette kallet (`main.js`).
+// Forespørselen bygges før tilstanden endres, så et ugyldig grunnlag aldri etterlater
+// appen låst (R4). Lengdefeil ved feltene (S0a) står til feltet endres (UX-DR8); bare
+// varselboksene fjernes (R5).
+export function startUtkast() {
+  if (!kanGenerere(tilstand)) {
+    return null;
+  }
+  let foresporsel;
+  try {
+    foresporsel = {
+      cv: tilstand.analysert_input.cv,
+      annonse: tilstand.analysert_input.annonse,
+      krav: tilstand.analyse.krav.map(
+        ({ id, tekst, kravtype, status, kildehenvisning, kildehenvisning_ubekreftet }) => ({
+          id,
+          tekst,
+          kravtype,
+          status,
+          kildehenvisning,
+          kildehenvisning_ubekreftet,
+        }),
+      ),
+    };
+  } catch {
+    return null;
+  }
+  const feltfeil =
+    tilstand.feil !== null && tilstand.feil.omrade === "seksjon1"
+      ? tilstand.feil.feil.filter((f) => LENGDEFEIL.has(f.type) && f.felt !== null)
+      : [];
+  tilstand.feil = feltfeil.length > 0 ? { omrade: "seksjon1", feil: feltfeil } : null;
+  tilstand.pagaende = "utkast";
+  varsle();
+  return foresporsel;
+}
+
+// Vellykket nytt utkast (S4): teksten byttes, merket fjernes, og utkastet er uredigert.
+export function utkastFullfort(resultat) {
+  if (tilstand.pagaende !== "utkast") {
+    return;
+  }
+  const tekst = tilLf(resultat.soknadsutkast);
+  tilstand.utkast = { generert_tekst: tekst, tekst, basert_paa_forrige_analyse: false };
+  tilstand.sist_fullfort = "utkast";
+  tilstand.pagaende = null;
+  varsle();
+}
+
+// Feil ved nytt utkast (E1/E2 i seksjon 4): utkast, merke, analyse og `analysert_input`
+// er uendret (FR-19).
+export function utkastFeilet(feil) {
+  if (tilstand.pagaende !== "utkast") {
+    return;
+  }
+  tilstand.feil = { omrade: "seksjon4", feil: structuredClone(feil) };
+  tilstand.sist_fullfort = null;
+  tilstand.pagaende = null;
+  varsle();
+}
+
+// «Lukk» i varselboksen i seksjon 4 (bare E2): fjerner bare meldingen.
+export function lukkUtkastfeil() {
+  if (tilstand.feil === null || tilstand.feil.omrade !== "seksjon4") {
+    return;
+  }
+  tilstand.feil = null;
   varsle();
 }

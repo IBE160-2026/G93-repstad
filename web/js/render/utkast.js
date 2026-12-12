@@ -8,7 +8,9 @@
 // En ny kopiering, en feil og et nytt utkast nullstiller tidtakeren. Svar fra en
 // kopiering som ble startet før et nytt utkast eller en senere kopiering, ignoreres.
 
+import { kanGenerere, statusmelding, tekstEndretEtterAnalyse } from "../state.js";
 import { TEKSTER } from "../tekster.js";
+import { settBekreftelseshjelp } from "./varsel.js";
 
 export const KOPIERT_MS = 2000;
 
@@ -44,7 +46,9 @@ function tegnKopistatus(el) {
   el.status.classList.toggle("bare-skjermleser", kopiert);
 }
 
-function nullstillKopistatus(el) {
+// Kalles også av `main.js` etter et vellykket nytt utkast (Story 2.5, punkt 5), så
+// kopistatusen nullstilles og sene kopisvar ignoreres også når teksten er lik.
+export function nullstillKopistatus(el) {
   stoppTidtaker();
   forsok += 1;
   melding = null;
@@ -90,6 +94,27 @@ function tegnMerke(el, vis) {
   el.merke.hidden = !vis;
 }
 
+// «Generer nytt søknadsutkast», statuslinjen og informasjonslinjen (Story 2.5, UX-DR18,
+// S4). Statuslinjen i seksjon 4 viser bare lasteteksten og meldingen for nytt utkast
+// (A1); seksjon 1 viser bare analysens, så ingenting leses opp to ganger. Knappen
+// følger reglene i `kanGenerere`; informasjonslinjen deaktiverer den ikke.
+function tegnGenerering(tilstand, el) {
+  const genererer = tilstand.pagaende === "utkast";
+  settTekst(el.generer, genererer ? TEKSTER.genererer : TEKSTER.generer);
+  el.spinner.hidden = !genererer;
+  const melding = genererer
+    ? TEKSTER.lasterUtkast
+    : statusmelding(tilstand) === "nytt_utkast"
+      ? TEKSTER.nyttUtkastLaget
+      : "";
+  settTekst(el.statuslinje, melding);
+  el.generer.disabled = !kanGenerere(tilstand);
+  const info = tekstEndretEtterAnalyse(tilstand);
+  settTekst(el.info, info ? TEKSTER.utkastInfo : "");
+  el.info.hidden = !info;
+  settBekreftelseshjelp(el.generer, tilstand);
+}
+
 export function tegnUtkast(tilstand, el) {
   const utkast = tilstand.utkast;
   if (utkast === null) {
@@ -112,6 +137,7 @@ export function tegnUtkast(tilstand, el) {
   }
   el.felt.readOnly = tilstand.pagaende !== null;
   tegnMerke(el, utkast.basert_paa_forrige_analyse);
+  tegnGenerering(tilstand, el);
   tegnKopistatus(el);
   el.seksjon.hidden = false;
 }

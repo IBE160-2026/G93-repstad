@@ -476,3 +476,51 @@ body {
   color: var(--farge-status-not-stated);
   font: var(--type-badge);
 }
+
+/* Seksjon 4: varselboksen står over handlingsraden (UX-DR20), med luft under. */
+#seksjon4 .alert-error {
+  margin: 0 0 var(--avstand-3);
+}
+
+/* DESIGN.md metadata-line: informasjonslinjen om endret tekst (UX-DR18, Story 2.5) */
+.metadata-line {
+  margin: 0 0 var(--avstand-3);
+  padding: var(--avstand-2) var(--avstand-3);
+  border: 1px solid var(--farge-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--farge-meta-bg);
+  color: var(--farge-text-muted);
+  font: var(--type-small);
+}
+
+/* DESIGN.md dialog: 460 px, radius lg, eneste lag med skygge og mørkt slør (UX-DR19) */
+.dialog {
+  width: min(var(--dialog-bredde), calc(100vw - 2 * var(--avstand-4)));
+  padding: var(--avstand-5) var(--avstand-6);
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--farge-surface);
+  color: var(--farge-text);
+  box-shadow: var(--dialog-skygge);
+}
+
+.dialog::backdrop {
+  background: var(--dialog-bakteppe);
+}
+
+.dialog-tittel {
+  margin: 0 0 var(--avstand-2);
+  font: var(--type-group-title);
+}
+
+.dialog p {
+  margin: 0 0 var(--avstand-4);
+  font: var(--type-body);
+}
+
+/* Høyrejustert knapperad: ghost først, primær sist (DESIGN.md). */
+.dialog-knapper {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--avstand-3);
+}

@@ -25,8 +25,11 @@ function erTall(verdi) {
 
 // Feillista fra serveren følger AD-10: ett element, eller to lengdefeil (CV først).
 // Lengdefeil må ha felt og heltall, slik at grensesnittet aldri viser NaN eller
-// feil felt. Ukjent form behandles som `server_utilgjengelig`, som andre ukjente svar.
-function harFeilform(feil) {
+// feil felt. Unntak, bare for `/api/soknadsutkast` (`kravgrense`): én `for_lang` med
+// `felt: null` (kravgrensene, Story 2.4), også med heltall. Den vises aldri som
+// feltfeil. Fra `/api/analyse` ville den ikke vist noe, så der er den ukjent form (R2).
+// Ukjent form behandles som `server_utilgjengelig`, som andre ukjente svar.
+function harFeilform(feil, kravgrense) {
   if (!Array.isArray(feil) || feil.length < 1 || feil.length > 2) {
     return false;
   }
@@ -37,6 +40,10 @@ function harFeilform(feil) {
   if (lengdefeil.length === 0) {
     return feil.length === 1;
   }
+  // Bare `for_lang` uten felt finnes (kravgrensene); `for_kort` krever alltid felt.
+  if (kravgrense && feil.length === 1 && feil[0].felt === null) {
+    return feil[0].type === "for_lang" && erTall(feil[0].grense) && erTall(feil[0].lengde);
+  }
   const felt = feil.map((f) => f.felt).join(",");
   return (
     lengdefeil.length === feil.length &&
@@ -45,7 +52,7 @@ function harFeilform(feil) {
   );
 }
 
-async function kall(sti, init = {}) {
+async function kall(sti, init = {}, kravgrense = false) {
   const avbryter = new AbortController();
   const tidtaker = setTimeout(() => avbryter.abort(), fristMs);
   try {
@@ -62,7 +69,9 @@ async function kall(sti, init = {}) {
       return feil(avbryter.signal.aborted ? "tidsavbrudd" : "server_utilgjengelig");
     }
     if (erObjekt(data) && Object.hasOwn(data, "feil")) {
-      return harFeilform(data.feil) ? { ok: false, feil: data.feil } : feil("server_utilgjengelig");
+      return harFeilform(data.feil, kravgrense)
+        ? { ok: false, feil: data.feil }
+        : feil("server_utilgjengelig");
     }
     if (svar.ok && data !== null && typeof data === "object") {
       return { ok: true, data };
@@ -97,9 +106,12 @@ function harAnalyseform(data) {
   return (
     erObjekt(data) &&
     Array.isArray(data.krav) &&
+    data.krav.every(erObjekt) &&
     Array.isArray(data.forslag) &&
     data.forslag.every(harForslagsform) &&
-    Object.hasOwn(data, "soknadsutkast")
+    Object.hasOwn(data, "soknadsutkast") &&
+    (data.soknadsutkast === null ||
+      (typeof data.soknadsutkast === "string" && data.soknadsutkast.trim() !== ""))
   );
 }
 
@@ -110,6 +122,32 @@ export async function analyser(foresporsel) {
     body: JSON.stringify(foresporsel),
   });
   if (svar.ok && !harAnalyseform(svar.data)) {
+    return feil("server_utilgjengelig");
+  }
+  return svar;
+}
+
+// Svaret på nytt søknadsutkast (AD-20): nøyaktig `soknadsutkast` (ikke-tom tekst) og
+// `metadata` (objekt); ekstra felt avvises som i I/O-matrisen (R7). Et svar som
+// bryter kontrakten, gir `server_utilgjengelig`, og utkastet beholdes (Story 2.5).
+function harUtkastform(data) {
+  return (
+    erObjekt(data) &&
+    Object.keys(data).length === 2 &&
+    typeof data.soknadsutkast === "string" &&
+    data.soknadsutkast.trim() !== "" &&
+    erObjekt(data.metadata)
+  );
+}
+
+export async function lagSoknadsutkast(foresporsel) {
+  const init = {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(foresporsel),
+  };
+  const svar = await kall("/api/soknadsutkast", init, true);
+  if (svar.ok && !harUtkastform(svar.data)) {
     return feil("server_utilgjengelig");
   }
   return svar;

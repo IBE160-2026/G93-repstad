@@ -102,8 +102,9 @@ def test_forste_analyse_viser_utkast_med_lf_hjelpetekst_og_ingen_merke(side, tes
         "tekst": UTKAST_LF,
         "basert_paa_forrige_analyse": False,
     }
-    # Ingen merke og ingen andre knapper enn kopiering i 2.2.
-    expect(seksjon.get_by_role("button")).to_have_text([KOPIER])
+    # Ingen merke. Knappene i seksjon 4 er «Generer nytt søknadsutkast» (2.5) og kopiering
+    # (varselboksens knapper er skjult).
+    expect(seksjon.get_by_role("button")).to_have_text(["Generer nytt søknadsutkast", KOPIER])
     expect(seksjon).not_to_contain_text("Basert på forrige analyse")
 
 
@@ -212,7 +213,8 @@ def test_manglende_clipboard_api_gir_feilmelding(side, testserver):
 
 
 # Et nytt utkast lages her med en eksisterende handling i `state.js` som setter
-# `generert_tekst`; grensesnittet kan ikke lage et nytt utkast før Story 2.5.
+# `generert_tekst`, uten KI-kall. Knappen for nytt utkast (Story 2.5) testes i
+# `test_nytt_utkast.py`.
 NYTT_UTKAST = """async () => {
   const s = await import('/js/state.js');
   const t = s.hentTilstand();
