@@ -36,13 +36,15 @@
       </div>
       <div class="handlingsrad">
         <p id="analyser-hjelp" class="hjelpetekst" hidden></p>
+        <p class="status-line"><span id="spinner" class="spinner" aria-hidden="true" hidden></span><span id="statuslinje" role="status" aria-live="polite"></span></p>
         <button id="analyser" type="button" class="knapp-primar" disabled></button>
       </div>
     </section>
 
     <section id="seksjon2" class="section-card" aria-labelledby="kravanalyse-overskrift" hidden>
       <h2 id="kravanalyse-overskrift" class="section-title" tabindex="-1"><span class="step-number">2</span> <span id="kravanalyse-tittel"></span></h2>
-      <ul id="krav-liste"></ul>
+      <ul id="statusforklaring" class="status-legend" role="list"></ul>
+      <div id="kravgrupper"></div>
     </section>
   </main>
 </body>

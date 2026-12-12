@@ -9,6 +9,9 @@ Mockdataene er skrevet for hånd og brukes bare til teknisk testing. Svarene få
 svar i den formelle evalueringen, i resultattabellen eller som lagrede demosvar.
 """
 
+import asyncio
+import threading
+import time
 from pathlib import Path
 
 from app.core.feil import KIFeil
@@ -42,6 +45,9 @@ def lag_rasvar(rasvar_tekst: str, stop_reason: str | None = "end_turn") -> Rasva
     )
 
 
+VENTEFRIST_S = 5.0
+
+
 class MockKilde:
     """Styrbar mock-port med samme operasjoner som `KIKilde`.
 
@@ -53,9 +59,20 @@ class MockKilde:
         self.rasvar = rasvar
         self.feil = feil
         self.kall: list[dict] = []
+        # Settes av en test for å holde svaret tilbake (UX-tilstand S1). `None` = svar straks.
+        self.vent: threading.Event | None = None
 
     async def analyser(self, cv: str, annonse: str, med_utkast: bool) -> Rasvar:
         self.kall.append({"cv": cv, "annonse": annonse, "med_utkast": med_utkast})
+        if self.vent is not None:
+            # Venter uten å blokkere serverens hendelsesløkke. Fristen er kortere enn
+            # testserverens nedstengningsfrist, og et tidsavbrudd blir en tydelig feil
+            # i stedet for et stille svar. Fixturen frigjør `vent` ved teardown.
+            frist = time.monotonic() + VENTEFRIST_S
+            while not self.vent.is_set():
+                if time.monotonic() > frist:
+                    raise AssertionError("MockKilde.vent ble ikke frigjort innen fristen")
+                await asyncio.sleep(0.01)
         if self.feil is not None:
             # Nytt unntak for hvert kall, så tracebacks ikke hoper seg opp.
             raise KIFeil(self.feil.type, self.feil.felt, self.feil.grense, self.feil.lengde)

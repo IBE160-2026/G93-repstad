@@ -1,0 +1,49 @@
+{
+  "krav": [
+    {
+      "id": "K1",
+      "tekst": "Bachelor's degree in economics or business administration",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "kildehenvisning": "Bachelorgrad i økonomi og administrasjon, Fiktiv høgskole, 2023."
+    },
+    {
+      "id": "K2",
+      "tekst": "Knowledge of Power BI",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "kildehenvisning": null
+    },
+    {
+      "id": "K3",
+      "tekst": "Experience with Excel",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "kildehenvisning": "Erfaring med Excel, inkludert pivottabeller og enkle formler."
+    },
+    {
+      "id": "K4",
+      "tekst": "Fluent English",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "dekket",
+      "kildehenvisning": "Engelsk på arbeidsnivå."
+    },
+    {
+      "id": "K5",
+      "tekst": "Driving licence (class B)",
+      "kravtype": "skal_krav",
+      "status": "ikke_oppgitt",
+      "kildehenvisning": null
+    }
+  ],
+  "forslag": [
+    {
+      "type": "fremhev",
+      "krav_ider": ["K3"],
+      "forslag": "Løft Excel-erfaringen høyere opp i CV-en.",
+      "begrunnelse": "Excel er et krav i annonsen.",
+      "cv_grunnlag": "Erfaring med Excel, inkludert pivottabeller og enkle formler."
+    }
+  ],
+  "soknadsutkast": "Fiktivt søknadsutkast for teknisk testing."
+}

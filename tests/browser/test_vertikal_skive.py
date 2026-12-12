@@ -67,7 +67,8 @@ def test_en_analyse_ende_til_ende(side, testserver):
     testserver.kilde.feil = None
     expect(knapp).to_be_enabled()
     knapp.click()
-    expect(side.locator("#krav-liste .krav-tekst")).to_have_text(KRAVTEKSTER)
+    # Mockdataene er allerede gruppert (skal-krav først), så rekkefølgen er lik svaret.
+    expect(side.locator("#kravgrupper .kravtekst")).to_have_text(KRAVTEKSTER)
     expect(side.get_by_role("heading", name="2 Kravanalyse")).to_be_visible()
 
     tilstand = side.evaluate(HENT_TILSTAND)

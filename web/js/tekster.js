@@ -26,12 +26,36 @@ export const TEKSTER = Object.freeze({
   analyserPaaNytt: "Analyser på nytt",
   analyserHjelp: "Lim inn begge tekstene og bekreft informasjonen for å starte analysen.",
   kravanalyse: "Kravanalyse",
-  // Statusnavn som i statusmerkene (DESIGN.md). Full statusforklaring kommer i Story 1.5.
+  // Statusmerkene (DESIGN.md): ikon og tekst.
   status: Object.freeze({
     dekket: "✓ Dekket",
     ikke_oppgitt: "? Ikke oppgitt",
     mangler: "✕ Mangler",
   }),
+  // Fast statusforklaring (UX-DR10). «Dekket» avviker bevisst fra EXPERIENCE.md
+  // (spec 1.5): den skiller KI-ens vurdering fra den tekniske kildekontrollen.
+  statusforklaring: Object.freeze({
+    dekket: "KI-en vurderer kravet som oppfylt, og kildehenvisningen er bekreftet i CV-teksten.",
+    ikke_oppgitt:
+      "CV-teksten sier ingenting som avgjør om kravet er oppfylt – har du kompetansen, kan du legge den til og analysere på nytt",
+    mangler: "CV-teksten viser at kravet ikke er oppfylt",
+  }),
+  kravgrupper: Object.freeze({
+    skal_krav: "Skal-krav",
+    onsket_kvalifikasjon: "Ønskede kvalifikasjoner",
+  }),
+  tomGruppe: Object.freeze({
+    skal_krav: "Stillingsannonsen har ingen skal-krav.",
+    onsket_kvalifikasjon: "Stillingsannonsen har ingen ønskede kvalifikasjoner.",
+  }),
+  ingenKrav:
+    "Fant ingen annonsekrav i annonseteksten. Kontroller at du har limt inn hele stillingsannonsen.",
+  kolonner: Object.freeze(["Annonsekrav", "Status", "Kildehenvisning fra CV-en"]),
+  ingenKilde: "–",
+  analyserer: "Analyserer …",
+  lasterAnalyse: "Analyserer CV-teksten mot stillingsannonsen. Dette kan ta opptil ett minutt.",
+  analyseFerdig: "Analysen er ferdig.",
+  analyseOppdatert: "Analysen er oppdatert. Søknadsutkastet ditt er beholdt.",
   ubekreftetKilde:
     "⚠ Kildehenvisningen kunne ikke bekreftes i CV-teksten, så kravet vises ikke som dekket.",
   teller: (antall, maks) => `${formaterTall(antall)} / ${formaterTall(maks)} tegn`,

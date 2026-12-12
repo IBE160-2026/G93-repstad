@@ -35,3 +35,7 @@ Funn fra kodegjennomganger som ikke hører til storyen der de ble funnet.
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-3-innliming-lengdekontroll-og-bekreftelse.md`
   summary: Visuelle og tilgjengelighetsdetaljer i seksjon 1 som ikke kreves av AC-ene.
   evidence: Story 5.2: hjelpeteksten nås ikke med Tab fordi deaktivert knapp ikke får fokus (teksten er synlig ved knappen); feltfeil annonseres ikke aktivt (bare via `aria-describedby` og fokus); 2 px feilkant flytter innholdet 1 px; tall som «15 000» kan brytes over linjer; visuell kontroll av fokusring, rød kant, rød teller og deaktivert knapp; små mål mot mockupen.
+
+## Fra Story 1.5 (gjennomgang i steg 4, 2026-12-11)
+
+- **Visuelle finjusteringer i seksjon 2 → Story 5.2:** dempet tekstfarge (`text-muted`, som `#374151` i mockupen) på kolonneoverskrifter og gruppeoverskrifter, dempet farge på «–» i kildekolonnen (som `.dash` i mockupen) og at innvendig luft i statusmerkene (`2px` vertikalt) følger mockupen (`2px 10px`). Ingen av dem bryter AC-ene.

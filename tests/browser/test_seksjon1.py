@@ -230,7 +230,7 @@ def test_fjernet_bekreftelse_lar_resultatene_sta(side, testserver):
     avkrysning.uncheck()
     expect(knapp).to_be_disabled()
     expect(side.locator("#seksjon2")).to_be_visible()
-    expect(side.locator("#krav-liste li").first).to_be_visible()
+    expect(side.locator("#kravgrupper tbody tr").first).to_be_visible()
     assert len(testserver.kilde.kall) == 1
 
 

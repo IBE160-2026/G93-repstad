@@ -88,6 +88,9 @@ def testserver():
         port = _faktisk_port(server)
         yield Testserver(opphav=f"http://{VERT}:{port}", port=port, kilde=kilde)
     finally:
+        # Et tilbakeholdt kall frigjøres også når testen feilet før `vent.set()` (R4).
+        if kilde.vent is not None:
+            kilde.vent.set()
         server.should_exit = True
         trad.join(timeout=OPPSTARTSFRIST_S)
     assert not trad.is_alive(), "testserveren ble ikke stoppet"

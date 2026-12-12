@@ -32,18 +32,19 @@ def test_nedgradert_krav_viser_advarsel_og_aldri_den_ugyldige_teksten(side, test
     side.get_by_label("Jeg har lest informasjonen").check()
     side.get_by_role("button", name="Analyser", exact=True).click()
 
-    krav = side.locator("#krav-liste li")
+    # Rader i visningsrekkefølge: skal-krav K1–K3, deretter ønskede K4–K5.
+    krav = side.locator("#kravgrupper tbody tr")
     expect(krav).to_have_count(5)
-    # K1: bekreftet sitat vises slik KI-en skrev det.
-    expect(krav.nth(0).locator(".krav-status")).to_have_text("✓ Dekket")
-    expect(krav.nth(0).locator(".krav-sitat")).to_have_text(bekreftet)
-    # K2 (oppdiktet) og K5 (uten sitat): nedgradert med fast advarsel.
+    # K1: bekreftet sitat vises slik KI-en skrev det, i «».
+    expect(krav.nth(0).locator(".status-badge")).to_have_text("✓ Dekket")
+    expect(krav.nth(0).locator(".sitat")).to_have_text(f"«{bekreftet}»")
+    # K2 (oppdiktet) og K5 (uten sitat): nedgradert med fast advarsel i kildekolonnen.
     for i in (1, 4):
-        expect(krav.nth(i).locator(".krav-status")).to_have_text("? Ikke oppgitt")
-        expect(krav.nth(i).locator(".krav-advarsel")).to_have_text(ADVARSEL)
-        expect(krav.nth(i).locator(".krav-sitat")).to_have_count(0)
-    # K3 er ikke oppgitt i råsvaret: ingen advarsel.
-    expect(krav.nth(2).locator(".krav-advarsel")).to_have_count(0)
+        expect(krav.nth(i).locator(".status-badge")).to_have_text("? Ikke oppgitt")
+        expect(krav.nth(i).locator("td.kilde")).to_have_text(ADVARSEL)
+        expect(krav.nth(i).locator(".sitat")).to_have_count(0)
+    # K3 er ikke oppgitt i råsvaret: «–», ingen advarsel.
+    expect(krav.nth(2).locator("td.kilde")).to_have_text("–")
 
     assert "OPPDIKTET-SITAT-9c2d" not in side.content()
     tilstand = side.evaluate("async () => (await import('/js/state.js')).hentTilstand()")

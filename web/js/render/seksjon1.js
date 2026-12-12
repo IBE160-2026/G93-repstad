@@ -1,7 +1,7 @@
 // Tegner seksjon 1 fra tilstanden: tegnteller, feltfeil (S0a), personvernboks,
 // hjelpetekst og «Analyser» (UX-DR5–8). Tekst settes bare med `textContent`.
 
-import { kanAnalysere } from "../state.js";
+import { kanAnalysere, statusmelding } from "../state.js";
 import { lengde } from "../tegn.js";
 import { TEKSTER } from "../tekster.js";
 
@@ -58,6 +58,10 @@ export function forsteFeltMedFeil(tilstand) {
   return null;
 }
 
+const MELDINGER = { ferdig: "analyseFerdig", oppdatert: "analyseOppdatert" };
+
+// Statuslinjen (UX-DR9): lasteteksten mens et kall pågår, ellers meldingen som
+// `statusmelding` avleder av tilstanden.
 export function tegnSeksjon1(tilstand, el) {
   tegnFelt(tilstand, "cv", el.cv);
   tegnFelt(tilstand, "annonse", el.annonse);
@@ -66,9 +70,23 @@ export function tegnSeksjon1(tilstand, el) {
   el.personvern.hidden = !vanlig;
   el.bekreftet.checked = tilstand.bekreftet;
 
+  const analyserer = tilstand.pagaende === "analyse";
+  el.spinner.hidden = !analyserer;
+  const melding = statusmelding(tilstand);
+  el.statuslinje.textContent = analyserer
+    ? TEKSTER.lasterAnalyse
+    : melding === null
+      ? ""
+      : TEKSTER[MELDINGER[melding]];
+
   const kan = kanAnalysere(tilstand);
   el.analyser.disabled = !kan;
-  el.analyser.textContent = tilstand.analyse === null ? TEKSTER.analyser : TEKSTER.analyserPaaNytt;
+  if (analyserer) {
+    el.analyser.textContent = TEKSTER.analyserer;
+  } else {
+    el.analyser.textContent =
+      tilstand.analyse === null ? TEKSTER.analyser : TEKSTER.analyserPaaNytt;
+  }
   // Hjelpeteksten forklarer hvorfor knappen er deaktivert, men ikke under et kall.
   // Den knyttes til knappen bare mens den vises, så skjermlesere ikke leser den ellers (R6).
   const visHjelp = !kan && vanlig && tilstand.pagaende === null;

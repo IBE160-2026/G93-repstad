@@ -32,9 +32,11 @@ const el = {
   bekreftelse: hent("bekreftelse-etikett"),
   hjelp: hent("analyser-hjelp"),
   analyser: hent("analyser"),
-  seksjon2: hent("seksjon2"),
+  spinner: hent("spinner"),
+  statuslinje: hent("statuslinje"),
   kravanalyse: hent("kravanalyse-tittel"),
-  kravListe: hent("krav-liste"),
+  kravanalyseOverskrift: hent("kravanalyse-overskrift"),
+  seksjon2: { seksjon: hent("seksjon2"), forklaring: hent("statusforklaring"), grupper: hent("kravgrupper") },
 };
 
 function settTekster() {
@@ -55,18 +57,31 @@ function settTekster() {
 
 function tegn(tilstand) {
   tegnSeksjon1(tilstand, el);
-  tegnKravanalyse(tilstand, el.seksjon2, el.kravListe);
+  tegnKravanalyse(tilstand, el.seksjon2);
 }
 
 // Fokus til det første feltet med feil (S0a), etter kontroll i nettleseren eller 422.
+// Gir `true` når fokus ble flyttet.
 function fokuserFeltfeil() {
   const felt = forsteFeltMedFeil(hentTilstand());
   if (felt !== null) {
     el[felt].felt.focus();
+    return true;
+  }
+  return false;
+}
+
+// Knappen deaktiveres under kallet og mister da fokus til `body`. Fokus gis tilbake
+// bare da, så et element brukeren selv har flyttet til, beholder det (UX-DR30, R1).
+function gjenopprettFokus(hadde) {
+  if (document.activeElement === document.body && hadde instanceof HTMLElement) {
+    hadde.focus({ preventScroll: true });
   }
 }
 
 async function kjorAnalyse() {
+  const forste = hentTilstand().analyse === null;
+  const hadde = document.activeElement;
   const foresporsel = startAnalyse();
   if (foresporsel === null) {
     fokuserFeltfeil();
@@ -75,9 +90,19 @@ async function kjorAnalyse() {
   const svar = await analyser(foresporsel);
   if (svar.ok) {
     analyseFullfort(svar.data, foresporsel);
+    if (forste) {
+      // UX-DR30: bare etter første analyse rulles det og fokus flyttes.
+      el.kravanalyseOverskrift.scrollIntoView({ block: "start" });
+      el.kravanalyseOverskrift.focus({ preventScroll: true });
+    } else {
+      gjenopprettFokus(hadde);
+    }
   } else {
     analyseFeilet(svar.feil);
-    fokuserFeltfeil();
+    // Feltfeil (422) har forrang; ellers gis fokus tilbake.
+    if (!fokuserFeltfeil()) {
+      gjenopprettFokus(hadde);
+    }
   }
 }
 

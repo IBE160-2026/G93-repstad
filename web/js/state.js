@@ -76,6 +76,28 @@ export function kanAnalysere(t) {
   );
 }
 
+// Statuslinjens melding etter en analyse (UX-DR9), avledet av tilstanden og ikke lagret,
+// så tilstanden beholder den faste formen i AD-18. `null` mens et kall pågår, før første
+// analyse, ved feil, når personvernbekreftelsen er fjernet i vanlig modus, og når
+// feltene er endret etter siste analyse (meldingen ville da gjelde tekst som ikke
+// lenger står der). «oppdatert» bare når et eksisterende utkast
+// ble beholdt (`basert_paa_forrige_analyse`); et nytt utkast gir «ferdig» (R2).
+export function statusmelding(t) {
+  if (t.pagaende !== null || t.feil !== null || t.analyse === null || t.analysert_input === null) {
+    return null;
+  }
+  if (t.modus === "vanlig" && t.bekreftet !== true) {
+    return null;
+  }
+  if (
+    trim(t.felter.cv) !== t.analysert_input.cv ||
+    trim(t.felter.annonse) !== t.analysert_input.annonse
+  ) {
+    return null;
+  }
+  return t.utkast !== null && t.utkast.basert_paa_forrige_analyse ? "oppdatert" : "ferdig";
+}
+
 // Eneste inngang til et analysekall. Gir forespørselen som skal sendes, eller
 // `null` uten kall når analysen ikke kan startes (AD-6, FR-22) eller lengdekontrollen
 // gir feil (AD-14). Lengdefeil legges i `feil` (S0a). Forespørselen har trimmet tekst.
