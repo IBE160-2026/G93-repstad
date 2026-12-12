@@ -12,6 +12,7 @@ const tilstand = {
   pagaende: null, // null | "analyse" | "utkast"
   feil: null, // null | { omrade: "seksjon1" | "seksjon4", feil: [...] }
   analysert_input: null, // null | { cv, annonse }; settes bare ved vellykket analyse
+  siste_analyse_feilet: false, // sann fra mislykket til neste vellykkede analyse (UX-DR9)
   analyse: null, // null | { krav, forslag, antall_nedgradert, metadata }
   utkast: null, // null | { generert_tekst, tekst, basert_paa_forrige_analyse }
   demo: { liste: [], valgt: null, vist: null },
@@ -76,14 +77,21 @@ export function kanAnalysere(t) {
   );
 }
 
-// Statuslinjens melding etter en analyse (UX-DR9), avledet av tilstanden og ikke lagret,
-// så tilstanden beholder den faste formen i AD-18. `null` mens et kall pågår, før første
-// analyse, ved feil, når personvernbekreftelsen er fjernet i vanlig modus, og når
+// Statuslinjens melding etter en analyse (UX-DR9), avledet av tilstanden og ikke lagret.
+// `null` mens et kall pågår, før første analyse, ved feil, etter en mislykket analyse
+// også når meldingen er lukket (`siste_analyse_feilet`; ellers ville en tidligere
+// vellykket analyse bli meldt som ferdig), når personvernbekreftelsen er fjernet i vanlig modus, og når
 // feltene er endret etter siste analyse (meldingen ville da gjelde tekst som ikke
 // lenger står der). «oppdatert» bare når et eksisterende utkast
 // ble beholdt (`basert_paa_forrige_analyse`); et nytt utkast gir «ferdig» (R2).
 export function statusmelding(t) {
-  if (t.pagaende !== null || t.feil !== null || t.analyse === null || t.analysert_input === null) {
+  if (
+    t.pagaende !== null ||
+    t.feil !== null ||
+    t.siste_analyse_feilet ||
+    t.analyse === null ||
+    t.analysert_input === null
+  ) {
     return null;
   }
   if (t.modus === "vanlig" && t.bekreftet !== true) {
@@ -124,6 +132,7 @@ export function startAnalyse() {
 
 export function analyseFullfort(resultat, sendt) {
   tilstand.analysert_input = { cv: sendt.cv, annonse: sendt.annonse };
+  tilstand.siste_analyse_feilet = false;
   tilstand.analyse = structuredClone({
     krav: resultat.krav,
     forslag: resultat.forslag,
@@ -143,6 +152,19 @@ export function analyseFullfort(resultat, sendt) {
 
 export function analyseFeilet(feil) {
   tilstand.feil = { omrade: "seksjon1", feil: structuredClone(feil) };
+  // Resultater og `analysert_input` fra forrige vellykkede analyse beholdes (FR-21).
+  tilstand.siste_analyse_feilet = true;
   tilstand.pagaende = null;
+  varsle();
+}
+
+// «Lukk» i varselboksen (UX-DR20): fjerner bare meldingen. Felt, bekreftelse,
+// resultater og utkast er uendret. Lengdefeil (S0a) står; de har egne regler.
+export function lukkFeil() {
+  if (tilstand.feil === null || tilstand.feil.omrade !== "seksjon1") {
+    return;
+  }
+  const lengdefeil = tilstand.feil.feil.filter((f) => f.type === "for_kort" || f.type === "for_lang");
+  tilstand.feil = lengdefeil.length > 0 ? { omrade: "seksjon1", feil: lengdefeil } : null;
   varsle();
 }

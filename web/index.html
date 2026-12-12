@@ -34,6 +34,13 @@
         <p><strong id="personvern-tittel"></strong> <span id="personvern-tekst"></span></p>
         <label class="avkrysning"><input type="checkbox" id="bekreftet" autocomplete="off" aria-describedby="personvern-tittel personvern-tekst"> <span id="bekreftelse-etikett"></span></label>
       </div>
+      <div id="varsel" class="alert-error" role="alert" tabindex="-1" hidden>
+        <p id="varsel-melding" class="varsel-melding"></p>
+        <div class="varsel-knapper">
+          <button id="prov-igjen" type="button" class="knapp-sekundar"></button>
+          <button id="lukk-varsel" type="button" class="knapp-ghost"></button>
+        </div>
+      </div>
       <div class="handlingsrad">
         <p id="analyser-hjelp" class="hjelpetekst" hidden></p>
         <p class="status-line"><span id="spinner" class="spinner" aria-hidden="true" hidden></span><span id="statuslinje" role="status" aria-live="polite"></span></p>

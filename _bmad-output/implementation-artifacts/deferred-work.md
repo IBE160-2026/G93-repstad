@@ -55,3 +55,17 @@ Lavere prioritet:
 
 - **Nøytralisering av åpnende tagger og Unicode-varianter** (nullbreddetegn, fullbredde `＜`). Risikoen er liten, fordi brukerteksten ikke kan lukke sin egen blokk. Vurder det sammen med prompt-evalueringen i Epic 4.
 - **Bredere AST-kontroll** av at modelloppsettet bare finnes i `prompts.py`: dict-literaler, posisjonelle argumenter og skript utenfor `app/`. Tas når evalueringen bygges i Epic 4.
+
+## Fra Story 1.7 (gjennomgang i steg 4, 2026-12-12)
+
+Disse punktene må være kontrollert **før første ekte KI-kall** (PF-7), i Story 1.8:
+
+- **Rekkefølgen på mellomvaren.** `app.add_middleware` legger nye lag ytterst. Mellomvare som legges til etter `registrer_feilbehandlere(app)` (f.eks. TrustedHost eller en headermellomvare i 1.8), havner utenfor `FangUventet`, og unntak derfra når `ServerErrorMiddleware` og Uvicorn med full traceback. Tiltak: legg `FangUventet` til sist i `lag_app`, og test at den er ytterst av appens egne lag (`app.user_middleware[0]`).
+- **Sikkerhetsheadere på alle svar.** I dag har bare det sanerte 500-svaret CSP, nosniff, `no-referrer` og `no-store` (`SIKKERHETSHEADERE` i `app/api/feilbehandler.py`). I 1.8 skal én mellomvare sette dem på alle svar (`no-store` bare på `/api`), fra samme konstant, så det ikke blir to kilder.
+
+Lavere prioritet (1.8):
+
+- **`BaseExceptionGroup`** som blander `CancelledError` og et vanlig unntak, er ingen `Exception` og slipper forbi `FangUventet`. Kan bare oppstå med task groups, som appen ikke har. Tiltak: `split(Exception)` og kast bare resten videre.
+- **Avkortet svar etter påbegynt respons:** mellomvaren kan ikke erstatte et svar som er startet. Frontend må tolke et avkortet svar som feil. Ingen ruter strømmer svar i dag.
+
+Visuelt (Story 5.2): `.env` som `<code>` i E2-meldingen slik mockupen viser, og kontroll med skjermleser av dobbel opplesning når varselboksen både har `role="alert"` og får fokus.

@@ -203,8 +203,9 @@ def test_feil_under_analyse_lar_resultatene_sta(side, testserver):
     expect(side.locator("#statuslinje")).to_have_text("")
     expect(side.locator("#spinner")).to_be_hidden()
     assert side.locator("#kravgrupper tbody tr").all_inner_texts() == for_rader
-    # Ingen feltfeil: fokus gis tilbake til knappen i stedet for å falle til siden (R1).
-    expect(knapp).to_be_focused()
+    # Ingen feltfeil: fokus faller ikke til siden. Fra Story 1.7 går det til
+    # varselboksen (UX-DR20) i stedet for tilbake til knappen (R1 i Story 1.5).
+    expect(side.locator("#varsel")).to_be_focused()
 
 
 def test_feltfeil_har_forrang_for_fokus_og_toemmer_statuslinjen(side, testserver):

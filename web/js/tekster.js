@@ -1,5 +1,5 @@
 // Alle faste tekster i grensesnittet (AD-18). Ordlyden følger EXPERIENCE.md ordrett.
-// Tekstene for seksjon 3–4, varselboks og demo kommer i senere stories.
+// Tekstene for seksjon 3–4 og demo kommer i senere stories.
 
 // Tall med mellomrom som tusenskille: 15000 → «15 000».
 export function formaterTall(tall) {
@@ -54,6 +54,42 @@ export const TEKSTER = Object.freeze({
   ingenKilde: "–",
   analyserer: "Analyserer …",
   lasterAnalyse: "Analyserer CV-teksten mot stillingsannonsen. Dette kan ta opptil ett minutt.",
+  // Varselboks ved analysefeil (EXPERIENCE.md, UX-DR20). [fet første setning, resten].
+  analysefeil: Object.freeze({
+    tidsavbrudd: ["Analysen ble ikke fullført.", "AI-tjenesten svarte ikke innen ett minutt."],
+    nettverksfeil: [
+      "Analysen ble ikke fullført.",
+      "Appen fikk ikke kontakt med AI-tjenesten. Sjekk nettforbindelsen og prøv igjen.",
+    ],
+    kvote: [
+      "Analysen ble ikke fullført.",
+      "AI-tjenesten avviste forespørselen fordi en bruks- eller kostnadsgrense er nådd. Prøv igjen senere.",
+    ],
+    ufullstendig_svar: [
+      "Analysen ble ikke fullført.",
+      "Svaret fra AI-tjenesten var ufullstendig og kan ikke vises.",
+    ],
+    tjenestefeil: [
+      "Analysen ble ikke fullført.",
+      "AI-tjenesten svarte med en feil eller er overbelastet akkurat nå. Vent litt og prøv igjen.",
+    ],
+    intern_feil: [
+      "Analysen ble ikke fullført.",
+      "Det oppstod en feil i appen. Kommer feilen tilbake, start appen på nytt slik README beskriver.",
+    ],
+    server_utilgjengelig: [
+      "Analysen ble ikke fullført.",
+      "Nettleseren fikk ikke kontakt med appen. Sjekk at appen fortsatt kjører i terminalen, og prøv igjen.",
+    ],
+  }),
+  analyseBeholdt: "Teksten din og eventuelle tidligere resultater er beholdt.",
+  // E2 (midlertidig til Story 3.6): bare «Lukk», ingen modusbytte.
+  ugyldigNokkel: Object.freeze([
+    "AI-tjenesten godtok ikke API-nøkkelen.",
+    "Sjekk nøkkelen i .env-fila (se README). Du kan også gå til demomodus og se lagrede svar for fiktive eksempler – teksten du har limt inn og eventuelle resultater blir da ikke tatt med.",
+  ]),
+  provIgjen: "Prøv igjen",
+  lukk: "Lukk",
   analyseFerdig: "Analysen er ferdig.",
   analyseOppdatert: "Analysen er oppdatert. Søknadsutkastet ditt er beholdt.",
   ubekreftetKilde:

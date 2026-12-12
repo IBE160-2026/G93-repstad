@@ -26,6 +26,7 @@ NOKLER_AD18 = [
     "pagaende",
     "feil",
     "analysert_input",
+    "siste_analyse_feilet",
     "analyse",
     "utkast",
     "demo",

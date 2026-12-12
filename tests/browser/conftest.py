@@ -95,6 +95,8 @@ def testserver():
         trad.join(timeout=OPPSTARTSFRIST_S)
     assert not trad.is_alive(), "testserveren ble ikke stoppet"
     assert not _noe_lytter(port), "noe lytter fortsatt på porten til testserveren"
+    # Mellomvaren gjør mock-portens tidsavbrudd om til et stille 500-svar; her blir det rødt.
+    assert not kilde.tidsavbrudd, "MockKilde.vent ble ikke frigjort innen fristen"
 
 
 @pytest.fixture

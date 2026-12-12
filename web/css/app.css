@@ -334,3 +334,55 @@ body {
   margin: 0;
   color: var(--farge-text-muted);
 }
+
+/* Varselboks (UX-DR20, DESIGN.md alert-error) */
+.alert-error {
+  margin: var(--avstand-4) 0 0;
+  padding: var(--avstand-3) var(--avstand-4);
+  border: 1px solid var(--farge-danger-border);
+  border-left: 4px solid var(--farge-danger);
+  border-radius: var(--radius-md);
+  background: var(--farge-danger-bg);
+  color: var(--farge-danger-text);
+}
+
+.alert-error strong {
+  color: var(--farge-danger);
+}
+
+.varsel-melding {
+  margin: 0;
+}
+
+.varsel-knapper {
+  display: flex;
+  gap: var(--avstand-2);
+  margin-top: var(--avstand-3);
+}
+
+.knapp-sekundar,
+.knapp-ghost {
+  padding: var(--avstand-2) var(--avstand-4);
+  border-radius: var(--radius-md);
+  font: var(--type-label);
+  cursor: pointer;
+}
+
+.knapp-sekundar {
+  border: 1px solid var(--farge-primary);
+  background: var(--farge-surface);
+  color: var(--farge-primary);
+}
+
+.knapp-ghost {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--farge-text);
+}
+
+.knapp-sekundar:disabled {
+  background: var(--farge-disabled-bg);
+  color: var(--farge-disabled-text);
+  border-color: var(--farge-disabled-border);
+  cursor: not-allowed;
+}

@@ -62,16 +62,20 @@ class MockKilde:
         self.kall: list[dict] = []
         # Settes av en test for å holde svaret tilbake (UX-tilstand S1). `None` = svar straks.
         self.vent: threading.Event | None = None
+        # Sann når `vent` ikke ble frigjort innen `VENTEFRIST_S` (se `analyser`).
+        self.tidsavbrudd = False
 
     async def analyser(self, cv: str, annonse: str, med_utkast: bool) -> Rasvar:
         self.kall.append({"cv": cv, "annonse": annonse, "med_utkast": med_utkast})
         if self.vent is not None:
             # Venter uten å blokkere serverens hendelsesløkke. Fristen er kortere enn
-            # testserverens nedstengningsfrist, og et tidsavbrudd blir en tydelig feil
-            # i stedet for et stille svar. Fixturen frigjør `vent` ved teardown.
+            # testserverens nedstengningsfrist. Unntaket blir et sanert 500-svar i appen
+            # (Story 1.7), så tidsavbruddet registreres også i `tidsavbrudd`, og
+            # testserver-fixturen gjør testen rød ved teardown. Fixturen frigjør `vent`.
             frist = time.monotonic() + VENTEFRIST_S
             while not self.vent.is_set():
                 if time.monotonic() > frist:
+                    self.tidsavbrudd = True
                     raise AssertionError("MockKilde.vent ble ikke frigjort innen fristen")
                 await asyncio.sleep(0.01)
         if self.feil is not None:

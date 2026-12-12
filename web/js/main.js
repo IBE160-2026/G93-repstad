@@ -3,11 +3,13 @@
 import { analyser, hentStatus } from "./api.js";
 import { tegnKravanalyse } from "./render/kravanalyse.js";
 import { forsteFeltMedFeil, tegnSeksjon1 } from "./render/seksjon1.js";
+import { tegnVarsel, varselType } from "./render/varsel.js";
 import {
   abonner,
   analyseFeilet,
   analyseFullfort,
   hentTilstand,
+  lukkFeil,
   settBekreftet,
   settFelt,
   settStatus,
@@ -37,6 +39,12 @@ const el = {
   kravanalyse: hent("kravanalyse-tittel"),
   kravanalyseOverskrift: hent("kravanalyse-overskrift"),
   seksjon2: { seksjon: hent("seksjon2"), forklaring: hent("statusforklaring"), grupper: hent("kravgrupper") },
+  varsel: {
+    boks: hent("varsel"),
+    melding: hent("varsel-melding"),
+    provIgjen: hent("prov-igjen"),
+    lukk: hent("lukk-varsel"),
+  },
 };
 
 function settTekster() {
@@ -53,11 +61,22 @@ function settTekster() {
   el.hjelp.textContent = TEKSTER.analyserHjelp;
   el.analyser.textContent = TEKSTER.analyser;
   el.kravanalyse.textContent = TEKSTER.kravanalyse;
+  el.varsel.provIgjen.textContent = TEKSTER.provIgjen;
+  el.varsel.lukk.textContent = TEKSTER.lukk;
 }
 
 function tegn(tilstand) {
   tegnSeksjon1(tilstand, el);
+  tegnVarsel(tilstand, el.varsel);
   tegnKravanalyse(tilstand, el.seksjon2);
+}
+
+// «Lukk»: bare meldingen fjernes (UX-DR20). Fokus går til hovedknappen, eller til
+// bekreftelsen når knappen er deaktivert og ikke kan få fokus.
+function lukkVarsel() {
+  lukkFeil();
+  const maal = el.analyser.disabled ? el.bekreftet : el.analyser;
+  maal.focus();
 }
 
 // Fokus til det første feltet med feil (S0a), etter kontroll i nettleseren eller 422.
@@ -81,7 +100,11 @@ function gjenopprettFokus(hadde) {
 
 async function kjorAnalyse() {
   const forste = hentTilstand().analyse === null;
-  const hadde = document.activeElement;
+  // Startet fra «Prøv igjen» forsvinner knappen med boksen; da er hovedknappen målet.
+  let hadde = document.activeElement;
+  if (el.varsel.boks.contains(hadde)) {
+    hadde = el.analyser;
+  }
   const foresporsel = startAnalyse();
   if (foresporsel === null) {
     fokuserFeltfeil();
@@ -99,8 +122,16 @@ async function kjorAnalyse() {
     }
   } else {
     analyseFeilet(svar.feil);
-    // Feltfeil (422) har forrang; ellers gis fokus tilbake.
-    if (!fokuserFeltfeil()) {
+    // Feltfeil (422) har forrang. Ellers får varselboksen fokus (UX-DR20), men bare
+    // når fokus falt bort eller sto på knappen som startet; har brukeren selv flyttet
+    // fokus under kallet, overstyres det ikke. `role="alert"` meldes uansett.
+    if (fokuserFeltfeil()) {
+      return;
+    }
+    const aktiv = document.activeElement;
+    if (varselType(hentTilstand()) !== null && (aktiv === document.body || aktiv === hadde)) {
+      el.varsel.boks.focus();
+    } else {
       gjenopprettFokus(hadde);
     }
   }
@@ -113,6 +144,10 @@ async function start() {
   el.annonse.felt.addEventListener("input", () => settFelt("annonse", el.annonse.felt.value));
   el.bekreftet.addEventListener("change", () => settBekreftet(el.bekreftet.checked));
   el.analyser.addEventListener("click", kjorAnalyse);
+  // «Prøv igjen» bruker samme inngang som «Analyser»: feltene slik de er nå, ny
+  // lengdekontroll, bekreftelse og én handling om gangen. Ingen automatiske forsøk.
+  el.varsel.provIgjen.addEventListener("click", kjorAnalyse);
+  el.varsel.lukk.addEventListener("click", lukkVarsel);
   // R8: tekst som allerede står i feltene (skrevet før modulen lastet, eller fylt inn
   // av nettleseren uten `input`-hendelse) leses inn, så teller og knapp stemmer.
   // Bekreftelsen gjenopprettes aldri: første tegning setter avkrysningen til
