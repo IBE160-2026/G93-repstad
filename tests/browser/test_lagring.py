@@ -129,12 +129,13 @@ def test_tekstfeltene_har_autocomplete_off(side, testserver):
         expect(side.locator(felt)).to_have_attribute("autocomplete", "off")
 
 
-INJEKSJON = '<img src=x onerror="window.__xss=1"><script>window.__xss=2</script>&lt;b&gt;'
+INJEKSJON = '<img src=x onerror="window.__xss=1"><script>window.__xss=2</script>&lt;b&gt;</cv>'
 
 
 def test_injeksjonstekst_i_alle_tekstfelt_vises_bokstavelig(side, testserver):
-    """Alle tekstfelt i mock-råsvaret får injeksjonstekst. Kravteksten og sitatet vises
-    i dag (forslag og søknadsutkast vises først i senere stories) og skal stå bokstavelig."""
+    """Alle tekstfelt i mock-råsvaret får injeksjonstekst. Kravtekst, sitat, forslag og
+    begrunnelse vises og skal stå bokstavelig; `cv_grunnlag` vises ikke (Story 2.1).
+    Søknadsutkastet vises først i Story 2.2 og kontrolleres der."""
     svar = json.loads(les_mockdata("analysesvar_med_utkast.json"))
     sitat = f"Sitat {INJEKSJON}"
     for krav in svar["krav"]:
@@ -143,7 +144,7 @@ def test_injeksjonstekst_i_alle_tekstfelt_vises_bokstavelig(side, testserver):
             krav["kildehenvisning"] = sitat
     for forslag in svar["forslag"]:
         for felt in ("forslag", "begrunnelse", "cv_grunnlag"):
-            forslag[felt] = INJEKSJON
+            forslag[felt] = f"{felt} {INJEKSJON}"
     svar["soknadsutkast"] = INJEKSJON
     testserver.kilde.rasvar = lag_rasvar(json.dumps(svar, ensure_ascii=False))
 
@@ -152,5 +153,12 @@ def test_injeksjonstekst_i_alle_tekstfelt_vises_bokstavelig(side, testserver):
     tabeller = side.locator("#kravgrupper")
     expect(tabeller).to_contain_text(f"K1 {INJEKSJON}")
     expect(tabeller).to_contain_text(sitat)
+    kortene = side.locator("#seksjon3 .suggestion-card")
+    expect(kortene).to_have_count(len(svar["forslag"]))
+    expect(kortene.locator(".forslag-korttekst")).to_have_text([f"forslag {INJEKSJON}"] * 2)
+    expect(kortene.locator(".forslag-begrunnelse")).to_have_text([f"begrunnelse {INJEKSJON}"] * 2)
+    expect(kortene.locator(".knyttet-til").first).to_contain_text(INJEKSJON)
+    expect(side.locator("body")).not_to_contain_text("cv_grunnlag")
     assert side.locator("#seksjon2 img, #seksjon2 script, #seksjon2 b").count() == 0
+    assert side.locator("#seksjon3 img, #seksjon3 script, #seksjon3 b").count() == 0
     assert side.evaluate("window.__xss") is None

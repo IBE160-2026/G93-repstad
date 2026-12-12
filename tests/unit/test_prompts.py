@@ -193,3 +193,20 @@ def test_prompten_krever_norsk_ordrette_sitater_og_rekkefolge():
         assert '"mangler" bare når CV-teksten eksplisitt viser' in oppgave
     assert "soknadsutkast" in prompts.ANALYSE_MED_UTKAST
     assert "soknadsutkast" not in prompts.ANALYSE_UTEN_UTKAST
+
+
+@pytest.mark.parametrize("oppgave", ["ANALYSE_MED_UTKAST", "ANALYSE_UTEN_UTKAST"])
+def test_forslagsreglene_krever_reelt_behov_og_innhold_fra_cv(oppgave):
+    """Story 2.1, AC 5: reglene står i prompten. Om modellen følger dem, måles bare i
+    evalueringen (SM-1, SM-6, PF-15), ikke her."""
+    tekst = getattr(prompts, oppgave)
+    # Bare forslagsdelen, ikke utkastreglene etter den (R8).
+    start = tekst.index("CV-forbedringsforslag (feltet")
+    slutt = tekst.find("Søknadsutkast (feltet", start)
+    forslagsdel = tekst[start : slutt if slutt != -1 else len(tekst)]
+    assert "soknadsutkast" not in forslagsdel
+    assert "bare forslag når det er et reelt behov" in forslagsdel
+    assert '"forslag" en tom liste' in forslagsdel
+    assert "bygger bare på innhold som allerede står i CV-teksten" in forslagsdel
+    assert "aldri oppdiktede kvalifikasjoner" in forslagsdel
+    assert '"cv_grunnlag": et ordrett utdrag fra CV-teksten' in forslagsdel

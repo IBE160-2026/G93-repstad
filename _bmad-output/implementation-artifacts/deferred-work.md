@@ -85,4 +85,10 @@ Står igjen:
 - **404 og 405 under `/api`** følger ikke AD-10-formatet. Svarene har ingen brukerdata, og AD-10 har ingen feiltype for dem.
 - **Avkortet svar etter påbegynt respons:** ugyldig JSON er testet i grensesnittet, en faktisk avbrutt HTTP-overføring er ikke. Ingen ruter strømmer svar i dag.
 - **Samtidige forespørsler (kjent begrensning):** vakten bufrer inntil 1 MiB per forespørsel, og antall samtidige forespørsler er ikke begrenset. Det er akseptert fordi serveren bare lytter på `127.0.0.1`.
-- **Epic 2 (Story 2.1/2.2):** injeksjonstesten (`test_injeksjonstekst_i_alle_tekstfelt_vises_bokstavelig`) kontrollerer i dag bare kravtekst og sitat. Den må utvides til `forslag`, `begrunnelse` og `soknadsutkast` når de vises i grensesnittet.
+- **Epic 2 (Story 2.2):** injeksjonstesten dekker kravtekst og sitat (1.8) og forslag og begrunnelse (2.1). Den må utvides til `soknadsutkast` når det vises i grensesnittet.
+
+## Fra Story 2.1 (steg 3, 2026-12-12)
+
+- **`cv_grunnlag` kontrolleres ikke maskinelt** mot CV-teksten (utsatt i arkitekturen). Om forslagene bygger på CV-en, måles i evalueringen (SM-6, Epic 4).
+- **Prompt `p2`:** forslagsreglene er skjerpet. Om modellen følger dem, er ikke målt (ingen ekte kall ennå).
+- **Dobbel kravid i ett forslag** godtas av skjemaet og vises som én kravtekst i «Knyttet til» (beslutningspunkt 3).

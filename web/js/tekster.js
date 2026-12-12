@@ -52,6 +52,16 @@ export const TEKSTER = Object.freeze({
     "Fant ingen annonsekrav i annonseteksten. Kontroller at du har limt inn hele stillingsannonsen.",
   kolonner: Object.freeze(["Annonsekrav", "Status", "Kildehenvisning fra CV-en"]),
   ingenKilde: "–",
+  // Seksjon 3 (UX-DR14, EXPERIENCE.md). Typen vises med store bokstaver via CSS.
+  forslag: "CV-forbedringsforslag",
+  forslagstype: Object.freeze({
+    fremhev: "Fremhev",
+    omformuler: "Omformuler",
+    flytt: "Flytt",
+  }),
+  knyttetTil: "Knyttet til:",
+  ingenForslag:
+    "Ingen CV-forbedringsforslag for denne stillingsannonsen. Analysen fant ikke noe i CV-teksten som bør fremheves, omformuleres eller flyttes.",
   analyserer: "Analyserer …",
   lasterAnalyse: "Analyserer CV-teksten mot stillingsannonsen. Dette kan ta opptil ett minutt.",
   // Varselboks ved analysefeil (EXPERIENCE.md, UX-DR20). [fet første setning, resten].

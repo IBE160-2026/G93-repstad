@@ -26,6 +26,19 @@
         "analyse_uten_utkast": "771e2ffc473fc3bc9dddd65e5681c863cdc80097138661a4f2d57ff4e565d0e9",
         "nytt_utkast": "d0c7eb5d31525926fd84f2148e1399f0995b8ac89a3ebf221e2a30c77cd9f69c"
       }
+    },
+    "p2": {
+      "tekster": {
+        "analyse_med_utkast": "66fcfffe002838b74819c727a6ede6d6e6de0abcd7864064f74b945d7a591a3f",
+        "analyse_uten_utkast": "245bbd2fa248372629457d633b118e1f5446186d9c576de8e3c1717a7d677f48",
+        "nytt_utkast": "88755567f16961b6cf1cf2f8222b94b5b9120403122a86f6122f1015d7521c48",
+        "system": "ceed9097e250065d5d0f4afaddfc80a58c5555290110e295bf0063facfdd5c39"
+      },
+      "ferdige": {
+        "analyse_med_utkast": "9de52f3a2b0865380330fdd8872af927812fc034e99e3653dec668c724f96b56",
+        "analyse_uten_utkast": "b3fdc0ae862f69a8c0e23e251729190aff2e22004abf69a58df072b222e3dfe9",
+        "nytt_utkast": "d0c7eb5d31525926fd84f2148e1399f0995b8ac89a3ebf221e2a30c77cd9f69c"
+      }
     }
   }
 }

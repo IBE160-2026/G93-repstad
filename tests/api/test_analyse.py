@@ -262,3 +262,33 @@ def test_sitat_paa_krav_som_ikke_er_dekket_blir_null_og_lekker_ikke(lag_klient, 
     # Bekreftede sitater går videre uendret.
     assert resultat["krav"][0]["kildehenvisning"] == data["krav"][0]["kildehenvisning"]
     assert KJENNING not in svar.text
+
+
+@pytest.mark.parametrize("med_utkast", [True, False])
+def test_cv_grunnlag_sendes_aldri_til_nettleseren(lag_klient, falsk_nokkel, med_utkast):
+    """Story 2.1, AC 3 (AD-20): verken feltnavnet eller verdien finnes i svarteksten.
+    Forslagene står i modellens rekkefølge, som verken er alfabetisk, omvendt eller
+    etter enum/kravid (R1)."""
+    navn = "analysesvar_med_utkast.json" if med_utkast else "analysesvar_uten_utkast.json"
+    data = json.loads(les_mockdata(navn))
+    mal = data["forslag"][0]
+    grunnlag = ["CVGRUNNLAG-a1b2c3", "CVGRUNNLAG-d4e5f6", "CVGRUNNLAG-g7h8i9"]
+    data["forslag"] = [
+        {**mal, "type": "omformuler", "krav_ider": ["K3"], "forslag": "B forslag"},
+        {**mal, "type": "flytt", "krav_ider": ["K5"], "forslag": "C forslag"},
+        {**mal, "type": "fremhev", "krav_ider": ["K1"], "forslag": "A forslag"},
+    ]
+    for forslag, verdi in zip(data["forslag"], grunnlag, strict=True):
+        forslag["cv_grunnlag"] = verdi
+    port = MockKilde(rasvar=lag_rasvar(json.dumps(data, ensure_ascii=False)))
+    svar = lag_klient(falsk_nokkel, kilde=port).post(
+        "/api/analyse", json={"cv": CV, "annonse": ANNONSE, "med_utkast": med_utkast}
+    )
+    assert svar.status_code == 200
+    assert "cv_grunnlag" not in svar.text
+    assert all(verdi not in svar.text for verdi in grunnlag)
+    assert [(f["type"], f["forslag"]) for f in svar.json()["forslag"]] == [
+        ("omformuler", "B forslag"),
+        ("flytt", "C forslag"),
+        ("fremhev", "A forslag"),
+    ]

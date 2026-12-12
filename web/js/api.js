@@ -77,15 +77,28 @@ export function hentStatus() {
   return kall("/api/status");
 }
 
-// Et vellykket svar med ukjent form behandles som `server_utilgjengelig` (AD-10).
-// Tåler alle JSON-verdier (null, tall, tekst, lister) uten å kaste unntak.
+// Hvert forslag må ha formen seksjon 3 tegner (Story 2.1, R4). Backend validerer
+// strengt; dette hindrer bare at et svar som bryter kontrakten, får tegningen til å
+// krasje etter at tilstanden er byttet.
+function harForslagsform(forslag) {
+  return (
+    erObjekt(forslag) &&
+    typeof forslag.type === "string" &&
+    Array.isArray(forslag.krav_ider) &&
+    forslag.krav_ider.every((id) => typeof id === "string") &&
+    typeof forslag.forslag === "string" &&
+    typeof forslag.begrunnelse === "string"
+  );
+}
+
+// Et vellykket svar med ukjent form behandles som `server_utilgjengelig` (AD-10), og
+// tidligere resultater beholdes. Tåler alle JSON-verdier uten å kaste unntak.
 function harAnalyseform(data) {
   return (
-    data !== null &&
-    typeof data === "object" &&
-    !Array.isArray(data) &&
+    erObjekt(data) &&
     Array.isArray(data.krav) &&
     Array.isArray(data.forslag) &&
+    data.forslag.every(harForslagsform) &&
     Object.hasOwn(data, "soknadsutkast")
   );
 }

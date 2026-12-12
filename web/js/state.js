@@ -135,7 +135,13 @@ export function analyseFullfort(resultat, sendt) {
   tilstand.siste_analyse_feilet = false;
   tilstand.analyse = structuredClone({
     krav: resultat.krav,
-    forslag: resultat.forslag,
+    // Bare feltene seksjon 3 bruker (AD-20); ekstra felt i svaret lagres ikke (R5).
+    forslag: resultat.forslag.map(({ type, krav_ider, forslag, begrunnelse }) => ({
+      type,
+      krav_ider,
+      forslag,
+      begrunnelse,
+    })),
     antall_nedgradert: resultat.antall_nedgradert,
     metadata: resultat.metadata,
   });

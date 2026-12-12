@@ -26,7 +26,7 @@ import re
 MODELL = "claude-haiku-5-5"
 MAX_TOKENS = 8000
 THINKING = {"type": "disabled"}
-PROMPTVERSJON = "p1"
+PROMPTVERSJON = "p2"
 
 # Taggene brukerteksten settes inn i. Avsluttende varianter nøytraliseres.
 TAGGER = ("cv", "stillingsannonse", "kravanalyse")
@@ -62,13 +62,17 @@ Kravanalyse (feltet "krav"):
 
 _FORSLAGSREGLER = """\
 CV-forbedringsforslag (feltet "forslag"):
-- Hvert forslag gjelder hvordan det som allerede står i CV-teksten, kan presenteres
-  bedre opp mot annonsen. Foreslå aldri å legge til noe som ikke står i CV-teksten.
+- Gi bare forslag når det er et reelt behov. Er det ikke noe i CV-teksten som bør
+  fremheves, omformuleres eller flyttes, er "forslag" en tom liste.
+- Hvert forslag bygger bare på innhold som allerede står i CV-teksten, og gjelder
+  hvordan det kan presenteres bedre opp mot annonsen. Foreslå aldri å legge til noe
+  som ikke står i CV-teksten.
+- Et forslag inneholder aldri oppdiktede kvalifikasjoner, erfaring, utdanning,
+  resultater eller tall.
 - "type": "fremhev", "omformuler" eller "flytt".
 - "krav_ider": id-ene til kravene forslaget gjelder (minst én, og de må finnes i "krav").
 - "forslag" og "begrunnelse": korte tekster på norsk bokmål.
-- "cv_grunnlag": et ordrett utdrag fra CV-teksten som forslaget bygger på.
-- Listen kan være tom."""
+- "cv_grunnlag": et ordrett utdrag fra CV-teksten som forslaget bygger på."""
 
 _UTKASTREGLER = """\
 Søknadsutkast (feltet "soknadsutkast"):

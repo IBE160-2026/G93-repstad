@@ -1,6 +1,7 @@
 // Kobler sammen siden: tekster, hendelser, API og tegning fra tilstanden.
 
 import { analyser, hentStatus } from "./api.js";
+import { tegnForslag } from "./render/forslag.js";
 import { tegnKravanalyse } from "./render/kravanalyse.js";
 import { forsteFeltMedFeil, tegnSeksjon1 } from "./render/seksjon1.js";
 import { tegnVarsel, varselType } from "./render/varsel.js";
@@ -39,6 +40,8 @@ const el = {
   kravanalyse: hent("kravanalyse-tittel"),
   kravanalyseOverskrift: hent("kravanalyse-overskrift"),
   seksjon2: { seksjon: hent("seksjon2"), forklaring: hent("statusforklaring"), grupper: hent("kravgrupper") },
+  forslag: hent("forslag-tittel"),
+  seksjon3: { seksjon: hent("seksjon3"), liste: hent("forslagsliste") },
   varsel: {
     boks: hent("varsel"),
     melding: hent("varsel-melding"),
@@ -61,6 +64,7 @@ function settTekster() {
   el.hjelp.textContent = TEKSTER.analyserHjelp;
   el.analyser.textContent = TEKSTER.analyser;
   el.kravanalyse.textContent = TEKSTER.kravanalyse;
+  el.forslag.textContent = TEKSTER.forslag;
   el.varsel.provIgjen.textContent = TEKSTER.provIgjen;
   el.varsel.lukk.textContent = TEKSTER.lukk;
 }
@@ -69,6 +73,7 @@ function tegn(tilstand) {
   tegnSeksjon1(tilstand, el);
   tegnVarsel(tilstand, el.varsel);
   tegnKravanalyse(tilstand, el.seksjon2);
+  tegnForslag(tilstand, el.seksjon3);
 }
 
 // «Lukk»: bare meldingen fjernes (UX-DR20). Fokus går til hovedknappen, eller til

@@ -233,3 +233,88 @@ def test_bekreftet_sitat_gaar_videre_slik_ki_en_skrev_det():
     assert resultat.krav[0].status == "dekket"
     assert resultat.krav[0].kildehenvisning == variant
     assert resultat.antall_nedgradert == 0
+
+
+SKJEMAER = [AnalysesvarMedUtkast, AnalysesvarUtenUtkast]
+
+
+def _grunnsvar(skjema) -> dict:
+    """Gyldig grunnsvar for skjemaet; uten utkast fjernes `soknadsutkast`."""
+    data = json.loads(GYLDIG)
+    if skjema is AnalysesvarUtenUtkast:
+        del data["soknadsutkast"]
+    return data
+
+
+def _sett(felt, verdi):
+    return lambda forslag: forslag.__setitem__(felt, verdi)
+
+
+def _slett(felt):
+    return lambda forslag: forslag.pop(felt)
+
+
+@pytest.mark.parametrize("skjema", SKJEMAER)
+def test_grunnsvaret_for_forslagstestene_er_gyldig(skjema):
+    """Kontroll (R6): uten denne kunne de negative variantene bestå av en annen grunn."""
+    data = _grunnsvar(skjema)
+    resultat = behandle_rasvar(lag_rasvar(json.dumps(data)), CV, skjema, metadata())
+    assert len(resultat.forslag) == len(data["forslag"]) > 0
+
+
+@pytest.mark.parametrize(
+    "endring",
+    [
+        pytest.param(_sett("krav_ider", []), id="tom-krav-ider"),
+        pytest.param(_sett("krav_ider", ["K9"]), id="ukjent-krav-id"),
+        pytest.param(_sett("krav_ider", ["K1", "K9"]), id="en-ukjent-blant-kjente"),
+        pytest.param(_slett("krav_ider"), id="mangler-krav-ider"),
+        pytest.param(_slett("type"), id="mangler-type"),
+        pytest.param(_sett("type", None), id="type-null"),
+        pytest.param(_sett("type", "fjern"), id="ugyldig-type"),
+        pytest.param(_sett("type", "Fremhev"), id="type-store-bokstaver"),
+        pytest.param(_sett("forslag", ""), id="tomt-forslag"),
+        pytest.param(_slett("forslag"), id="mangler-forslag"),
+        pytest.param(_sett("begrunnelse", " \n"), id="blank-begrunnelse"),
+        pytest.param(_slett("begrunnelse"), id="mangler-begrunnelse"),
+        pytest.param(_sett("cv_grunnlag", ""), id="tomt-cv-grunnlag"),
+        pytest.param(_sett("cv_grunnlag", "\t"), id="blankt-cv-grunnlag"),
+        pytest.param(_slett("cv_grunnlag"), id="mangler-cv-grunnlag"),
+    ],
+)
+@pytest.mark.parametrize("skjema", SKJEMAER)
+def test_ugyldig_forslag_gir_ufullstendig_svar_for_hele_svaret(endring, skjema):
+    """Story 2.1, AC 1: gjennom `behandle_rasvar`, for begge analyseskjemaene.
+    Grunnsvaret er kontrollert gyldig over."""
+    data = _grunnsvar(skjema)
+    endring(data["forslag"][0])
+    with pytest.raises(KIFeil) as feil:
+        behandle_rasvar(lag_rasvar(json.dumps(data, ensure_ascii=False)), CV, skjema, metadata())
+    assert feil.value.type == "ufullstendig_svar"
+
+
+def test_forslag_beholder_modellens_rekkefolge_uten_cv_grunnlag():
+    """Rekkefølgen er verken alfabetisk, omvendt eller etter enum/kravid, uansett
+    om det sorteres på type, tekst eller første kravid (R1)."""
+    data = json.loads(GYLDIG)
+    mal = data["forslag"][0]
+    data["forslag"] = [
+        {**mal, "type": "omformuler", "krav_ider": ["K3"], "forslag": "B forslag"},
+        {**mal, "type": "flytt", "krav_ider": ["K5", "K1"], "forslag": "C forslag"},
+        {**mal, "type": "fremhev", "krav_ider": ["K1", "K1"], "forslag": "A forslag"},
+    ]
+    resultat = behandle_rasvar(
+        lag_rasvar(json.dumps(data, ensure_ascii=False)), CV, AnalysesvarMedUtkast, metadata()
+    )
+    assert [(f.type, f.krav_ider, f.forslag) for f in resultat.forslag] == [
+        ("omformuler", ["K3"], "B forslag"),
+        ("flytt", ["K5", "K1"], "C forslag"),
+        ("fremhev", ["K1", "K1"], "A forslag"),
+    ]
+    assert all("cv_grunnlag" not in f.model_dump() for f in resultat.forslag)
+
+
+def test_tom_forslagsliste_er_gyldig():
+    data = {**json.loads(GYLDIG), "forslag": []}
+    resultat = behandle_rasvar(lag_rasvar(json.dumps(data)), CV, AnalysesvarMedUtkast, metadata())
+    assert resultat.forslag == []

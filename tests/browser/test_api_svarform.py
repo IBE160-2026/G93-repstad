@@ -5,6 +5,8 @@ nettverkstrafikk), og `analyser()` kalles direkte fra modulen i siden.
 Regresjonstest for at ingen svarform gir et ukontrollert JavaScript-unntak.
 """
 
+import json
+
 import pytest
 
 pytestmark = pytest.mark.browser
@@ -17,6 +19,11 @@ KALL_ANALYSER = """async () => {
     return { unntak: String(feil) };
   }
 }"""
+
+
+def _svar_med_forslag(forslag: dict) -> str:
+    return json.dumps({"krav": [], "forslag": [forslag], "soknadsutkast": None})
+
 
 SERVER_UTILGJENGELIG = {
     "ok": False,
@@ -36,6 +43,12 @@ SERVER_UTILGJENGELIG = {
         '{"krav": null, "forslag": [], "soknadsutkast": null}',
         '{"krav": [], "forslag": {}, "soknadsutkast": null}',
         '{"krav": [], "forslag": []}',
+        '{"krav": [], "forslag": [null], "soknadsutkast": null}',
+        _svar_med_forslag({"type": "flytt", "krav_ider": "K1", "forslag": "a", "begrunnelse": "b"}),
+        _svar_med_forslag({"type": "flytt", "krav_ider": [1], "forslag": "a", "begrunnelse": "b"}),
+        _svar_med_forslag({"type": None, "krav_ider": ["K1"], "forslag": "a", "begrunnelse": "b"}),
+        _svar_med_forslag({"type": "flytt", "krav_ider": ["K1"], "begrunnelse": "b"}),
+        _svar_med_forslag({"type": "flytt", "krav_ider": ["K1"], "forslag": "a", "begrunnelse": 5}),
         "ikke json",
         "",
     ],
@@ -49,6 +62,12 @@ SERVER_UTILGJENGELIG = {
         "krav-null",
         "forslag-objekt",
         "mangler-utkast",
+        "forslag-null",
+        "krav-ider-tekst",
+        "krav-ider-tall",
+        "type-null",
+        "mangler-forslagstekst",
+        "begrunnelse-tall",
         "ikke-json",
         "tom-kropp",
     ],
