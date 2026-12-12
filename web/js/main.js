@@ -51,6 +51,7 @@ const el = {
     felt: hent("utkast"),
     kopier: hent("kopier"),
     status: hent("kopier-status"),
+    merke: hent("utkast-merke"),
   },
   varsel: {
     boks: hent("varsel"),

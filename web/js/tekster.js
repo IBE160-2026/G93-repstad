@@ -63,6 +63,7 @@ export const TEKSTER = Object.freeze({
   // Seksjon 4 (UX-DR15, UX-DR17, EXPERIENCE.md).
   utkast: "Søknadsutkast",
   utkastHjelp: "Du kan redigere teksten direkte. Kontroller alltid innholdet før du bruker det.",
+  basertPaaForrige: "Basert på forrige analyse",
   kopier: "Kopier søknadsutkast",
   kopiert: "Kopiert ✓",
   kopieringFeilet: "Kunne ikke kopiere. Marker teksten og kopier den manuelt.",

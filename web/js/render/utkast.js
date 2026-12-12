@@ -82,9 +82,18 @@ export async function kopierUtkast(el, tekst) {
   }
 }
 
+// Merket «Basert på forrige analyse» (Story 2.3, UX-DR16, DESIGN.md draft-tag). Feltet
+// viser til merket med `aria-describedby`; et skjult element med tekst kunne likevel
+// bli lest som beskrivelse, så teksten settes bare når merket vises.
+function tegnMerke(el, vis) {
+  settTekst(el.merke, vis ? TEKSTER.basertPaaForrige : "");
+  el.merke.hidden = !vis;
+}
+
 export function tegnUtkast(tilstand, el) {
   const utkast = tilstand.utkast;
   if (utkast === null) {
+    tegnMerke(el, false);
     if (sistGenerert !== null) {
       sistGenerert = null;
       nullstillKopistatus(el);
@@ -102,6 +111,7 @@ export function tegnUtkast(tilstand, el) {
     el.felt.value = utkast.tekst;
   }
   el.felt.readOnly = tilstand.pagaende !== null;
+  tegnMerke(el, utkast.basert_paa_forrige_analyse);
   tegnKopistatus(el);
   el.seksjon.hidden = false;
 }

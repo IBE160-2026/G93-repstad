@@ -292,3 +292,23 @@ def test_cv_grunnlag_sendes_aldri_til_nettleseren(lag_klient, falsk_nokkel, med_
         ("flytt", "C forslag"),
         ("fremhev", "A forslag"),
     ]
+
+
+@pytest.mark.parametrize(
+    ("med_utkast", "mockfil"),
+    [
+        (False, "analysesvar_med_utkast.json"),  # utkast i svaret: ekstra felt
+        (True, "analysesvar_uten_utkast.json"),  # utkast mangler
+    ],
+    ids=["uten-utkast-faar-utkast", "med-utkast-mangler-utkast"],
+)
+def test_skjemaet_velges_etter_med_utkast(lag_klient, falsk_nokkel, med_utkast, mockfil):
+    """Story 2.3, AC 1: `med_utkast: false` gir `AnalysesvarUtenUtkast` (ingen ekstra
+    felt), `true` gir `AnalysesvarMedUtkast`. Feil skjema for svaret gir 502."""
+    port = MockKilde(rasvar=lag_rasvar(les_mockdata(mockfil)))
+    svar = lag_klient(falsk_nokkel, kilde=port).post(
+        "/api/analyse", json={"cv": CV, "annonse": ANNONSE, "med_utkast": med_utkast}
+    )
+    assert svar.status_code == 502
+    assert svar.json() == feilkropp("ufullstendig_svar")
+    assert port.kall == [{"cv": trim(CV), "annonse": trim(ANNONSE), "med_utkast": med_utkast}]

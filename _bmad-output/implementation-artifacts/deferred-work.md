@@ -97,7 +97,12 @@ Står igjen:
 
 - **Nytt utkast med samme tekst (Story 2.5):** tilbakemeldingen etter kopiering nullstilles når `generert_tekst` endres. Gir et nytt utkast nøyaktig samme tekst, nullstilles den ikke, og et kopisvar som henger kan gi «Kopiert ✓» for det nye utkastet. Løses med en generasjonsteller i 2.5 (utsatt etter beslutning i steg 4).
 - **Ingen synlig `<label>` på utkastfeltet:** godkjent avvik (beslutningspunkt 3). Feltet er koblet til seksjonstittelen med `aria-labelledby`, mens EXPERIENCE.md ber om synlige etiketter på alle felt.
-- **Statusfeltet og merket (Story 2.3):** statusfeltet for kopiering står til venstre i handlingsraden, der DESIGN.md plasserer merket «Basert på forrige analyse». Plasseringen må avklares i 2.3.
+- **Statusfeltet og merket:** avklart i Story 2.3. Handlingsraden er `[merke] … [kopistatus] [Kopier søknadsutkast]`.
 - **Stavekontroll:** bevisst slått på i utkastfeltet. Ekstern behandling ved utvidet stavekontroll og lagring i historikk for utklippstavlen er dokumentert i README.
 - **Hele siden tegnes på nytt ved hvert tastetrykk** (fra før, også i seksjon 1). Ikke en feil; kan bli tregt ved store analyser.
 - **Utklippstavlen** er bare testet med stubbet `navigator.clipboard.writeText` i Chromium, ikke med systemets utklippstavle eller andre nettlesere.
+
+## Fra Story 2.3 (steg 3, 2026-12-12)
+
+- **Merket i demomodus:** ingen egen sjekk av modus. Epic 3 tester at merket aldri vises i demomodus (beslutningspunkt 3).
+- **Kontraktstridig `soknadsutkast` fra serveren (funnet i steg 4, fantes før 2.3):** `harAnalyseform` i `web/js/api.js` sjekker bare at feltet finnes, ikke at det er `null` eller tekst. Ved `med_utkast: true` og et `soknadsutkast` som ikke er tekst, kaster `tilLf` i `analyseFullfort` etter at `analyse` er byttet. Da står `pagaende` igjen, og siden blir låst. Serveren hindrer dette i dag (strengt skjema), men frontend bør validere typen før tilstanden endres.

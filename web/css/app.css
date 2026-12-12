@@ -434,13 +434,14 @@ body {
 .utkast-handlinger {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-end; /* merket skyver resten til høyre (margin-right: auto) */
   gap: var(--avstand-4);
   margin-bottom: var(--avstand-3);
 }
 
 .kopier-status {
-  margin: 0 auto 0 0;
+  margin: 0;
+  text-align: right;
   font: var(--type-small);
   color: var(--farge-text-muted);
 }
@@ -464,4 +465,14 @@ body {
   background: var(--farge-status-covered-bg);
   color: var(--farge-status-covered);
   border: 1px solid var(--farge-success-border);
+}
+
+/* DESIGN.md draft-tag: «Basert på forrige analyse» til venstre i handlingsraden (2.3) */
+.draft-tag {
+  margin-right: auto;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--farge-status-not-stated-bg);
+  color: var(--farge-status-not-stated);
+  font: var(--type-badge);
 }
