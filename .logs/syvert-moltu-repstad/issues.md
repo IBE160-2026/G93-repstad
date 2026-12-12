@@ -76,4 +76,6 @@
 - [ ] 2026-12-12 [story-2-1](985-2026-12-12-17-33-47-story-2-1-forslagskort.md) — Om forslagene faktisk bygger på CV-teksten (`cv_grunnlag`), kontrolleres ikke maskinelt i appen; måles i evalueringen (Epic 4, SM-6)
 - [ ] 2026-12-12 [story-2-2](984-2026-12-12-21-02-49-story-2-2-soknadsutkast.md) — Story 2.5: generasjonsteller for nytt utkast, så kopistatus nullstilles og sene kopisvar ignoreres også når teksten er lik (utsatt fra 2.2, steg 4)
 - [ ] 2026-12-12 [story-2-2](984-2026-12-12-21-02-49-story-2-2-soknadsutkast.md) — Kopiering er bare testet med stubbet `navigator.clipboard.writeText` i Chromium
-- [ ] 2026-12-12 [story-2-2](984-2026-12-12-21-02-49-story-2-2-soknadsutkast.md) — Story 2.3: avklar plassering av kopistatus og merket «Basert på forrige analyse» (samme plass i handlingsraden)
+- [x] 2026-12-12 [story-2-2](984-2026-12-12-21-02-49-story-2-2-soknadsutkast.md) — Story 2.3: avklar plassering av kopistatus og merket «Basert på forrige analyse» (samme plass i handlingsraden) (løst 2026-12-12 i Story 2.3)
+- [ ] 2026-12-12 [story-2-3](983-2026-12-12-21-56-16-story-2-3-ny-analyse-beholder-utkastet.md) — Epic 3: test at merket «Basert på forrige analyse» aldri vises i demomodus
+- [ ] 2026-12-12 [story-2-3](983-2026-12-12-21-56-16-story-2-3-ny-analyse-beholder-utkastet.md) — `harAnalyseform` (api.js) bør kreve at `soknadsutkast` er `null` eller tekst; et kontraktstridig svar kan i dag låse siden halvveis i en oppdatering
