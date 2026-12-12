@@ -85,10 +85,19 @@ Står igjen:
 - **404 og 405 under `/api`** følger ikke AD-10-formatet. Svarene har ingen brukerdata, og AD-10 har ingen feiltype for dem.
 - **Avkortet svar etter påbegynt respons:** ugyldig JSON er testet i grensesnittet, en faktisk avbrutt HTTP-overføring er ikke. Ingen ruter strømmer svar i dag.
 - **Samtidige forespørsler (kjent begrensning):** vakten bufrer inntil 1 MiB per forespørsel, og antall samtidige forespørsler er ikke begrenset. Det er akseptert fordi serveren bare lytter på `127.0.0.1`.
-- **Epic 2 (Story 2.2):** injeksjonstesten dekker kravtekst og sitat (1.8) og forslag og begrunnelse (2.1). Den må utvides til `soknadsutkast` når det vises i grensesnittet.
+- **Injeksjonstesten** dekker kravtekst og sitat (1.8), forslag og begrunnelse (2.1) og søknadsutkastet (2.2). Løst.
 
 ## Fra Story 2.1 (steg 3, 2026-12-12)
 
 - **`cv_grunnlag` kontrolleres ikke maskinelt** mot CV-teksten (utsatt i arkitekturen). Om forslagene bygger på CV-en, måles i evalueringen (SM-6, Epic 4).
 - **Prompt `p2`:** forslagsreglene er skjerpet. Om modellen følger dem, er ikke målt (ingen ekte kall ennå).
 - **Dobbel kravid i ett forslag** godtas av skjemaet og vises som én kravtekst i «Knyttet til» (beslutningspunkt 3).
+
+## Fra Story 2.2 (steg 3 og 4, 2026-12-12)
+
+- **Nytt utkast med samme tekst (Story 2.5):** tilbakemeldingen etter kopiering nullstilles når `generert_tekst` endres. Gir et nytt utkast nøyaktig samme tekst, nullstilles den ikke, og et kopisvar som henger kan gi «Kopiert ✓» for det nye utkastet. Løses med en generasjonsteller i 2.5 (utsatt etter beslutning i steg 4).
+- **Ingen synlig `<label>` på utkastfeltet:** godkjent avvik (beslutningspunkt 3). Feltet er koblet til seksjonstittelen med `aria-labelledby`, mens EXPERIENCE.md ber om synlige etiketter på alle felt.
+- **Statusfeltet og merket (Story 2.3):** statusfeltet for kopiering står til venstre i handlingsraden, der DESIGN.md plasserer merket «Basert på forrige analyse». Plasseringen må avklares i 2.3.
+- **Stavekontroll:** bevisst slått på i utkastfeltet. Ekstern behandling ved utvidet stavekontroll og lagring i historikk for utklippstavlen er dokumentert i README.
+- **Hele siden tegnes på nytt ved hvert tastetrykk** (fra før, også i seksjon 1). Ikke en feil; kan bli tregt ved store analyser.
+- **Utklippstavlen** er bare testet med stubbet `navigator.clipboard.writeText` i Chromium, ikke med systemets utklippstavle eller andre nettlesere.

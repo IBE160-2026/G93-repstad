@@ -1,0 +1,107 @@
+// Seksjon 4: søknadsutkastet (Story 2.2, UX-DR15, UX-DR17, UX-DR28). Feltet viser
+// `utkast.tekst` og er skrivebeskyttet mens et KI-kall pågår; redigering går bare
+// gjennom `redigerUtkast` i `state.js`. Kopiering bruker teksten slik den står i
+// tilstanden nå, også med endringene, og virker også under et kall.
+//
+// Tilbakemeldingen etter kopiering («Kopiert ✓» i 2 s, eller feilmeldingen) er
+// flyktig visning og ligger her, ikke i AD-18-tilstanden (beslutningspunkt 1).
+// En ny kopiering, en feil og et nytt utkast nullstiller tidtakeren. Svar fra en
+// kopiering som ble startet før et nytt utkast eller en senere kopiering, ignoreres.
+
+import { TEKSTER } from "../tekster.js";
+
+export const KOPIERT_MS = 2000;
+
+let melding = null; // null | "kopiert" | "feil"
+let tidtaker = null;
+let forsok = 0; // øker ved hver kopiering og ved nytt utkast
+let sistGenerert = null;
+
+function stoppTidtaker() {
+  if (tidtaker !== null) {
+    clearTimeout(tidtaker);
+    tidtaker = null;
+  }
+}
+
+// Tekst skrives bare når den endres: ellers byttes tekstnoden i `aria-live`-feltet ved
+// hver omtegning (hvert tastetrykk), og skjermlesere kan lese meldingen opp igjen (R4).
+function settTekst(element, tekst) {
+  if (element.textContent !== tekst) {
+    element.textContent = tekst;
+  }
+}
+
+function tegnKopistatus(el) {
+  const kopiert = melding === "kopiert";
+  settTekst(el.kopier, kopiert ? TEKSTER.kopiert : TEKSTER.kopier);
+  // DESIGN.md: `button-primary` → `button-copied` i 2 s (R3).
+  el.kopier.classList.toggle("knapp-kopiert", kopiert);
+  settTekst(
+    el.status,
+    kopiert ? TEKSTER.kopiert : melding === "feil" ? TEKSTER.kopieringFeilet : "",
+  );
+  el.status.classList.toggle("bare-skjermleser", kopiert);
+}
+
+function nullstillKopistatus(el) {
+  stoppTidtaker();
+  forsok += 1;
+  melding = null;
+  tegnKopistatus(el);
+}
+
+export async function kopierUtkast(el, tekst) {
+  if (typeof tekst !== "string") {
+    return;
+  }
+  stoppTidtaker();
+  forsok += 1;
+  const mitt = forsok;
+  let lyktes = false;
+  try {
+    await navigator.clipboard.writeText(tekst);
+    lyktes = true;
+  } catch {
+    // Mangler `navigator.clipboard`, kastes en TypeError her; den behandles som feil.
+    lyktes = false;
+  }
+  if (mitt !== forsok) {
+    return;
+  }
+  melding = lyktes ? "kopiert" : "feil";
+  // Tømmes først, så samme melding etter en ny kopiering meldes på nytt.
+  el.status.textContent = "";
+  tegnKopistatus(el);
+  if (lyktes) {
+    tidtaker = setTimeout(() => {
+      tidtaker = null;
+      melding = null;
+      tegnKopistatus(el);
+    }, KOPIERT_MS);
+  }
+}
+
+export function tegnUtkast(tilstand, el) {
+  const utkast = tilstand.utkast;
+  if (utkast === null) {
+    if (sistGenerert !== null) {
+      sistGenerert = null;
+      nullstillKopistatus(el);
+    }
+    el.seksjon.hidden = true;
+    el.felt.value = "";
+    return;
+  }
+  if (utkast.generert_tekst !== sistGenerert) {
+    sistGenerert = utkast.generert_tekst;
+    nullstillKopistatus(el);
+  }
+  // Settes bare ved avvik, så markøren ikke flytter seg mens brukeren skriver.
+  if (el.felt.value !== utkast.tekst) {
+    el.felt.value = utkast.tekst;
+  }
+  el.felt.readOnly = tilstand.pagaende !== null;
+  tegnKopistatus(el);
+  el.seksjon.hidden = false;
+}

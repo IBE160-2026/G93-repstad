@@ -429,3 +429,39 @@ body {
   font: var(--type-small);
   color: var(--farge-text-muted);
 }
+
+/* Søknadsutkast (UX-DR15, UX-DR17, DESIGN.md draft-field) */
+.utkast-handlinger {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--avstand-4);
+  margin-bottom: var(--avstand-3);
+}
+
+.kopier-status {
+  margin: 0 auto 0 0;
+  font: var(--type-small);
+  color: var(--farge-text-muted);
+}
+
+.draft-field {
+  min-height: var(--draft-min-hoyde);
+}
+
+/* «Kopiert ✓» står allerede på knappen; i statusfeltet leses den bare opp. */
+.kopier-status.bare-skjermleser {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* DESIGN.md button-copied: «Kopiert ✓» i 2 s */
+.knapp-primar.knapp-kopiert {
+  background: var(--farge-status-covered-bg);
+  color: var(--farge-status-covered);
+  border: 1px solid var(--farge-success-border);
+}

@@ -4,6 +4,7 @@ import { analyser, hentStatus } from "./api.js";
 import { tegnForslag } from "./render/forslag.js";
 import { tegnKravanalyse } from "./render/kravanalyse.js";
 import { forsteFeltMedFeil, tegnSeksjon1 } from "./render/seksjon1.js";
+import { kopierUtkast, tegnUtkast } from "./render/utkast.js";
 import { tegnVarsel, varselType } from "./render/varsel.js";
 import {
   abonner,
@@ -11,6 +12,7 @@ import {
   analyseFullfort,
   hentTilstand,
   lukkFeil,
+  redigerUtkast,
   settBekreftet,
   settFelt,
   settStatus,
@@ -42,6 +44,14 @@ const el = {
   seksjon2: { seksjon: hent("seksjon2"), forklaring: hent("statusforklaring"), grupper: hent("kravgrupper") },
   forslag: hent("forslag-tittel"),
   seksjon3: { seksjon: hent("seksjon3"), liste: hent("forslagsliste") },
+  utkastTittel: hent("utkast-tittel"),
+  utkastHjelp: hent("utkast-hjelp"),
+  seksjon4: {
+    seksjon: hent("seksjon4"),
+    felt: hent("utkast"),
+    kopier: hent("kopier"),
+    status: hent("kopier-status"),
+  },
   varsel: {
     boks: hent("varsel"),
     melding: hent("varsel-melding"),
@@ -65,6 +75,9 @@ function settTekster() {
   el.analyser.textContent = TEKSTER.analyser;
   el.kravanalyse.textContent = TEKSTER.kravanalyse;
   el.forslag.textContent = TEKSTER.forslag;
+  el.utkastTittel.textContent = TEKSTER.utkast;
+  el.utkastHjelp.textContent = TEKSTER.utkastHjelp;
+  el.seksjon4.kopier.textContent = TEKSTER.kopier;
   el.varsel.provIgjen.textContent = TEKSTER.provIgjen;
   el.varsel.lukk.textContent = TEKSTER.lukk;
 }
@@ -74,6 +87,7 @@ function tegn(tilstand) {
   tegnVarsel(tilstand, el.varsel);
   tegnKravanalyse(tilstand, el.seksjon2);
   tegnForslag(tilstand, el.seksjon3);
+  tegnUtkast(tilstand, el.seksjon4);
 }
 
 // «Lukk»: bare meldingen fjernes (UX-DR20). Fokus går til hovedknappen, eller til
@@ -157,6 +171,11 @@ async function start() {
   el.annonse.felt.addEventListener("input", () => settFelt("annonse", el.annonse.felt.value));
   el.bekreftet.addEventListener("change", () => settBekreftet(el.bekreftet.checked));
   el.analyser.addEventListener("click", kjorAnalyse);
+  el.seksjon4.felt.addEventListener("input", () => redigerUtkast(el.seksjon4.felt.value));
+  // Kopierer teksten slik den står i tilstanden nå, med brukerens endringer (FR-9).
+  el.seksjon4.kopier.addEventListener("click", () =>
+    kopierUtkast(el.seksjon4, hentTilstand().utkast?.tekst),
+  );
   // «Prøv igjen» bruker samme inngang som «Analyser»: feltene slik de er nå, ny
   // lengdekontroll, bekreftelse og én handling om gangen. Ingen automatiske forsøk.
   el.varsel.provIgjen.addEventListener("click", kjorAnalyse);

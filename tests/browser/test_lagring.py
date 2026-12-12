@@ -125,7 +125,7 @@ def test_side_og_api_svar_har_no_store(side, testserver):
 
 def test_tekstfeltene_har_autocomplete_off(side, testserver):
     side.goto(testserver.opphav + "/")
-    for felt in ("#cv", "#annonse", "#bekreftet"):
+    for felt in ("#cv", "#annonse", "#bekreftet", "#utkast"):
         expect(side.locator(felt)).to_have_attribute("autocomplete", "off")
 
 
@@ -135,7 +135,7 @@ INJEKSJON = '<img src=x onerror="window.__xss=1"><script>window.__xss=2</script>
 def test_injeksjonstekst_i_alle_tekstfelt_vises_bokstavelig(side, testserver):
     """Alle tekstfelt i mock-råsvaret får injeksjonstekst. Kravtekst, sitat, forslag og
     begrunnelse vises og skal stå bokstavelig; `cv_grunnlag` vises ikke (Story 2.1).
-    Søknadsutkastet vises først i Story 2.2 og kontrolleres der."""
+    Søknadsutkastet står bokstavelig som verdi i feltet i seksjon 4 (Story 2.2)."""
     svar = json.loads(les_mockdata("analysesvar_med_utkast.json"))
     sitat = f"Sitat {INJEKSJON}"
     for krav in svar["krav"]:
@@ -145,7 +145,7 @@ def test_injeksjonstekst_i_alle_tekstfelt_vises_bokstavelig(side, testserver):
     for forslag in svar["forslag"]:
         for felt in ("forslag", "begrunnelse", "cv_grunnlag"):
             forslag[felt] = f"{felt} {INJEKSJON}"
-    svar["soknadsutkast"] = INJEKSJON
+    svar["soknadsutkast"] = f"utkast {INJEKSJON}"
     testserver.kilde.rasvar = lag_rasvar(json.dumps(svar, ensure_ascii=False))
 
     # Sitatet står i CV-teksten, så kildekontrollen godtar det og det vises.
@@ -161,4 +161,14 @@ def test_injeksjonstekst_i_alle_tekstfelt_vises_bokstavelig(side, testserver):
     expect(side.locator("body")).not_to_contain_text("cv_grunnlag")
     assert side.locator("#seksjon2 img, #seksjon2 script, #seksjon2 b").count() == 0
     assert side.locator("#seksjon3 img, #seksjon3 script, #seksjon3 b").count() == 0
+    utkast = side.get_by_role("textbox", name="Søknadsutkast")
+    expect(utkast).to_have_value(f"utkast {INJEKSJON}")
+    assert side.locator("#seksjon4 img, #seksjon4 script, #seksjon4 b").count() == 0
+    # Like mange elementer i seksjon 4 som i `index.html` slik serveren leverer den (R7):
+    # utkastet legger ikke til elementer, uansett hva 2.3–2.5 legger i markupen.
+    i_markup = side.evaluate(
+        "async () => new DOMParser().parseFromString(await (await fetch('/')).text(),"
+        " 'text/html').querySelectorAll('#seksjon4 *').length"
+    )
+    assert side.locator("#seksjon4 *").count() == i_markup > 0
     assert side.evaluate("window.__xss") is None

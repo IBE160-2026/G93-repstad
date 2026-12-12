@@ -174,3 +174,19 @@ export function lukkFeil() {
   tilstand.feil = lengdefeil.length > 0 ? { omrade: "seksjon1", feil: lengdefeil } : null;
   varsle();
 }
+
+// Manuell redigering av søknadsutkastet (FR-9): én av handlingene AD-18 tillater å
+// endre `utkast`. Låst mens et KI-kall pågår (UX-DR28).
+// «Redigert» er avledet som `tekst !== generert_tekst` og lagres ikke, så en tekst
+// som settes tilbake til den genererte, regnes ikke lenger som redigert.
+export function redigerUtkast(tekst) {
+  if (tilstand.pagaende !== null || tilstand.utkast === null || typeof tekst !== "string") {
+    return;
+  }
+  const normalisert = tilLf(tekst);
+  if (normalisert === tilstand.utkast.tekst) {
+    return;
+  }
+  tilstand.utkast.tekst = normalisert;
+  varsle();
+}
