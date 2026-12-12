@@ -78,4 +78,7 @@
 - [ ] 2026-12-12 [story-2-2](984-2026-12-12-21-02-49-story-2-2-soknadsutkast.md) — Kopiering er bare testet med stubbet `navigator.clipboard.writeText` i Chromium
 - [x] 2026-12-12 [story-2-2](984-2026-12-12-21-02-49-story-2-2-soknadsutkast.md) — Story 2.3: avklar plassering av kopistatus og merket «Basert på forrige analyse» (samme plass i handlingsraden) (løst 2026-12-12 i Story 2.3)
 - [ ] 2026-12-12 [story-2-3](983-2026-12-12-21-56-16-story-2-3-ny-analyse-beholder-utkastet.md) — Epic 3: test at merket «Basert på forrige analyse» aldri vises i demomodus
-- [ ] 2026-12-12 [story-2-3](983-2026-12-12-21-56-16-story-2-3-ny-analyse-beholder-utkastet.md) — `harAnalyseform` (api.js) bør kreve at `soknadsutkast` er `null` eller tekst; et kontraktstridig svar kan i dag låse siden halvveis i en oppdatering
+- [ ] 2026-12-12 [story-2-3](983-2026-12-12-21-56-16-story-2-3-ny-analyse-beholder-utkastet.md) — `harAnalyseform` (api.js) bør kreve at `soknadsutkast` er `null` eller tekst; et kontraktstridig svar kan i dag låse siden halvveis i en oppdatering (planlagt løst i Story 2.5, besluttet i Story 2.4)
+- [ ] 2026-12-12 [story-2-4](982-2026-12-12-22-15-44-story-2-4-endepunkt-for-nytt-soknadsutkast.md) — Resultattabellen (eval/) skal dokumentere at prompten for nytt utkast ikke evalueres formelt, og PF-15
+- [ ] 2026-12-12 [story-2-4](982-2026-12-12-22-15-44-story-2-4-endepunkt-for-nytt-soknadsutkast.md) — Kildekontrollen godtar sitater på ett tegn (AD-8); vurder minstelengde (krever endring av AD-8 og godkjenning)
+- [ ] 2026-12-12 [story-2-4](982-2026-12-12-22-15-44-story-2-4-endepunkt-for-nytt-soknadsutkast.md) — Story 2.5: vis 422 `for_lang` med `felt: null` (kravgrensene) uten feltnavn
