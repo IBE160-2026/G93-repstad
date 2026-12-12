@@ -1,0 +1,31 @@
+{
+  "skjema": {
+    "v1": {
+      "pydantic": {
+        "AnalysesvarMedUtkast": "e8278167f16157786f79f21ac733973d6edba76bcb9d35a2d3d0b6507b063292",
+        "AnalysesvarUtenUtkast": "b71f90dc0c20c3e6dde43aba25d198762769ffb6c5bb60eb053b53c668e25006",
+        "Soknadsutkastsvar": "26febbe0ffca5fd9f287729c4899368fd0a5e89cdb36992a2f04872173e482ca"
+      },
+      "sendt": {
+        "AnalysesvarMedUtkast": "86f3d5208ae21b0dca267bac0de38b5800a0091e00138a9cdba4701b27a5cb7e",
+        "AnalysesvarUtenUtkast": "39ca699b8881ef6e874a545d81d7baca719ebe9a5215c6b3c937790b26cb23f7",
+        "Soknadsutkastsvar": "26febbe0ffca5fd9f287729c4899368fd0a5e89cdb36992a2f04872173e482ca"
+      }
+    }
+  },
+  "prompt": {
+    "p1": {
+      "tekster": {
+        "analyse_med_utkast": "f13c58791cbcdb557fb53435b29aba6b8633c18cf717d5b4650da6ccf541ca31",
+        "analyse_uten_utkast": "57c20607e56a33b5ef1d4b94828a8bd03972e04daf909268b5daf643568b812b",
+        "nytt_utkast": "88755567f16961b6cf1cf2f8222b94b5b9120403122a86f6122f1015d7521c48",
+        "system": "ceed9097e250065d5d0f4afaddfc80a58c5555290110e295bf0063facfdd5c39"
+      },
+      "ferdige": {
+        "analyse_med_utkast": "db50fa34d9f7a62441bab582b627c185632031a43a5015febe050bdfae96d4dc",
+        "analyse_uten_utkast": "771e2ffc473fc3bc9dddd65e5681c863cdc80097138661a4f2d57ff4e565d0e9",
+        "nytt_utkast": "d0c7eb5d31525926fd84f2148e1399f0995b8ac89a3ebf221e2a30c77cd9f69c"
+      }
+    }
+  }
+}

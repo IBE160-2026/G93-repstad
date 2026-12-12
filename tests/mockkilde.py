@@ -20,8 +20,9 @@ from app.core.modeller import SKJEMAVERSJON
 
 MOCKDATA = Path(__file__).resolve().parent / "mockdata"
 
-# Falsk nøkkel som gir vanlig modus i tester og utviklingsserveren. Den går aldri
-# videre, fordi mock-porten settes inn eksplisitt og ingen adapter lages.
+# Falsk nøkkel som gir vanlig modus i tester og utviklingsserveren. Den brukes bare
+# mot mock-porten eller mot falske klienter (en `AsyncAnthropic` byttet ut med
+# monkeypatch). Den når aldri en ekte klient eller nettverket.
 FALSK_NOKKEL = "sk-ant-falsk-testnokkel-0000"
 
 

@@ -26,9 +26,10 @@ def hent_status(request: Request) -> Status:
 async def analyser(foresporsel: AnalyseForesporsel, request: Request):
     """Én analyse: ett kall til porten (AD-6).
 
-    Demomodus når aldri porten (AD-5). Midlertidig fram til Story 1.6: `start()`
-    sender ingen port, så vanlig modus uten innsatt port gir `intern_feil` uten
-    noe kall. I tester og utviklingsserveren settes en mock-port inn eksplisitt.
+    Demomodus når aldri porten (AD-5). `start()` setter inn Anthropic-adapteren
+    når det finnes en nøkkel. En app uten port i vanlig modus (bare mulig i tester)
+    gir `intern_feil` uten noe kall. I tester og utviklingsserveren settes en
+    mock-port inn eksplisitt.
     """
     if request.app.state.konfig.modus == "demo":
         return feilsvar("ikke_tilgjengelig_i_demo")

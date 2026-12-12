@@ -39,3 +39,19 @@ Funn fra kodegjennomganger som ikke hører til storyen der de ble funnet.
 ## Fra Story 1.5 (gjennomgang i steg 4, 2026-12-11)
 
 - **Visuelle finjusteringer i seksjon 2 → Story 5.2:** dempet tekstfarge (`text-muted`, som `#374151` i mockupen) på kolonneoverskrifter og gruppeoverskrifter, dempet farge på «–» i kildekolonnen (som `.dash` i mockupen) og at innvendig luft i statusmerkene (`2px` vertikalt) følger mockupen (`2px 10px`). Ingen av dem bryter AC-ene.
+
+## Fra Story 1.6 (gjennomgang i steg 4, 2026-12-12)
+
+Disse punktene må være avklart **før første ekte KI-kall** (PF-7):
+
+- **Global `Exception`-behandler i API-et → Story 1.7.** Adapteren gjør allerede uventede unntak om til `intern_feil`. Et unntak andre steder i en forespørsel gir fortsatt 500 som ren tekst, og Uvicorn logger tracebacken.
+- **Vern mot `ANTHROPIC_CUSTOM_HEADERS` og proxy-variabler → Story 1.8.** SDK-en legger headere fra `ANTHROPIC_CUSTOM_HEADERS` til etter autorisasjonsheaderne, så de kan overstyre `x-api-key`, `Authorization` og `anthropic-version`. HTTP-klienten følger `HTTPS_PROXY` og lignende (`trust_env`). Aktuelle tiltak:
+  - eksplisitte `default_headers`
+  - en egen HTTP-klient med `trust_env=False`
+  - å avvise oppstart når slike variabler er satt
+  Velg tiltak i 1.8.
+
+Lavere prioritet:
+
+- **Nøytralisering av åpnende tagger og Unicode-varianter** (nullbreddetegn, fullbredde `＜`). Risikoen er liten, fordi brukerteksten ikke kan lukke sin egen blokk. Vurder det sammen med prompt-evalueringen i Epic 4.
+- **Bredere AST-kontroll** av at modelloppsettet bare finnes i `prompts.py`: dict-literaler, posisjonelle argumenter og skript utenfor `app/`. Tas når evalueringen bygges i Epic 4.

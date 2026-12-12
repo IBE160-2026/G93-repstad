@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.feilbehandler import registrer_feilbehandlere
 from app.api.ruter import ruter
+from app.ki.anthropic_kilde import AnthropicKilde, lag_klient
 from app.ki.port import KIKilde
 from app.konfig import PROSJEKTROT, Konfig
 
@@ -18,8 +19,8 @@ def lag_app(konfig: Konfig, kilde: KIKilde | None = None) -> FastAPI:
     """Lager appen.
 
     `kilde` er KI-porten (AD-3). Testene og utviklingsserveren setter inn en
-    mock-port. `start()` sender ingen port før Anthropic-adapteren finnes
-    (Story 1.6); til da gir analyse i vanlig modus `intern_feil`.
+    mock-port. `start()` setter inn Anthropic-adapteren bare når konfigurasjonen
+    har en nøkkel; uten nøkkel er appen i demomodus og har ingen port.
     API-dokumentasjonen er slått av (AD-13). `web/` monteres etter API-rutene,
     slik at de statiske filene aldri skygger for `/api`.
     """
@@ -40,6 +41,8 @@ def lag_app(konfig: Konfig, kilde: KIKilde | None = None) -> FastAPI:
 def start() -> None:
     """Starter appen lokalt (kommandoen `uv run cv-assistent`)."""
     konfig = Konfig()
+    klient = lag_klient(konfig)
+    kilde = AnthropicKilde(klient) if klient is not None else None
     # Uvicorn bekrefter selv når serveren faktisk lytter («Uvicorn running on …»).
     print(f"Starter AI CV & Job Application Assistant på http://{VERT}:{PORT}")
-    uvicorn.run(lag_app(konfig), host=VERT, port=PORT)
+    uvicorn.run(lag_app(konfig, kilde), host=VERT, port=PORT)
