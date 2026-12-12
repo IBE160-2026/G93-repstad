@@ -59,6 +59,11 @@
 - [ ] 2026-12-11 [story-1-5](989-2026-12-11-12-21-19-story-1-5-kravanalysen-vises-tydelig.md) — Story 5.2: dempede farger og innvendig luft i statusmerkene i seksjon 2
 - [ ] 2026-12-11 [story-1-5](989-2026-12-11-12-21-19-story-1-5-kravanalysen-vises-tydelig.md) — Epic 2: statuslinjemeldinger for nytt søknadsutkast (`statusmelding` dekker bare analyse)
 - [ ] 2026-12-12 [story-1-6](988-2026-12-12-16-20-57-story-1-6-anthropic-adapter-og-prompt.md) — Første manuelle prøve med ekte nøkkel etter at kreditten er avklart (PF-7)
-- [ ] 2026-12-12 [story-1-6](988-2026-12-12-16-20-57-story-1-6-anthropic-adapter-og-prompt.md) — Før første ekte KI-kall: global Exception-behandler i API-et (Story 1.7)
+- [x] 2026-12-12 [story-1-6](988-2026-12-12-16-20-57-story-1-6-anthropic-adapter-og-prompt.md) — Før første ekte KI-kall: global Exception-behandler i API-et (Story 1.7) (løst 2026-12-12, se [story-1-7](987-2026-12-12-16-43-41-story-1-7-feil-ved-analyse.md))
 - [ ] 2026-12-12 [story-1-6](988-2026-12-12-16-20-57-story-1-6-anthropic-adapter-og-prompt.md) — Før første ekte KI-kall: vern mot ANTHROPIC_CUSTOM_HEADERS og proxy-variabler (Story 1.8)
 - [ ] 2026-12-12 [story-1-6](988-2026-12-12-16-20-57-story-1-6-anthropic-adapter-og-prompt.md) — Epic 4: nøytralisering av åpnende tagger og Unicode-varianter, og bredere AST-kontroll av modelloppsettet
+- [ ] 2026-12-12 [story-1-7](987-2026-12-12-16-43-41-story-1-7-feil-ved-analyse.md) — Story 3.6: E2 med «Gå til demomodus» for analyse og nytt søknadsutkast (FR-18)
+- [ ] 2026-12-12 [story-1-7](987-2026-12-12-16-43-41-story-1-7-feil-ved-analyse.md) — Epic 2: varselboks i seksjon 4 og test av at redigert utkast beholdes ved feil
+- [ ] 2026-12-12 [story-1-7](987-2026-12-12-16-43-41-story-1-7-feil-ved-analyse.md) — Før første ekte KI-kall (Story 1.8): FangUventet ytterst av appens egne mellomvarelag (legges til sist i `lag_app`, med test av rekkefølgen), og sikkerhetsheadere på alle svar fra én felles konstant
+- [ ] 2026-12-12 [story-1-7](987-2026-12-12-16-43-41-story-1-7-feil-ved-analyse.md) — Story 1.8: `BaseExceptionGroup` med blandet `CancelledError` og `Exception` når Uvicorn med traceback (bare med task groups), og avkortet svar etter påbegynt respons må tolkes som feil i frontend
+- [ ] 2026-12-12 [story-1-7](987-2026-12-12-16-43-41-story-1-7-feil-ved-analyse.md) — Story 5.2: `.env` som `<code>` i E2-meldingen, og vurder dobbel opplesning av role="alert" + fokus med skjermleser
