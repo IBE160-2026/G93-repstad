@@ -232,6 +232,7 @@ async def test_lag_soknadsutkast_bruker_utkastskjema_og_kravanalysen():
     ]
     klient = FalskKlient(svar=melding([{"type": "text", "text": '{"soknadsutkast": "Hei"}'}]))
     rasvar = await AnthropicKilde(klient).lag_soknadsutkast(CV, ANNONSE, krav)
+    assert len(klient.kall) == 1  # ett kall (AD-6)
     kall = klient.kall[0]
     assert kall["output_config"]["format"]["schema"] == leverandorskjema(Soknadsutkastsvar)
     innhold = kall["messages"][0]["content"]
@@ -322,10 +323,16 @@ KREDITTSVAR = {
         "sdk-tidsavbrudd",
     ],
 )
-async def test_feil_mappes_og_bare_ett_kall(feil, forventet):
+@pytest.mark.parametrize("operasjon", ["analyser", "lag_soknadsutkast"])
+async def test_feil_mappes_og_bare_ett_kall(feil, forventet, operasjon):
+    """Samme feilmapping for begge operasjonene (AD-10, Story 2.4)."""
     klient = FalskKlient(feil=feil)
+    kilde = AnthropicKilde(klient)
     with pytest.raises(KIFeil) as fanget:
-        await AnthropicKilde(klient).analyser(CV, ANNONSE, True)
+        if operasjon == "analyser":
+            await kilde.analyser(CV, ANNONSE, True)
+        else:
+            await kilde.lag_soknadsutkast(CV, ANNONSE, [])
     assert fanget.value.type == forventet
     assert len(klient.kall) == 1
     # SDK-feilen (som kan inneholde svartekst) følger ikke med (AD-12).

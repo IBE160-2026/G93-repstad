@@ -28,9 +28,11 @@ SIKKERHETSHEADERE = {
     "Cache-Control": "no-store",
 }
 TILLATTE_VERTER = ["127.0.0.1", "localhost"]
-# Største kropp i byte. Gyldig innhold er høyst 2 × 15 000 tegn; selv med JSON-escaping
-# (`\uXXXX\uXXXX` er 12 byte per tegn) er det under 400 KB.
-MAKS_BYTE = 1024 * 1024
+# Største kropp i byte. Det største gyldige innholdet er `/api/soknadsutkast` (Story 2.4):
+# 2 × 15 000 tegn tekst og 100 krav med tre felt på høyst 1 000 tegn, i alt 330 000
+# kodepunkter. Med JSON-escaping av tegn utenfor BMP (`\uXXXX\uXXXX`, 12 byte per tegn)
+# er det under 4 MB, så en gyldig kravanalyse aldri avvises her.
+MAKS_BYTE = 4 * 1024 * 1024
 _UTEN_KROPP = {"GET", "HEAD", "OPTIONS"}
 
 

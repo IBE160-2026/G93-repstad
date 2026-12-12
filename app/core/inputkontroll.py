@@ -7,7 +7,13 @@ fjerner tegn som ikke er i settet (for eksempel U+0085). Settet speiles i
 Grensene er foreløpige (PRD FR-2, FR-3) og leveres til frontend via `GET /api/status`.
 """
 
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
+
 from app.core.feil import Feltnavn, KIFeil
+
+if TYPE_CHECKING:  # bare for typene; `kontrakt` importerer `modeller`, som importerer denne
+    from app.core.kontrakt import ValidertKrav
 
 CV_MIN = 300
 ANNONSE_MIN = 200
@@ -71,3 +77,20 @@ def kontroller(cv: str, annonse: str) -> list[KIFeil]:
         _kontroller_felt("annonse", annonse, ANNONSE_MIN),
     )
     return [f for f in feil if f is not None]
+
+
+def kontroller_krav_grenser(krav: Sequence[ValidertKrav]) -> KIFeil | None:
+    """Grensene for kravanalysen i `/api/soknadsutkast` (AD-14), eller `None`.
+
+    Samme konstanter og samme telling som `max_length` i AD-7: kodepunkter uten
+    trimming i `id`, `tekst` og `kildehenvisning`. En kravanalyse som besto AD-7,
+    godtas derfor alltid. Feilen har ikke noe felt (`felt=None`, AD-10); antall krav
+    kontrolleres først, deretter første kravfelt som er for langt.
+    """
+    if len(krav) > MAKS_KRAV:
+        return KIFeil("for_lang", grense=MAKS_KRAV, lengde=len(krav))
+    for k in krav:
+        for verdi in (k.id, k.tekst, k.kildehenvisning):
+            if verdi is not None and len(verdi) > MAKS_KRAVFELT:
+                return KIFeil("for_lang", grense=MAKS_KRAVFELT, lengde=len(verdi))
+    return None

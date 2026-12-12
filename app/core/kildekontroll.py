@@ -13,8 +13,9 @@ Store og små bokstaver og tegnsetting teller. Et bekreftet sitat viser bare at
 teksten står i CV-teksten. Det sier ingenting om faglig relevans eller om CV-en er
 sann.
 
-`er_bekreftet` er den ene treffregelen og brukes også av evalueringen (SM-2) og
-senere av `/api/soknadsutkast`, slik at logikken ikke dupliseres.
+`er_bekreftet` er den ene treffregelen. Den brukes av `kontroller_krav` (analysen), av
+`kontroller_validerte_krav` (`/api/soknadsutkast`) og senere av evalueringen (SM-2),
+slik at logikken ikke dupliseres.
 """
 
 import unicodedata
@@ -98,3 +99,39 @@ def kontroller_krav(krav: Iterable[Annonsekrav], cv: str) -> tuple[list[Validert
             )
         )
     return resultat, nedgradert
+
+
+def kontroller_validerte_krav(krav: Iterable[ValidertKrav], cv: str) -> list[ValidertKrav]:
+    """Ny kildekontroll av kravanalysen klienten sender til `/api/soknadsutkast`.
+
+    Klienten er ikke autoritativ, så samme treffregel kjøres på nytt mot CV-teksten:
+    - `dekket` med bekreftet sitat: beholdes, `kildehenvisning_ubekreftet=False`.
+    - `dekket` uten sitat eller treff: `ikke_oppgitt`, `kildehenvisning=None`,
+      `kildehenvisning_ubekreftet=True`.
+    - `ikke_oppgitt` og `mangler`: `kildehenvisning=None`; en tidligere nedgradering
+      (`kildehenvisning_ubekreftet=True`) bevares.
+    Inkonsistente kombinasjoner fra klienten normaliseres slik, i stedet for å avvises.
+    """
+    normalisert_cv = normaliser(cv)
+    resultat: list[ValidertKrav] = []
+    for k in krav:
+        status = k.status
+        kildehenvisning = None
+        ubekreftet = k.kildehenvisning_ubekreftet
+        if k.status == "dekket":
+            if _er_bekreftet_normalisert(k.kildehenvisning, normalisert_cv):
+                kildehenvisning = k.kildehenvisning
+                ubekreftet = False
+            else:
+                status = "ikke_oppgitt"
+                ubekreftet = True
+        resultat.append(
+            k.model_copy(
+                update={
+                    "status": status,
+                    "kildehenvisning": kildehenvisning,
+                    "kildehenvisning_ubekreftet": ubekreftet,
+                }
+            )
+        )
+    return resultat

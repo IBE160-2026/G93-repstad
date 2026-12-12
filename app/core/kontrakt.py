@@ -5,17 +5,20 @@ API-kontrakt (her), og logg- og demoformene (senere stories). Frontend leser bar
 feltene som står her.
 """
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.feil import Feiltype, Feltnavn
-from app.core.modeller import Forslagstype, Kravstatus, Kravtype
+from app.core.modeller import KRAVID_MONSTER, Forslagstype, Kravstatus, Kravtype, _ikke_blank
 
 Modus = Literal["vanlig", "demo"]
 Ukjent = Literal["ukjent"]
 
 _KONTRAKT = ConfigDict(extra="forbid", frozen=True)
+# `fullmatch`, så en avsluttende linjeskift ikke godtas (`$` i Python matcher før `\n`).
+_KRAVID = re.compile(KRAVID_MONSTER)
 
 
 class Grenser(BaseModel):
@@ -33,6 +36,14 @@ class Status(BaseModel):
     grenser: Grenser
 
 
+def _ingen_enslig_surrogat(verdi: str | None) -> str | None:
+    # JSON tillater `\ud800` alene; teksten kan da ikke kodes som UTF-8 senere
+    # (Story 1.8). Avvises som valideringsfeil, altså 400 `ugyldig_foresporsel`.
+    if verdi is not None and any("\ud800" <= tegn <= "\udfff" for tegn in verdi):
+        raise ValueError("ugyldig tegn")
+    return verdi
+
+
 class AnalyseForesporsel(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
 
@@ -40,18 +51,15 @@ class AnalyseForesporsel(BaseModel):
     annonse: str
     med_utkast: bool
 
-    @field_validator("cv", "annonse")
-    @classmethod
-    def _ingen_enslig_surrogat(cls, verdi: str) -> str:
-        # JSON tillater `\ud800` alene; teksten kan da ikke kodes som UTF-8 senere
-        # (Story 1.8). Avvises som valideringsfeil, altså 400 `ugyldig_foresporsel`.
-        if any("\ud800" <= tegn <= "\udfff" for tegn in verdi):
-            raise ValueError("ugyldig tegn")
-        return verdi
+    _surrogat = field_validator("cv", "annonse")(_ingen_enslig_surrogat)
 
 
 class ValidertKrav(BaseModel):
-    model_config = _KONTRAKT
+    """Krav etter kildekontrollen (AD-8). Også inndata i `UtkastForesporsel`, derfor
+    streng modus: typer konverteres ikke (`"true"` er ikke `bool`). Lengdene
+    kontrolleres i pipelinen (422, AD-14), ikke her."""
+
+    model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
 
     id: str
     tekst: str
@@ -91,6 +99,42 @@ class Analyseresultat(BaseModel):
     forslag: list[Forslag]
     soknadsutkast: str | None
     antall_nedgradert: int = Field(ge=0)
+    metadata: Metadata
+
+
+class UtkastForesporsel(BaseModel):
+    """Nytt søknadsutkast (AD-6): `analysert_input` og den validerte kravanalysen,
+    aldri nåværende feltinnhold. Kontrolleres på nytt før kallet (AD-14, AD-8)."""
+
+    model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
+
+    cv: str
+    annonse: str
+    krav: list[ValidertKrav]
+
+    _surrogat = field_validator("cv", "annonse")(_ingen_enslig_surrogat)
+
+    @field_validator("krav")
+    @classmethod
+    def _kontroller_krav(cls, krav: list[ValidertKrav]) -> list[ValidertKrav]:
+        """Samme strukturkrav som AD-7 setter på kravanalysen (bortsett fra lengdene, som
+        gir 422 i pipelinen): id etter `KRAVID_MONSTER`, unike id-er og `tekst` som ikke
+        er blank. Brudd gir 400. Bare for inndata; analysesvaret valideres av AD-7."""
+        for k in krav:
+            for verdi in (k.id, k.tekst, k.kildehenvisning):
+                _ingen_enslig_surrogat(verdi)
+            if _KRAVID.fullmatch(k.id) is None:
+                raise ValueError("ugyldig krav-id")
+            _ikke_blank(k.tekst)
+        if len({k.id for k in krav}) != len(krav):
+            raise ValueError("id-ene til kravene må være unike")
+        return krav
+
+
+class Utkastresultat(BaseModel):
+    model_config = _KONTRAKT
+
+    soknadsutkast: str
     metadata: Metadata
 
 

@@ -32,6 +32,12 @@ CV = les_mockdata("fiktiv_cv.txt")
 ANNONSE = les_mockdata("fiktiv_annonse.txt")
 KJENNING = "KJENNING-1-8-c3e9"
 GYLDIG = {"cv": CV, "annonse": ANNONSE, "med_utkast": True}
+# Begge POST-rutene har samme vern (Story 2.4): gyldig kropp per rute.
+RUTER = {
+    "/api/analyse": GYLDIG,
+    "/api/soknadsutkast": {"cv": CV, "annonse": ANNONSE, "krav": []},
+}
+PAA_BEGGE_RUTER = pytest.mark.parametrize("rute", list(RUTER))
 URL = "https://api.anthropic.com/v1/messages"
 UGYLDIG = {"feil": [{"type": "ugyldig_foresporsel", "felt": None, "grense": None, "lengde": None}]}
 
@@ -67,6 +73,7 @@ class KasterUventet(MockKilde):
         ("GET", "/finnes-ikke", None, 404),
         ("GET", "/api/finnes-ikke", None, 404),
         ("POST", "/api/analyse", {"cv": 1}, 400),
+        ("POST", "/api/soknadsutkast", {"krav": 1}, 400),
         ("POST", "/api/analyse", {"cv": "kort", "annonse": "kort", "med_utkast": True}, 422),
         ("POST", "/api/analyse", GYLDIG, 500),
     ],
@@ -83,10 +90,11 @@ def test_alle_svar_har_sikkerhetsheaderne(lag_klient, metode, sti, kropp, status
 
 
 @pytest.mark.parametrize("vert", ["evil.example", "127.0.0.2", "localhost.evil.example"])
-def test_ugyldig_host_gir_ren_tekst_og_ingen_kall(lag_klient, vert):
+@PAA_BEGGE_RUTER
+def test_ugyldig_host_gir_ren_tekst_og_ingen_kall(lag_klient, vert, rute):
     kilde = MockKilde()
     klient = lag_klient(FALSK_NOKKEL, kilde=kilde)
-    svar = klient.post("/api/analyse", json=GYLDIG, headers={"Host": vert})
+    svar = klient.post(rute, json=RUTER[rute], headers={"Host": vert})
     assert svar.status_code == 400
     assert svar.headers["content-type"].startswith("text/plain")
     assert har_sikkerhetsheadere(svar)
@@ -95,11 +103,12 @@ def test_ugyldig_host_gir_ren_tekst_og_ingen_kall(lag_klient, vert):
 
 
 @pytest.mark.parametrize("vert", ["127.0.0.1", "127.0.0.1:8000", "localhost", "localhost:8000"])
-def test_tillatte_verter(lag_klient, vert):
+@PAA_BEGGE_RUTER
+def test_tillatte_verter(lag_klient, vert, rute):
     klient = lag_klient(FALSK_NOKKEL, kilde=MockKilde())
     assert klient.get("/api/status", headers={"Host": vert}).status_code == 200
     origin = f"http://{vert}"
-    svar = klient.post("/api/analyse", json=GYLDIG, headers={"Host": vert, "Origin": origin})
+    svar = klient.post(rute, json=RUTER[rute], headers={"Host": vert, "Origin": origin})
     assert svar.status_code == 200
 
 
@@ -128,20 +137,22 @@ def test_tillatte_verter(lag_klient, vert):
         "cross-site",
     ],
 )
-def test_avvist_for_parsing(lag_klient, headere):
+@PAA_BEGGE_RUTER
+def test_avvist_for_parsing(lag_klient, headere, rute):
     kilde = MockKilde()
     klient = lag_klient(FALSK_NOKKEL, kilde=kilde)
 
-    svar = klient.post("/api/analyse", content=json.dumps(GYLDIG).encode(), headers=headere)
+    svar = klient.post(rute, content=json.dumps(RUTER[rute]).encode(), headers=headere)
     assert svar.status_code == 400
     assert svar.json() == UGYLDIG
     assert kilde.kall == []
 
 
-def test_manglende_content_type_avvises(lag_klient):
+@PAA_BEGGE_RUTER
+def test_manglende_content_type_avvises(lag_klient, rute):
     kilde = MockKilde()
     klient = lag_klient(FALSK_NOKKEL, kilde=kilde)
-    svar = klient.post("/api/analyse", content=b'{"cv": "x"}')
+    svar = klient.post(rute, content=b'{"cv": "x"}')
     assert "content-type" not in {k.lower() for k in svar.request.headers}
     assert svar.status_code == 400 and svar.json() == UGYLDIG
     assert kilde.kall == []
@@ -156,11 +167,12 @@ def test_manglende_content_type_avvises(lag_klient):
         {"Content-Type": "application/json", "Sec-Fetch-Site": "same-origin"},
     ],
 )
-def test_legitim_bruk_virker(lag_klient, headere):
+@PAA_BEGGE_RUTER
+def test_legitim_bruk_virker(lag_klient, headere, rute):
 
     kilde = MockKilde()
     klient = lag_klient(FALSK_NOKKEL, kilde=kilde)
-    svar = klient.post("/api/analyse", content=json.dumps(GYLDIG).encode(), headers=headere)
+    svar = klient.post(rute, content=json.dumps(RUTER[rute]).encode(), headers=headere)
     assert svar.status_code == 200
     assert len(kilde.kall) == 1
 
@@ -168,11 +180,12 @@ def test_legitim_bruk_virker(lag_klient, headere):
 # --- Størrelse ----------------------------------------------------------------------
 
 
-def test_for_stor_kropp_med_content_length_avvises(lag_klient):
+@PAA_BEGGE_RUTER
+def test_for_stor_kropp_med_content_length_avvises(lag_klient, rute):
     kilde = MockKilde()
     klient = lag_klient(FALSK_NOKKEL, kilde=kilde)
     kropp = b'{"cv": "' + b"a" * MAKS_BYTE + b'", "annonse": "x", "med_utkast": true}'
-    svar = klient.post("/api/analyse", content=kropp, headers={"Content-Type": "application/json"})
+    svar = klient.post(rute, content=kropp, headers={"Content-Type": "application/json"})
     assert svar.request.headers["content-length"] == str(len(kropp))
     assert svar.status_code == 400 and svar.json() == UGYLDIG
     assert kilde.kall == []
@@ -183,14 +196,13 @@ def _i_biter(kropp: bytes, storrelse: int = 64 * 1024):
         yield kropp[i : i + storrelse]
 
 
-def test_for_stor_kropp_uten_content_length_avvises(lag_klient):
+@PAA_BEGGE_RUTER
+def test_for_stor_kropp_uten_content_length_avvises(lag_klient, rute):
     """Kropp i biter (chunked): vakten teller bytene selv."""
     kilde = MockKilde()
     klient = lag_klient(FALSK_NOKKEL, kilde=kilde)
     kropp = b'{"cv": "' + b"a" * MAKS_BYTE + b'", "annonse": "x", "med_utkast": true}'
-    svar = klient.post(
-        "/api/analyse", content=_i_biter(kropp), headers={"Content-Type": "application/json"}
-    )
+    svar = klient.post(rute, content=_i_biter(kropp), headers={"Content-Type": "application/json"})
     assert "content-length" not in svar.request.headers
     assert svar.request.headers.get("transfer-encoding") == "chunked"
     assert svar.status_code == 400 and svar.json() == UGYLDIG

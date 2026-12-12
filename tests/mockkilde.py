@@ -52,7 +52,8 @@ VENTEFRIST_S = 5.0
 class MockKilde:
     """Styrbar mock-port med samme operasjoner som `KIKilde`.
 
-    Uten argument: gyldig råsvar fra mockdata, med eller uten utkast etter `med_utkast`.
+    Uten argument: gyldig råsvar fra mockdata, med eller uten utkast etter `med_utkast`,
+    og `soknadsutkastsvar.json` for nytt utkast. `kall` registrerer begge operasjonene.
     `rasvar` overstyrer svaret; `feil` gjør at porten kaster `KIFeil`.
     """
 
@@ -62,11 +63,11 @@ class MockKilde:
         self.kall: list[dict] = []
         # Settes av en test for å holde svaret tilbake (UX-tilstand S1). `None` = svar straks.
         self.vent: threading.Event | None = None
-        # Sann når `vent` ikke ble frigjort innen `VENTEFRIST_S` (se `analyser`).
+        # Sann når `vent` ikke ble frigjort innen `VENTEFRIST_S` (se `_vent_og_svar`).
         self.tidsavbrudd = False
 
-    async def analyser(self, cv: str, annonse: str, med_utkast: bool) -> Rasvar:
-        self.kall.append({"cv": cv, "annonse": annonse, "med_utkast": med_utkast})
+    async def _vent_og_svar(self, standardfil: str) -> Rasvar:
+        """Felles for begge operasjonene: `vent`, så `feil`, så `rasvar` eller standardsvaret."""
         if self.vent is not None:
             # Venter uten å blokkere serverens hendelsesløkke. Fristen er kortere enn
             # testserverens nedstengningsfrist. Unntaket blir et sanert 500-svar i appen
@@ -83,8 +84,16 @@ class MockKilde:
             raise KIFeil(self.feil.type, self.feil.felt, self.feil.grense, self.feil.lengde)
         if self.rasvar is not None:
             return self.rasvar
+        return lag_rasvar(les_mockdata(standardfil))
+
+    async def analyser(self, cv: str, annonse: str, med_utkast: bool) -> Rasvar:
+        self.kall.append({"cv": cv, "annonse": annonse, "med_utkast": med_utkast})
         filnavn = "analysesvar_med_utkast.json" if med_utkast else "analysesvar_uten_utkast.json"
-        return lag_rasvar(les_mockdata(filnavn))
+        return await self._vent_og_svar(filnavn)
 
     async def lag_soknadsutkast(self, cv: str, annonse: str, krav: list[ValidertKrav]) -> Rasvar:
-        raise AssertionError("lag_soknadsutkast brukes ikke i Story 1.2")
+        # Kravene lagres som JSON-data, slik testene kan sammenligne dem med det som ble sendt.
+        self.kall.append(
+            {"cv": cv, "annonse": annonse, "krav": [k.model_dump(mode="json") for k in krav]}
+        )
+        return await self._vent_og_svar("soknadsutkastsvar.json")

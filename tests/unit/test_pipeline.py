@@ -8,9 +8,21 @@ from mockkilde import MockKilde, lag_rasvar, les_mockdata
 
 from app.core.feil import Inputfeil, KIFeil
 from app.core.inputkontroll import trim
-from app.core.kontrakt import AnalyseForesporsel, Analyseresultat, Metadata
-from app.core.modeller import SKJEMAVERSJON, AnalysesvarMedUtkast, AnalysesvarUtenUtkast
-from app.core.pipeline import behandle_rasvar, kjor_analyse
+from app.core.kontrakt import (
+    AnalyseForesporsel,
+    Analyseresultat,
+    Metadata,
+    UtkastForesporsel,
+    Utkastresultat,
+    ValidertKrav,
+)
+from app.core.modeller import (
+    SKJEMAVERSJON,
+    AnalysesvarMedUtkast,
+    AnalysesvarUtenUtkast,
+    Soknadsutkastsvar,
+)
+from app.core.pipeline import behandle_rasvar, kjor_analyse, kjor_soknadsutkast
 
 CV = les_mockdata("fiktiv_cv.txt")
 ANNONSE = les_mockdata("fiktiv_annonse.txt")
@@ -318,3 +330,55 @@ def test_tom_forslagsliste_er_gyldig():
     data = {**json.loads(GYLDIG), "forslag": []}
     resultat = behandle_rasvar(lag_rasvar(json.dumps(data)), CV, AnalysesvarMedUtkast, metadata())
     assert resultat.forslag == []
+
+
+# --- Nytt søknadsutkast (Story 2.4) ---------------------------------------------
+
+UTKASTSVAR = les_mockdata("soknadsutkastsvar.json")
+
+
+def test_behandle_rasvar_med_utkastskjema_gir_utkastresultat_og_endrer_ikke_rasvaret():
+    rasvar = lag_rasvar(UTKASTSVAR)
+    for_kopi = rasvar.model_copy(deep=True)
+    resultat = behandle_rasvar(rasvar, CV, Soknadsutkastsvar, metadata())
+    assert isinstance(resultat, Utkastresultat)
+    assert resultat.soknadsutkast == json.loads(UTKASTSVAR)["soknadsutkast"]
+    assert resultat.metadata == metadata()
+    assert rasvar == for_kopi
+
+
+@pytest.mark.parametrize("stop_reason", ["max_tokens", None, "refusal"])
+def test_utkastsvar_uten_end_turn_er_ufullstendig(stop_reason):
+    with pytest.raises(KIFeil) as feil:
+        behandle_rasvar(lag_rasvar(UTKASTSVAR, stop_reason), CV, Soknadsutkastsvar, metadata())
+    assert feil.value.type == "ufullstendig_svar"
+
+
+@pytest.mark.anyio
+async def test_kjor_soknadsutkast_kontrollerer_for_kallet():
+    port = MockKilde()
+    krav = ValidertKrav(
+        id="K1",
+        tekst="Krav",
+        kravtype="skal_krav",
+        status="dekket",
+        kildehenvisning="Oppdiktet sitat som ikke står i CV-teksten",
+        kildehenvisning_ubekreftet=False,
+    )
+    foresporsel = UtkastForesporsel(cv=f"\n {CV} ", annonse=ANNONSE, krav=[krav])
+    resultat = await kjor_soknadsutkast(port, foresporsel)
+    assert isinstance(resultat, Utkastresultat)
+    assert resultat.metadata.kilde == "ki"
+    assert resultat.metadata.dato == date.today().isoformat()
+    [kall] = port.kall
+    assert kall["cv"] == trim(CV)
+    assert kall["krav"][0]["status"] == "ikke_oppgitt"
+    assert kall["krav"][0]["kildehenvisning_ubekreftet"] is True
+
+
+@pytest.mark.anyio
+async def test_kjor_soknadsutkast_med_lengdefeil_kaller_ikke_porten():
+    port = MockKilde()
+    with pytest.raises(Inputfeil):
+        await kjor_soknadsutkast(port, UtkastForesporsel(cv="kort", annonse=ANNONSE, krav=[]))
+    assert port.kall == []

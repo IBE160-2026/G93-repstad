@@ -33,7 +33,10 @@ def _ikke_blank(verdi: str) -> str:
 
 
 IkkeBlank = Annotated[str, AfterValidator(_ikke_blank)]
-Kravid = Annotated[str, Field(pattern=r"^K[1-9][0-9]*$", max_length=MAKS_KRAVFELT)]
+# Mønsteret for krav-id-er. Brukes også på kravene klienten sender til
+# `/api/soknadsutkast` (`app/core/kontrakt.py`), så kravene kontrolleres like strengt.
+KRAVID_MONSTER = r"^K[1-9][0-9]*$"
+Kravid = Annotated[str, Field(pattern=KRAVID_MONSTER, max_length=MAKS_KRAVFELT)]
 
 _STRENG = ConfigDict(strict=True, extra="forbid", frozen=True)
 

@@ -106,3 +106,11 @@ Står igjen:
 
 - **Merket i demomodus:** ingen egen sjekk av modus. Epic 3 tester at merket aldri vises i demomodus (beslutningspunkt 3).
 - **Kontraktstridig `soknadsutkast` fra serveren (funnet i steg 4, fantes før 2.3):** `harAnalyseform` i `web/js/api.js` sjekker bare at feltet finnes, ikke at det er `null` eller tekst. Ved `med_utkast: true` og et `soknadsutkast` som ikke er tekst, kaster `tilLf` i `analyseFullfort` etter at `analyse` er byttet. Da står `pagaende` igjen, og siden blir låst. Serveren hindrer dette i dag (strengt skjema), men frontend bør validere typen før tilstanden endres.
+
+## Fra Story 2.4 (steg 3, 2026-12-12)
+
+- **Resultattabellen:** AC 6 krever at resultattabellen dokumenterer at prompten for nytt utkast ikke evalueres formelt (AD-15, U-6), og PF-15. Tabellen finnes ikke ennå (`eval/`). Merknaden står i README og føres inn når tabellen lages (beslutningspunkt 5).
+- **Typen til `soknadsutkast` i `harAnalyseform`:** løses i Story 2.5 sammen med svarkontrollen for `/api/soknadsutkast` (beslutningspunkt 4).
+- **Grensene 100 krav / 1 000 tegn er foreløpige [F]:** de skal kontrolleres mot svar på testdataene før de låses (U-7). Allerede åpent i `issues.md` fra arkitekturen.
+- **Minstelengde på sitater (steg 4):** kildekontrollen (AD-8) godtar et sitat på ett tegn, for eksempel «a», som nesten alltid står i CV-teksten. Dette gjelder både KI-svar og krav fra klienten. En minstelengde ville endre AD-8 (planleggingsdokument) og er ikke gjort. README sier at kontrollen bare bekrefter at sitatet står i CV-teksten.
+- **Story 2.5:** 422 `for_lang` for kravgrensene har `felt: null`. Frontend må vise den uten feltnavn (beslutningspunkt 1).

@@ -12,7 +12,14 @@ import pytest
 
 from app.core import kildekontroll
 from app.core.inputkontroll import TRIMMINGSSETT
-from app.core.kildekontroll import MELLOMROMSSETT, er_bekreftet, kontroller_krav, normaliser
+from app.core.kildekontroll import (
+    MELLOMROMSSETT,
+    er_bekreftet,
+    kontroller_krav,
+    kontroller_validerte_krav,
+    normaliser,
+)
+from app.core.kontrakt import ValidertKrav
 from app.core.modeller import Annonsekrav
 
 NBSP = chr(0x00A0)
@@ -255,3 +262,58 @@ def test_kontroller_krav_nedgraderer_og_teller():
 
 def test_kontroller_krav_uten_krav():
     assert kontroller_krav([], CV) == ([], 0)
+
+
+def validert(id_: str, status: str, sitat: str | None, ubekreftet: bool = False) -> ValidertKrav:
+    return ValidertKrav(
+        id=id_,
+        tekst=f"Krav {id_}",
+        kravtype="onsket_kvalifikasjon",
+        status=status,
+        kildehenvisning=sitat,
+        kildehenvisning_ubekreftet=ubekreftet,
+    )
+
+
+@pytest.mark.parametrize(
+    "sitat",
+    [
+        "Bachelorgrad i  økonomi\nog administrasjon",
+        "Kaf" + E_NFD + "medarbeider",
+        "Erfaring med Excel" + NBSP + NBSP + "og Power BI.",
+        "bachelorgrad i økonomi og administrasjon",
+        "Bachelorgrad i " + BOM + "økonomi",
+        "Sertifisert revisor",
+        "   ",
+        None,
+    ],
+)
+def test_ny_kildekontroll_bruker_samme_treffregel(sitat):
+    """Story 2.4: `kontroller_validerte_krav` gir samme avgjørelse som `er_bekreftet`."""
+    [ut] = kontroller_validerte_krav([validert("K1", "dekket", sitat)], CV)
+    if er_bekreftet(sitat, CV):
+        assert ut == validert("K1", "dekket", sitat)
+    else:
+        assert ut == validert("K1", "ikke_oppgitt", None, ubekreftet=True)
+
+
+def test_ny_kildekontroll_bevarer_nedgradering_og_endrer_ikke_inndata():
+    inn = [
+        validert("K1", "ikke_oppgitt", None, ubekreftet=True),
+        validert("K2", "mangler", "Erfaring med Excel", ubekreftet=True),
+        validert("K3", "dekket", "Erfaring med Excel", ubekreftet=True),
+        validert("K4", "ikke_oppgitt", None),
+        validert("K5", "ikke_oppgitt", "Erfaring med Excel"),
+    ]
+    kopi = [k.model_copy() for k in inn]
+    ut = kontroller_validerte_krav(inn, CV)
+    assert ut == [
+        validert("K1", "ikke_oppgitt", None, ubekreftet=True),
+        validert("K2", "mangler", None, ubekreftet=True),
+        validert("K3", "dekket", "Erfaring med Excel"),
+        validert("K4", "ikke_oppgitt", None),
+        validert("K5", "ikke_oppgitt", None),
+    ]
+    assert inn == kopi
+    assert [k.tekst for k in ut] == [k.tekst for k in inn]
+    assert [k.kravtype for k in ut] == ["onsket_kvalifikasjon"] * 5
