@@ -58,3 +58,7 @@
 - [ ] 2026-12-11 [story-1-5](989-2026-12-11-12-21-19-story-1-5-kravanalysen-vises-tydelig.md) — EXPERIENCE.md: ta inn ny statusforklaring for «Dekket» (godkjent avvik i 1.5)
 - [ ] 2026-12-11 [story-1-5](989-2026-12-11-12-21-19-story-1-5-kravanalysen-vises-tydelig.md) — Story 5.2: dempede farger og innvendig luft i statusmerkene i seksjon 2
 - [ ] 2026-12-11 [story-1-5](989-2026-12-11-12-21-19-story-1-5-kravanalysen-vises-tydelig.md) — Epic 2: statuslinjemeldinger for nytt søknadsutkast (`statusmelding` dekker bare analyse)
+- [ ] 2026-12-12 [story-1-6](988-2026-12-12-16-20-57-story-1-6-anthropic-adapter-og-prompt.md) — Første manuelle prøve med ekte nøkkel etter at kreditten er avklart (PF-7)
+- [ ] 2026-12-12 [story-1-6](988-2026-12-12-16-20-57-story-1-6-anthropic-adapter-og-prompt.md) — Før første ekte KI-kall: global Exception-behandler i API-et (Story 1.7)
+- [ ] 2026-12-12 [story-1-6](988-2026-12-12-16-20-57-story-1-6-anthropic-adapter-og-prompt.md) — Før første ekte KI-kall: vern mot ANTHROPIC_CUSTOM_HEADERS og proxy-variabler (Story 1.8)
+- [ ] 2026-12-12 [story-1-6](988-2026-12-12-16-20-57-story-1-6-anthropic-adapter-og-prompt.md) — Epic 4: nøytralisering av åpnende tagger og Unicode-varianter, og bredere AST-kontroll av modelloppsettet
