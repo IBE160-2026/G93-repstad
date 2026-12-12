@@ -5,6 +5,7 @@ from importlib.metadata import entry_points
 from pathlib import Path
 
 import anthropic
+import pytest
 from fastapi import FastAPI
 from mockkilde import FALSK_NOKKEL
 
@@ -29,6 +30,7 @@ def test_start_binder_til_loopback_og_skriver_ut_adressen(monkeypatch, capsys):
 
     assert kall["host"] == "127.0.0.1"
     assert kall["port"] == 8000
+    assert kall["access_log"] is False  # AD-12: URL-er logges ikke (Story 1.8)
     assert isinstance(kall["app"], FastAPI)
     assert "http://127.0.0.1:8000" in capsys.readouterr().out
 
@@ -82,3 +84,20 @@ def test_kommandoen_cv_assistent_peker_pa_start():
     (kommando,) = entry_points(group="console_scripts", name="cv-assistent")
     assert kommando.value == "app.api.main:start"
     assert kommando.load() is hovedmodul.start
+
+
+def test_start_stopper_ved_custom_headers_uten_aa_vise_verdien(monkeypatch):
+    """Story 1.8: med `ANTHROPIC_CUSTOM_HEADERS` satt starter ikke appen i vanlig modus."""
+    verdi = "x-api-key: KJENNING-HEADER-51c0"
+    monkeypatch.setenv("ANTHROPIC_CUSTOM_HEADERS", verdi)
+    kall, klienter = {}, []
+    monkeypatch.setattr(hovedmodul.uvicorn, "run", lambda app, **kw: kall.update(app=app))
+    monkeypatch.setattr(
+        hovedmodul, "Konfig", lambda: Konfig(_env_file=None, anthropic_api_key=FALSK_NOKKEL)
+    )
+    monkeypatch.setattr(anthropic_kilde, "AsyncAnthropic", lambda **kw: klienter.append(kw) or kw)
+    with pytest.raises(SystemExit) as fanget:
+        hovedmodul.start()
+    assert kall == {} and klienter == []
+    assert "ANTHROPIC_CUSTOM_HEADERS" in str(fanget.value.code)
+    assert "KJENNING-HEADER" not in str(fanget.value.code)

@@ -27,6 +27,9 @@ class Konfig(BaseSettings):
     )
 
     anthropic_api_key: SecretStr | None = None
+    # Leses bare for å avvise den (Story 1.8): SDK-en bruker variabelen, og den kan
+    # overstyre autorisasjonen. SecretStr, så verdien aldri vises i repr eller logger.
+    anthropic_custom_headers: SecretStr | None = None
 
     @field_validator("anthropic_api_key", mode="before")
     @classmethod

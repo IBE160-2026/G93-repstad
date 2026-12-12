@@ -102,15 +102,80 @@ def test_klient_lages_bare_med_nokkel_og_med_eksplisitte_innstillinger(monkeypat
     assert laget == []
 
     assert lag_klient(Konfig(_env_file=None, anthropic_api_key=FALSK_NOKKEL)) == "k"
+    http_klient = laget[0].pop("http_client")
+    assert http_klient.trust_env is False
     assert laget == [
         {
             "api_key": FALSK_NOKKEL,
             "base_url": "https://api.anthropic.com",
             "max_retries": 0,
             "timeout": anthropic_kilde.SDK_TIMEOUT_S,
+            "open_telemetry": False,
         }
     ]
     assert anthropic_kilde.SDK_TIMEOUT_S > anthropic_kilde.FRIST_S == 60
+
+
+async def test_http_klienten_bruker_ikke_proxy_fra_miljoet(monkeypatch):
+    """Story 1.8: `trust_env=False`, så `HTTPS_PROXY` og lignende ikke gir proxy-ruter.
+    Bare HTTP-klienten lages; `AsyncAnthropic` er byttet ut, og ingenting kobler til."""
+    laget = []
+    monkeypatch.setattr(anthropic_kilde, "AsyncAnthropic", lambda **kw: laget.append(kw) or "k")
+    monkeypatch.delenv("ANTHROPIC_CUSTOM_HEADERS", raising=False)
+    for navn in ("HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "https_proxy", "all_proxy"):
+        monkeypatch.setenv(navn, "http://127.0.0.1:9")
+    lag_klient(Konfig(_env_file=None, anthropic_api_key=FALSK_NOKKEL))
+    http_klient = laget[0]["http_client"]
+    # Kontroll: samme klienttype med standardinnstillinger ville brukt proxyen.
+    kontroll = anthropic.DefaultAsyncHttpxClient()
+    try:
+        assert kontroll._mounts, "kontrollen fant ingen proxy-ruter fra miljøet"
+        assert http_klient.trust_env is False
+        assert http_klient._mounts == {}
+    finally:
+        await kontroll.aclose()
+        await http_klient.aclose()
+
+
+def test_open_telemetry_false_slaar_av_spans_uansett_miljoet(monkeypatch):
+    """Story 1.8 (AD-12): `open_telemetry=False` overstyrer miljøvariablene i SDK 2.14.
+
+    Bruker SDK-ens egen oppløsning (`resolve_open_telemetry`, som klienten kaller ved
+    oppstart) og `get_tracer`, uten å lage en `AsyncAnthropic`. Kontroll: uten valget
+    gjelder miljøet, og innholdsmodus «content» ville vært slått på.
+    """
+    from anthropic import _tracing
+
+    laget = []
+    monkeypatch.setattr(anthropic_kilde, "AsyncAnthropic", lambda **kw: laget.append(kw) or "k")
+    monkeypatch.setenv("ANTHROPIC_OPEN_TELEMETRY_TRACES_CONTENT_MODE", "content")
+    lag_klient(Konfig(_env_file=None, anthropic_api_key=FALSK_NOKKEL))
+    valgt = laget[0]["open_telemetry"]
+    assert valgt is False
+
+    kontroll = _tracing.resolve_open_telemetry(None)
+    assert kontroll["traces"]["content_mode"] == "content"
+    opplost = _tracing.resolve_open_telemetry(valgt)
+    assert opplost["traces"]["enabled"] is False
+    assert _tracing.get_tracer(opplost, "test") is None
+    asyncio.run(laget[0]["http_client"].aclose())
+
+
+@pytest.mark.parametrize("verdi", ["x-api-key: annen-nokkel", "Authorization: Bearer x", ""])
+def test_custom_headers_i_miljoet_gir_ingen_klient(monkeypatch, verdi):
+    """Story 1.8: `ANTHROPIC_CUSTOM_HEADERS` kan overstyre autorisasjonen i SDK-en, så
+    ingen klient lages når den er satt, heller ikke tom. Meldingen gjengir ikke verdien."""
+    laget = []
+    monkeypatch.setattr(anthropic_kilde, "AsyncAnthropic", lambda **kw: laget.append(kw) or "k")
+    monkeypatch.setenv("ANTHROPIC_CUSTOM_HEADERS", verdi)
+    with pytest.raises(anthropic_kilde.Oppsettfeil) as fanget:
+        lag_klient(Konfig(_env_file=None, anthropic_api_key=FALSK_NOKKEL))
+    assert laget == []
+    assert "ANTHROPIC_CUSTOM_HEADERS" in str(fanget.value)
+    if verdi:
+        assert verdi not in str(fanget.value)
+    # Uten nøkkel (demomodus) lages ingen klient uansett, og oppstarten stoppes ikke.
+    assert lag_klient(Konfig(_env_file=None)) is None
 
 
 def test_adapteren_oppfyller_porten():

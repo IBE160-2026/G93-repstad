@@ -7,8 +7,8 @@ erstattes her med 400 `ugyldig_foresporsel` uten detaljer.
 Uventede unntak fanges av mellomvaren `FangUventet` (Story 1.7). Den gir 500
 `intern_feil` og logger verken unntaket, meldingen eller forespørselen. Unntaket
 sendes ikke videre, så heller ikke Starlette eller Uvicorn logger tracebacken
-(AD-10, AD-12). Sikkerhetsheadere for alle svar og `Cache-Control: no-store` for
-hele `/api` kommer i Story 1.8; det sanerte 500-svaret har dem allerede.
+(AD-10, AD-12). `FangUventet` er det ytterste av appens egne lag (`lag_app`) og
+setter selv sikkerhetsheaderne fra `SIKKERHETSHEADERE` på det sanerte svaret.
 """
 
 from fastapi import FastAPI, Request
@@ -16,6 +16,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.api.sikkerhet import SIKKERHETSHEADERE
 from app.core.feil import HTTP_STATUS, Feiltype, Feltnavn, Inputfeil, KIFeil
 from app.core.kontrakt import Feilelement, Feilsvar
 
@@ -50,16 +51,25 @@ async def _valideringsfeil(_request: Request, _feil: RequestValidationError) -> 
     return feilsvar("ugyldig_foresporsel")
 
 
-# Headerne fra AD-13, pluss `no-store` (AD-2). Story 1.8 setter dem på alle svar.
-SIKKERHETSHEADERE = {
-    "Content-Security-Policy": (
-        "default-src 'self'; base-uri 'none'; form-action 'self'; "
-        "frame-ancestors 'none'; object-src 'none'"
-    ),
-    "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "no-referrer",
-    "Cache-Control": "no-store",
-}
+def _rens(unntak: BaseException) -> BaseException:
+    """Unntaket uten tekst fra andre unntak, for videre kasting fra `FangUventet`.
+
+    Enkeltunntak (f.eks. `CancelledError`, `KeyboardInterrupt`) beholdes som samme
+    objekt, så kansellering og nedstengning virker som før, men mister `__context__`,
+    `__cause__` og `__notes__`. Grupper bygges på nytt, også nestede, med en fast
+    melding, fordi gruppemeldingen kan inneholde tekst. Rammene i tracebacken viser
+    bare kode, ikke verdier.
+    """
+    if isinstance(unntak, BaseExceptionGroup):
+        rensede = BaseExceptionGroup("avbrutt", [_rens(u) for u in unntak.exceptions])
+        rensede.__traceback__ = unntak.__traceback__
+        unntak = rensede
+    unntak.__context__ = None
+    unntak.__cause__ = None
+    unntak.__suppress_context__ = True
+    if hasattr(unntak, "__notes__"):
+        del unntak.__notes__
+    return unntak
 
 
 class FangUventet:
@@ -88,20 +98,34 @@ class FangUventet:
                 pabegynt = True
             await send(melding)
 
+        videre: BaseException | None = None
         try:
             await self.app(scope, receive, send_og_merk)
         except Exception:
-            if pabegynt:
-                return
-            svar = feilsvar("intern_feil")
-            svar.headers.update(SIKKERHETSHEADERE)
-            await svar(scope, receive, send)
+            pass
+        except BaseExceptionGroup as gruppe:
+            # En gruppe med både vanlige unntak og f.eks. `CancelledError`: resten
+            # (`BaseException`) kastes videre uten de vanlige unntakene, så kansellering
+            # og nedstengning virker. Uvicorn logger det som kastes med traceback, så
+            # kjeder, notater og gruppemeldinger fjernes først (R9, Story 1.8).
+            _, resten = gruppe.split(Exception)
+            if resten is not None:
+                videre = _rens(resten)
+        else:
+            return
+        if videre is not None:
+            # Kastes utenfor `except`, så Python ikke knytter gruppen til som kontekst.
+            raise videre
+        if pabegynt:
+            return
+        svar = feilsvar("intern_feil")
+        # Ligger utenfor `Sikkerhetsheadere`, så headerne settes her fra samme konstant.
+        svar.headers.update(SIKKERHETSHEADERE)
+        await svar(scope, receive, send)
 
 
 def registrer_feilbehandlere(app: FastAPI) -> None:
+    """Behandlere for kjente feil. Mellomvarelagene registreres i `lag_app`."""
     app.add_exception_handler(KIFeil, _ki_feil)
     app.add_exception_handler(Inputfeil, _inputfeil)
     app.add_exception_handler(RequestValidationError, _valideringsfeil)
-    # Ytterst av appens egne lag (innenfor Starlettes `ServerErrorMiddleware`), så
-    # uventede unntak aldri når den og blir logget.
-    app.add_middleware(FangUventet)

@@ -12,7 +12,7 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 En lokal webapp som skal sammenligne en CV med en stillingsannonse ved hjelp av KI og hjelpe brukeren med et søknadsutkast. Appen kjører bare på din egen maskin, på `http://127.0.0.1:8000`.
 
-> **Status:** Prosjektet er under utvikling. Appen starter, rapporterer modus via `GET /api/status`, og én analyse kan kjøres ende til ende **bare mot en mock-port** i tester og i utviklingsserveren (se under). Seksjon 1 har tegnteller, lengdekontroll (i nettleseren og på serveren) og personvernbekreftelse. Bekreftelsen er ikke et juridisk samtykke og lagres bare i minnet. Kildekontrollen (AD-8) er implementert: et krav vises bare som dekket når sitatet står i CV-teksten. Det bekrefter bare at teksten står der, ikke at den er faglig relevant eller sann. Kravanalysen vises i to tabeller (skal-krav og ønskede kvalifikasjoner) med statusforklaring, statusmerker, lastetilstand og fokus etter første analyse. Anthropic-adapteren (`app/ki/anthropic_kilde.py`) og promptene (`app/ki/prompts.py`) er implementert og testet med falsk klient, men **ennå ikke prøvd med en ekte nøkkel**. Feil ved analyse vises i en varselboks med «Prøv igjen» og «Lukk»; teksten og resultatene beholdes, og uventede feil i API-et gir et sanert feilsvar uten logging av unntaket. Ved ugyldig API-nøkkel vises foreløpig bare «Lukk» (overgang til demomodus kommer i Story 3.6). Søknadsutkast i grensesnittet og demosvar er **ikke implementert ennå**. README oppdateres når funksjonene kommer.
+> **Status:** Prosjektet er under utvikling. Appen starter, rapporterer modus via `GET /api/status`, og én analyse kan kjøres ende til ende **bare mot en mock-port** i tester og i utviklingsserveren (se under). Seksjon 1 har tegnteller, lengdekontroll (i nettleseren og på serveren) og personvernbekreftelse. Bekreftelsen er ikke et juridisk samtykke og lagres bare i minnet. Kildekontrollen (AD-8) er implementert: et krav vises bare som dekket når sitatet står i CV-teksten. Det bekrefter bare at teksten står der, ikke at den er faglig relevant eller sann. Kravanalysen vises i to tabeller (skal-krav og ønskede kvalifikasjoner) med statusforklaring, statusmerker, lastetilstand og fokus etter første analyse. Anthropic-adapteren (`app/ki/anthropic_kilde.py`) og promptene (`app/ki/prompts.py`) er implementert og testet med falsk klient, men **ennå ikke prøvd med en ekte nøkkel**. Feil ved analyse vises i en varselboks med «Prøv igjen» og «Lukk»; teksten og resultatene beholdes, og uventede feil i API-et gir et sanert feilsvar uten logging av unntaket. Ved ugyldig API-nøkkel vises foreløpig bare «Lukk» (overgang til demomodus kommer i Story 3.6). Serveren er begrenset til egen maskin og egen side, og appen er laget for ikke å lagre eller logge innholdet ditt. Tiltakene reduserer risiko, men er ingen garanti (se Personvern). Søknadsutkast i grensesnittet og demosvar er **ikke implementert ennå**. README oppdateres når funksjonene kommer.
 
 ## Forutsetninger
 
@@ -123,19 +123,41 @@ uv run ruff format --check
 
 ## Personvern
 
-- **Appens lokale håndtering:** Appen kjører bare lokalt. Hvordan appen håndterer CV- og annonsetekst, dokumenteres her når funksjonene er implementert.
-- **KI-leverandørens behandling:** I vanlig modus vil tekst sendes til Anthropic og behandles etter Anthropics egne vilkår. Dette dokumenteres nærmere når KI-kallene er implementert.
-- Bruk bare fiktive testdata. Prosjektet er et studentprosjekt og gir ingen juridiske garantier.
+Tiltakene under reduserer kjente risikoer. De er ingen garanti, og appen er et studentprosjekt uten juridiske garantier. Bruk bare fiktive testdata.
+
+**Appens lokale håndtering**
+- **Ingen permanent lagring:** serveren lagrer ikke CV-tekst, annonsetekst, resultater eller søknadsutkast i filer eller database, og husker ingenting mellom forespørsler. All tilstand ligger bare i nettleserens minne. Appen bruker ikke `localStorage`, `sessionStorage`, IndexedDB eller cookies. Når siden lastes på nytt, eller du går tilbake til den, er tekst, resultater og personvernbekreftelse borte. Dette er testet i Chromium ved omlasting og tilbake/fram; reell gjenoppretting fra nettleserens tilbake/fram-cache er ikke observert (se Kjente begrensninger).
+- **Ingen logging av innhold:** appen logger verken tekst, unntaksmeldinger eller API-nøkkelen. Uvicorns tilgangslogg er slått av, og SDK- og HTTP-loggerne står på WARNING. Uventede feil gir et kort, sanert feilsvar.
+- **Ingen mellomlagring:** alle svar har `Cache-Control: no-store`, og tekstfeltene har `autocomplete="off"`.
+- **Lukket lokal server:** appen lytter bare på `127.0.0.1` og godtar bare vertsnavnene `127.0.0.1` og `localhost`. Forespørsler med innhold avvises hvis de ikke er JSON, kommer fra et annet opphav eller er større enn 1 MiB. Alle svar har en streng Content-Security-Policy, og siden laster ingen eksterne ressurser. Bare mappa `web/` serveres. `.env`, `data/` og konfigurasjon er ikke tilgjengelige.
+- **API-nøkkelen:** leses bare fra miljøet eller `.env` og sendes bare til den faste adressen `https://api.anthropic.com`. Appen viser eller logger den ikke (testet med falsk klient, ikke med et ekte kall). Appen starter ikke i vanlig modus hvis `ANTHROPIC_CUSTOM_HEADERS` er satt, og den ignorerer proxy-variabler som `HTTPS_PROXY`.
+- **Det appen ikke beskytter mot:** skadevare eller andre brukere på maskinen, nettleserutvidelser, skjermdeling, og at du selv kopierer tekst ut av appen.
+
+**KI-leverandørens behandling** (kontrollert mot Anthropics offisielle sider 2026-11-27, se «Personvern hos KI-leverandøren» i arkitekturen; ikke kontrollert på nytt siden)
+- **Hva som sendes:** i vanlig modus sendes CV-teksten, annonseteksten, prompten og svarskjemaet til den faste adressen `https://api.anthropic.com`. Appen har ingen kontroll over lagring, logging eller sletting hos Anthropic.
+- **Trening:** ifølge Anthropic brukes API-data ikke til trening som standard.
+- **Oppbevaringstid: uavklart, fordi kildene er motstridende.**
+  - Anthropics personvernside (artikkel 7996866, 2026-07-01) sier at input og output slettes innen 30 dager.
+  - Plattformdokumentasjonen sier at innhold ikke lagres som standard, og at strukturerte svar behandles med nullagring, der bare JSON-skjemaet bufres i inntil 24 timer.
+  - Innhold som flagges, kan lagres i inntil 2 år, og klassifiseringsscore i inntil 7 år.
+  - Den strengeste tolkningen er at teksten kan lagres hos Anthropic i inntil 30 dager, og lenger hvis den flagges.
+- **Hvor:** global inferens som standard, altså også utenfor EU/EØS.
+- **Hvem vilkårene gjelder for:** avtalen til kontoen som eier API-nøkkelen. Kjører noen appen med sin egen nøkkel, gjelder deres avtale.
+- **Uten nøkkel (demomodus)** lager appen ingen KI-klient og sender ingenting til Anthropic. Visningen av lagrede demosvar kommer i Epic 3.
+- Appen påstår ikke at behandlingen er i samsvar med GDPR.
 
 ## Kjente begrensninger
 
 - Appen er under utvikling. Se status øverst.
 - **KI-adapteren er ikke prøvd mot den ekte tjenesten.** Den er bare testet med falsk klient. Den første prøven med ekte nøkkel krever egen godkjenning og at kreditten er avklart.
-- **Miljøvariabler:** nøkkel og adresse sendes eksplisitt til SDK-en, så `ANTHROPIC_API_KEY` leses bare via appens konfigurasjon, og `ANTHROPIC_AUTH_TOKEN` og `ANTHROPIC_BASE_URL` brukes ikke. SDK-en leser likevel `ANTHROPIC_CUSTOM_HEADERS`, og headere derfra kan overstyre autorisasjonsheaderne og `anthropic-version`. HTTP-klienten følger proxy-variabler som `HTTPS_PROXY`, så teksten kan gå via en proxy som er satt i miljøet. Hardere vern er planlagt i Story 1.8, før første ekte kall. Ikke start appen med slike variabler satt.
+- **Miljøvariabler:** nøkkel og adresse sendes eksplisitt til SDK-en, så `ANTHROPIC_API_KEY` leses bare via appens konfigurasjon, og `ANTHROPIC_AUTH_TOKEN` og `ANTHROPIC_BASE_URL` brukes ikke. Er `ANTHROPIC_CUSTOM_HEADERS` satt, starter ikke appen med nøkkel, fordi headerne derfra kan overstyre autorisasjonen. Proxy-variabler og `.netrc` ignoreres (`trust_env=False`). Den som styrer miljøet eller maskinen, kan likevel påvirke appen.
 - **Logging:** SDK- og HTTP-loggerne settes til WARNING når klienten lages, slik at `ANTHROPIC_LOG=debug` ikke logger forespørsler med CV- eller annonsetekst. Dette er testet med SDK-ens egne loggere, ikke med et ekte kall.
 - **Kredittfeil** (HTTP 400) gjenkjennes på teksten i Anthropics feilmelding («credit balance» eller «billing»). Endrer Anthropic ordlyden, vises feilen som intern feil. Appen gjør aldri automatiske nye forsøk.
 - **Tidsfrist:** etter 60 sekunder avbrytes kallet lokalt. Det betyr ikke nødvendigvis at Anthropic stopper behandlingen eller lar være å fakturere den.
 - **Feil ved analyse:** ved ugyldig API-nøkkel viser varselboksen foreløpig bare «Lukk». Overgangen til demomodus kommer i Story 3.6, så FR-18 er ikke oppfylt ennå. Varselboksen finnes bare for analysen i seksjon 1; feil ved nytt søknadsutkast (seksjon 4) kommer i Epic 2.
 - **Prompt injection:** brukerteksten settes inn mellom tagger og beskrives som data, og avsluttende tagger nøytraliseres. Det reduserer risikoen, men er ingen garanti. Prompten og det strukturerte svaret hindrer heller ikke oppdiktet innhold. Kildekontrollen bekrefter bare at et sitat står i CV-teksten.
+- **Tilbake/fram og nettlesere:** bare Chromium er testet. Playwright slår av nettleserens tilbake/fram-cache (bfcache) som standard. Med cachen slått på i en egen test gjenoppretter Chromium ikke siden, og oppgir `Cache-Control: no-store` som grunn. Reell gjenoppretting fra cachen er derfor ikke observert. Appen har en `pageshow`-behandler som laster siden på nytt hvis den likevel gjenopprettes, men den er bare prøvd med en kunstig hendelse. Andre nettlesere kan oppføre seg annerledes.
+- **Samtidige forespørsler:** forespørselsvakten leser inntil 1 MiB per forespørsel inn i minnet før den slipper den videre, og antall samtidige forespørsler er ikke begrenset. Serveren lytter bare på `127.0.0.1`, så bare programmer på samme maskin kan sende slike forespørsler.
+- **Feilformat:** 404 og 405 under `/api` følger ikke AD-10-formatet. Grensesnittet viser dem som at appen ikke svarte, og svarene inneholder ikke brukerdata. Et svar som avbrytes midt i overføringen, er ikke testet i grensesnittet.
 - Porten er fast: 8000. Er den opptatt, starter ikke appen. Finn ut hvilken prosess som bruker porten (macOS/Linux: `lsof -i :8000`; Windows: `netstat -ano | findstr :8000`). Avslutt den bare hvis du vet hva den er og at det er trygt, og start appen på nytt.
 - Foreløpig bare testet på macOS (x86_64).

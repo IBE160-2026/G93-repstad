@@ -66,6 +66,8 @@ def _blokker(vert) -> None:
 @pytest.fixture(autouse=True)
 def fjern_api_nokkel(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    # Story 1.8: en variabel i maskinens miljø skal ikke stoppe eller styre testene.
+    monkeypatch.delenv("ANTHROPIC_CUSTOM_HEADERS", raising=False)
 
 
 @pytest.fixture(autouse=True)

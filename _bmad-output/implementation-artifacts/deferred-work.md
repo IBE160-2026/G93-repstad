@@ -69,3 +69,20 @@ Lavere prioritet (1.8):
 - **Avkortet svar etter påbegynt respons:** mellomvaren kan ikke erstatte et svar som er startet. Frontend må tolke et avkortet svar som feil. Ingen ruter strømmer svar i dag.
 
 Visuelt (Story 5.2): `.env` som `<code>` i E2-meldingen slik mockupen viser, og kontroll med skjermleser av dobbel opplesning når varselboksen både har `role="alert"` og får fokus.
+
+## Fra Story 1.8 (steg 3 og 4, 2026-12-12)
+
+Løst i 1.8:
+- rekkefølgen på mellomvaren (`FangUventet` ytterst, testet)
+- sikkerhetsheadere på alle svar fra `SIKKERHETSHEADERE` i `app/api/sikkerhet.py`; `no-store` er endret fra «bare `/api`» til alle svar (beslutningspunkt 2)
+- vern mot `ANTHROPIC_CUSTOM_HEADERS` (oppstarten stoppes), proxy-variabler (`trust_env=False`) og OpenTelemetry-spans (`open_telemetry=False`)
+- `BaseExceptionGroup`, også nestede grupper uten tekst i tracebacken
+- øvre størrelse på forespørsler (1 MiB, også uten `Content-Length`, testet direkte via ASGI med kropp i flere meldinger)
+- enslig surrogathalvdel og ugyldig UTF-8 (400 `ugyldig_foresporsel`)
+
+Står igjen:
+- **Tilbake/fram (bfcache):** Playwright slår av bfcache som standard. Med bfcache slått på gjenoppretter Chromium ikke siden (grunn: `response-cache-control-no-store`, og «masked» selv uten `no-store`). Reell gjenoppretting er ikke observert. `pageshow`-behandleren er bare prøvd med en kunstig hendelse. Andre nettlesere er ikke testet.
+- **404 og 405 under `/api`** følger ikke AD-10-formatet. Svarene har ingen brukerdata, og AD-10 har ingen feiltype for dem.
+- **Avkortet svar etter påbegynt respons:** ugyldig JSON er testet i grensesnittet, en faktisk avbrutt HTTP-overføring er ikke. Ingen ruter strømmer svar i dag.
+- **Samtidige forespørsler (kjent begrensning):** vakten bufrer inntil 1 MiB per forespørsel, og antall samtidige forespørsler er ikke begrenset. Det er akseptert fordi serveren bare lytter på `127.0.0.1`.
+- **Epic 2 (Story 2.1/2.2):** injeksjonstesten (`test_injeksjonstekst_i_alle_tekstfelt_vises_bokstavelig`) kontrollerer i dag bare kravtekst og sitat. Den må utvides til `forslag`, `begrunnelse` og `soknadsutkast` når de vises i grensesnittet.

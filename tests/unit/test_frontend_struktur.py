@@ -2,12 +2,14 @@
 
 Tekstsøk, ikke full JavaScript-analyse: den fanger direkte bruk av `fetch` og
 eksport av annet enn funksjoner fra `state.js`, men ikke for eksempel `fetch`
-hentet indirekte via `window["fe" + "tch"]`. Det fullstendige søket etter
-forbudte API-er kommer i Story 1.8.
+hentet indirekte via `window["fe" + "tch"]`. Søket etter forbudte API-er (Story 1.8)
+har samme begrensning.
 """
 
 import re
 from pathlib import Path
+
+import pytest
 
 PROSJEKTROT = Path(__file__).resolve().parents[2]
 JS = PROSJEKTROT / "web" / "js"
@@ -35,17 +37,74 @@ def test_state_js_eksporterer_bare_funksjoner():
     assert not re.search(r"^export\s+default", kilde, flags=re.MULTILINE)
 
 
-def test_ingen_innerhtml_i_vertikal_skive():
-    for fil in js_filer():
-        assert "innerHTML" not in fil.read_text(encoding="utf-8"), fil.name
+FORBUDTE_JS = {
+    "innerHTML": r"\binnerHTML\b",
+    "outerHTML": r"\bouterHTML\b",
+    "insertAdjacentHTML": r"\binsertAdjacentHTML\b",
+    "document.write": r"\bdocument\s*\.\s*write",
+    "console": r"\bconsole\s*[.\[]",
+    "localStorage": r"\blocalStorage\b",
+    "sessionStorage": r"\bsessionStorage\b",
+    "indexedDB": r"\bindexedDB\b",
+    "cookie": r"\.cookie\b",
+    "eval": r"\beval\s*\(",
+    "new Function": r"\bnew\s+Function\b",
+    "setAttribute on*": r"setAttribute\(\s*[\"']on",
+}
 
 
-def test_siden_har_ingen_inline_skript_eller_stil():
-    html = (PROSJEKTROT / "web" / "index.html").read_text(encoding="utf-8")
-    assert re.findall(r"<script\b[^>]*>", html) == ['<script type="module" src="/js/main.js">']
-    assert "<style" not in html
-    assert "style=" not in html
-    assert not re.search(r"\son\w+=", html)
+def test_ingen_forbudte_api_er_i_web_js():
+    """Story 1.8 (AD-2, AD-18): ingen HTML-innsetting, `console`-logging eller lagring.
+
+    Tekstsøk, også i kommentarer: et ord som står i en kommentar, må omformuleres.
+    """
+    funn = [
+        f"{fil.relative_to(JS).as_posix()}: {navn}"
+        for fil in js_filer()
+        for navn, monster in FORBUDTE_JS.items()
+        if re.search(monster, fil.read_text(encoding="utf-8"))
+    ]
+    assert funn == []
+
+
+@pytest.mark.parametrize("tekst", ["el.innerHTML = x", "console.log(t)", "localStorage.x"])
+def test_sokket_finner_forbudte_api_er(tekst):
+    """Kontroll: mønstrene treffer det de skal."""
+    assert any(re.search(m, tekst) for m in FORBUDTE_JS.values())
+
+
+# Inne i en tagg: et attributt `on…=` eller `style=`. Tekst mellom tagger teller ikke.
+HENDELSESATTRIBUTT = r"<[^>]*\son\w+\s*="
+STILATTRIBUTT = r"<[^>]*\sstyle\s*="
+
+
+def test_html_har_ingen_inline_skript_stil_eller_hendelser():
+    """AD-13/AD-18 for alle HTML-filer i `web/`. Bare skriptet med `src` på forsiden."""
+    filer = sorted((PROSJEKTROT / "web").rglob("*.html"))
+    assert filer, "fant ingen HTML-filer"
+    for fil in filer:
+        html = fil.read_text(encoding="utf-8")
+        skript = re.findall(r"<script\b[^>]*>", html)
+        assert all(re.search(r"\ssrc=", s) for s in skript), fil.name
+        assert "<style" not in html, fil.name
+        assert not re.search(STILATTRIBUTT, html), fil.name
+        assert not re.search(HENDELSESATTRIBUTT, html), fil.name
+        assert "javascript:" not in html.lower(), fil.name
+    forside = (PROSJEKTROT / "web" / "index.html").read_text(encoding="utf-8")
+    assert re.findall(r"<script\b[^>]*>", forside) == ['<script type="module" src="/js/main.js">']
+
+
+@pytest.mark.parametrize(
+    ("html", "treff"),
+    [
+        ('<button onclick="x()">', True),
+        ("<div\n  onload = 'x'>", True),
+        ("<p>Klikk on = av</p>", False),
+        ('<p data-on="x">', False),
+    ],
+)
+def test_hendelsesmonsteret_treffer_bare_attributter(html, treff):
+    assert bool(re.search(HENDELSESATTRIBUTT, html)) is treff
 
 
 DESIGN = next(

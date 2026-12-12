@@ -125,3 +125,30 @@ def side(browser, testserver, blokkerte):
     finally:
         kontekst.close()
     assert blokkerte == [], f"forespørsler utenfor testserveren ble blokkert: {blokkerte}"
+
+
+@pytest.fixture
+def side_med_bfcache(playwright, browser_type_launch_args, testserver, blokkerte):
+    """Som `side`, men Chromium startes uten Playwrights `--disable-back-forward-cache`
+    (Story 1.8, R1), slik at nettleserens tilbake/fram-cache kan brukes."""
+    nettleser = playwright.chromium.launch(
+        **browser_type_launch_args, ignore_default_args=["--disable-back-forward-cache"]
+    )
+    kontekst = nettleser.new_context(service_workers="block")
+
+    def kontroller(route):
+        url = urlsplit(route.request.url)
+        if f"{url.scheme}://{url.netloc}" == testserver.opphav:
+            route.continue_()
+        else:
+            blokkerte.append(route.request.url)
+            route.abort()
+
+    kontekst.route("**/*", kontroller)
+    side = kontekst.new_page()
+    try:
+        yield side
+    finally:
+        kontekst.close()
+        nettleser.close()
+    assert blokkerte == [], f"forespørsler utenfor testserveren ble blokkert: {blokkerte}"

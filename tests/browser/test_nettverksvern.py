@@ -25,7 +25,13 @@ PROV_FETCH = """async (url) => {
 
 
 def test_rutekontrollen_avbryter_fremmed_opphav(side, testserver, blokkerte):
+    # På appens side stopper CSP-en (`default-src 'self'`, Story 1.8) forespørselen før
+    # den når rutekontrollen.
     side.goto(testserver.opphav + "/")
+    assert side.evaluate(PROV_FETCH, FREMMED_URL) == "avbrutt"
+    assert blokkerte == []
+    # Uten CSP (about:blank) er det rutekontrollen som avbryter.
+    side.goto("about:blank")
     assert side.evaluate(PROV_FETCH, FREMMED_URL) == "avbrutt"
     # Forventet blokkering: kontrolleres og tømmes her, ellers feiler `side`-fixturen.
     assert blokkerte == [FREMMED_URL]

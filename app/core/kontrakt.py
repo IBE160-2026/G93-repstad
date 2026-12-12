@@ -7,7 +7,7 @@ feltene som står her.
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.feil import Feiltype, Feltnavn
 from app.core.modeller import Forslagstype, Kravstatus, Kravtype
@@ -39,6 +39,15 @@ class AnalyseForesporsel(BaseModel):
     cv: str
     annonse: str
     med_utkast: bool
+
+    @field_validator("cv", "annonse")
+    @classmethod
+    def _ingen_enslig_surrogat(cls, verdi: str) -> str:
+        # JSON tillater `\ud800` alene; teksten kan da ikke kodes som UTF-8 senere
+        # (Story 1.8). Avvises som valideringsfeil, altså 400 `ugyldig_foresporsel`.
+        if any("\ud800" <= tegn <= "\udfff" for tegn in verdi):
+            raise ValueError("ugyldig tegn")
+        return verdi
 
 
 class ValidertKrav(BaseModel):

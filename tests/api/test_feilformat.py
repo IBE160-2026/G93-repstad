@@ -11,7 +11,7 @@ import logging
 import pytest
 from mockkilde import MockKilde, les_mockdata
 
-from app.api.feilbehandler import SIKKERHETSHEADERE
+from app.api.sikkerhet import SIKKERHETSHEADERE
 from app.core.feil import HTTP_STATUS, KIFeil
 
 CV = les_mockdata("fiktiv_cv.txt")

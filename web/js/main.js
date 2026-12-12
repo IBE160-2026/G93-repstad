@@ -138,6 +138,14 @@ async function kjorAnalyse() {
 }
 
 async function start() {
+  // AD-2: gjenopprettes siden fra nettleserens tilbake/fram-cache (bfcache), lastes den
+  // på nytt, så tekst, resultater og bekreftelse ikke kommer tilbake. `no-store` gjør
+  // bfcache mindre sannsynlig, men er ingen garanti (Story 1.8).
+  window.addEventListener("pageshow", (hendelse) => {
+    if (hendelse.persisted) {
+      location.reload();
+    }
+  });
   settTekster();
   abonner(tegn);
   el.cv.felt.addEventListener("input", () => settFelt("cv", el.cv.felt.value));

@@ -3,10 +3,12 @@
 import uvicorn
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api.feilbehandler import registrer_feilbehandlere
+from app.api.feilbehandler import FangUventet, registrer_feilbehandlere
 from app.api.ruter import ruter
-from app.ki.anthropic_kilde import AnthropicKilde, lag_klient
+from app.api.sikkerhet import TILLATTE_VERTER, Foresporselsvakt, Sikkerhetsheadere
+from app.ki.anthropic_kilde import AnthropicKilde, Oppsettfeil, lag_klient
 from app.ki.port import KIKilde
 from app.konfig import PROSJEKTROT, Konfig
 
@@ -33,16 +35,30 @@ def lag_app(konfig: Konfig, kilde: KIKilde | None = None) -> FastAPI:
     app.state.konfig = konfig
     app.state.kilde = kilde
     registrer_feilbehandlere(app)
+    # `add_middleware` legger hvert nytt lag ytterst. Rekkefølgen her gir, fra ytterst:
+    # FangUventet → Sikkerhetsheadere → TrustedHost → Foresporselsvakt → rutene.
+    # `FangUventet` skal alltid legges til sist (Story 1.7/1.8, testet).
+    app.add_middleware(Foresporselsvakt)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=TILLATTE_VERTER)
+    app.add_middleware(Sikkerhetsheadere)
+    app.add_middleware(FangUventet)
     app.include_router(ruter)
     app.mount("/", StaticFiles(directory=WEB_MAPPE, html=True, follow_symlink=False), name="web")
     return app
 
 
 def start() -> None:
-    """Starter appen lokalt (kommandoen `uv run cv-assistent`)."""
+    """Starter appen lokalt (kommandoen `uv run cv-assistent`).
+
+    Uvicorns tilgangslogg er slått av (AD-12): URL-er kan inneholde opplysninger.
+    Oppstartsmeldingene beholdes.
+    """
     konfig = Konfig()
-    klient = lag_klient(konfig)
+    try:
+        klient = lag_klient(konfig)
+    except Oppsettfeil as feil:
+        raise SystemExit(str(feil)) from None
     kilde = AnthropicKilde(klient) if klient is not None else None
     # Uvicorn bekrefter selv når serveren faktisk lytter («Uvicorn running on …»).
     print(f"Starter AI CV & Job Application Assistant på http://{VERT}:{PORT}")
-    uvicorn.run(lag_app(konfig, kilde), host=VERT, port=PORT)
+    uvicorn.run(lag_app(konfig, kilde), host=VERT, port=PORT, access_log=False)

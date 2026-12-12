@@ -35,7 +35,7 @@ def test_appens_oppstart_bruker_ikke_mock_porten(monkeypatch):
 
     kjort = {}
     monkeypatch.setattr(main, "Konfig", lambda: Konfig(_env_file=None))
-    monkeypatch.setattr(main.uvicorn, "run", lambda app, host, port: kjort.update(app=app))
+    monkeypatch.setattr(main.uvicorn, "run", lambda app, host, port, **kw: kjort.update(app=app))
     main.start()
     assert kjort["app"].state.kilde is None
 

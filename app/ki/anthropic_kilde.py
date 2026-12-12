@@ -11,13 +11,13 @@ SDK-en verken nøkkel, `ANTHROPIC_AUTH_TOKEN` eller `ANTHROPIC_BASE_URL` fra mil
 `lag_klient` setter SDK- og HTTP-loggerne til WARNING, slik at `ANTHROPIC_LOG=debug`
 ikke logger forespørsler med brukertekst (AD-12).
 
-Kjente begrensninger (vern utsatt til Story 1.8, men avklares før første ekte kall):
-- SDK-en leser fortsatt `ANTHROPIC_CUSTOM_HEADERS`. Headerne derfra legges til etter
-  autorisasjonsheaderne og kan dermed overstyre `x-api-key`, `Authorization` og
-  `anthropic-version`.
-- HTTP-klienten følger proxy-variabler som `HTTPS_PROXY` (`trust_env`), så teksten
-  kan gå via en proxy som er satt i miljøet.
-Begge forutsetter at noen allerede styrer miljøet appen startes i.
+Vern mot miljøet (Story 1.8):
+- SDK-en leser `ANTHROPIC_CUSTOM_HEADERS`, og headerne derfra kan overstyre
+  `x-api-key`, `Authorization` og `anthropic-version`. Er variabelen satt, lager
+  `lag_klient` ingen klient og kaster `Oppsettfeil`.
+- Klienten får en egen HTTP-klient med `trust_env=False`, så proxy-variabler som
+  `HTTPS_PROXY` og `.netrc` ikke brukes. OpenTelemetry-spans er slått av.
+Den som styrer miljøet eller maskinen appen kjører på, kan likevel påvirke den.
 
 Unntak fra AD-4: adapteren gir selv `ufullstendig_svar` når svaret ikke har nøyaktig
 én tekstblokk, fordi `Rasvar` krever en råtekst. All annen validering skjer i pipelinen.
@@ -31,7 +31,7 @@ import logging
 from typing import Any
 
 import anthropic
-from anthropic import AsyncAnthropic, transform_schema
+from anthropic import AsyncAnthropic, DefaultAsyncHttpxClient, transform_schema
 from pydantic import BaseModel
 
 from app.core.feil import KIFeil
@@ -53,6 +53,7 @@ SDK_TIMEOUT_S = 65.0
 # feilkode for det. Endres ordlyden, blir feilen `intern_feil` (ingen nye forsøk uansett).
 _KREDITTORD = ("credit balance", "billing")
 # Loggere som med `ANTHROPIC_LOG=debug` kan logge forespørsler med brukertekst.
+CUSTOM_HEADERS_VARIABEL = "ANTHROPIC_CUSTOM_HEADERS"
 SDK_LOGGERE = ("anthropic", "httpx2", "httpcore2", "httpx", "httpcore")
 
 
@@ -67,16 +68,37 @@ def leverandorskjema(modell: type[BaseModel]) -> dict[str, Any]:
     return transform_schema(modell)
 
 
+class Oppsettfeil(RuntimeError):
+    """Miljøet hindrer en trygg klient. Meldingen inneholder aldri verdier fra miljøet."""
+
+
 def lag_klient(konfig: Konfig) -> AsyncAnthropic | None:
-    """Lager SDK-klienten, eller `None` uten nøkkel (demomodus). Aldri ved import."""
+    """Lager SDK-klienten, eller `None` uten nøkkel (demomodus). Aldri ved import.
+
+    - `ANTHROPIC_CUSTOM_HEADERS` kan overstyre autorisasjonsheaderne i SDK-en; er den
+      satt (lest av `Konfig`, AD-3), lages ingen klient (`Oppsettfeil`, Story 1.8).
+    - Klienten får en egen HTTP-klient med `trust_env=False`, så proxy-variabler og
+      `.netrc` i miljøet ikke brukes, og `open_telemetry=False` (ingen spans med tekst).
+    """
     if konfig.anthropic_api_key is None:
         return None
+    if konfig.anthropic_custom_headers is not None:
+        raise Oppsettfeil(
+            f"{CUSTOM_HEADERS_VARIABEL} er satt i miljøet eller i .env. "
+            "Appen starter ikke med den, "
+            "fordi den kan overstyre autorisasjonen mot AI-tjenesten. Fjern variabelen "
+            "og start appen på nytt."
+        )
     demp_sdk_logging()
     return AsyncAnthropic(
         api_key=konfig.anthropic_api_key.get_secret_value(),
         base_url=BASE_URL,
         max_retries=0,
         timeout=SDK_TIMEOUT_S,
+        http_client=DefaultAsyncHttpxClient(trust_env=False),
+        # AD-12: ingen tracing-spans med CV- eller annonsetekst, uansett
+        # `ANTHROPIC_OPEN_TELEMETRY_*` eller en tracer-provider i miljøet (Story 1.8).
+        open_telemetry=False,
     )
 
 
