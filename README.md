@@ -52,8 +52,24 @@ uv run cv-assistent
 | Ingen `ANTHROPIC_API_KEY`, eller verdien er tom eller bare mellomrom | Demomodus |
 | `ANTHROPIC_API_KEY` er satt | Vanlig modus |
 
-- **Demomodus** skal vise lagrede svar for forhåndsdefinerte testkombinasjoner, uten KI-kall. Foreløpig viser appen et gult demobanner øverst, listen over testkombinasjonene T1–T6 og låste felt i seksjon 1, og den gjør ingen KI-kall. Et valg i listen fyller feltene med den fiktive CV-teksten og annonseteksten. Repoet har ingen lagrede svar ennå (de lages i Epic 4), så alle testkombinasjonene er merket «Ikke tilgjengelig», og «Vis analyse» er deaktivert. Visningen av lagrede svar kommer i Story 3.4 og 3.5.
+- **Demomodus** skal vise lagrede svar for forhåndsdefinerte testkombinasjoner, uten KI-kall. Foreløpig viser appen et gult demobanner øverst, listen over testkombinasjonene T1–T6 og låste felt i seksjon 1, og den gjør ingen KI-kall. Et valg i listen fyller feltene med den fiktive CV-teksten og annonseteksten. Repoet har ingen lagrede svar ennå (de lages i Epic 4), så alle testkombinasjonene er merket «Ikke tilgjengelig», og «Vis analyse» er deaktivert. Appen kan laste inn og kontrollere et lagret svar (`GET /api/demo/{id}`, Story 3.4), men visningen i nettleseren kommer i Story 3.5. Se «Lagrede svar og integritetskontroll» under.
 - **Vanlig modus** sender CV og annonse til KI-tjenesten (Anthropic). Integrasjonen med Anthropic er implementert og testet med en falsk klient, men den er ennå ikke verifisert med ekte API-kall. Om nøkkelen er gyldig, vises derfor først ved et ekte kall.
+
+#### Lagrede svar og integritetskontroll
+
+Et lagret svar ligger i `data/lagrede-svar/T{n}.json` og lages av evalueringen i Epic 4. Før det vises, kontrollerer appen SHA-256 for råsvaret, CV-fila og annonsefila, at skjemaversjonen og promptversjonen stemmer med koden, og at fila gjelder riktig testkombinasjon. Deretter går svaret gjennom samme behandling som i vanlig modus, så et sitat som ikke står i CV-teksten, nedgraderes på samme måte. Hashmetoden står i `app/core/integritet.py`.
+
+- En bestått kontroll betyr bare at filene ikke er endret mot de registrerte referanseverdiene. Den er ikke alene bevis på at svaret kommer fra en ekte KI-kjøring. Opphavet kontrolleres mot evalueringsloggen i Epic 4.
+- «Tilgjengelig» i listen betyr foreløpig bare at en vanlig fil `T{n}.json` finnes i `data/lagrede-svar/` og at testkombinasjonen ikke står i `mangler.json`. Integriteten kontrolleres først når svaret hentes.
+- `GET /api/demo/{id}` svarer:
+  - 200 med analyseresultatet, merket `metadata.kilde = "lagret"`, likt med og uten API-nøkkel.
+  - 404 `lagret_svar_mangler` for en ukjent id, en testkombinasjon i `mangler.json`, eller når det ikke finnes noen tillatt fil (ingen fil, en mappe, en lenke som ikke virker eller en lenke ut av mappen).
+  - 500 `lagret_svar_ugyldig` når fila finnes, men innholdet eller integriteten ikke består kontrollen, og når `mangler.json` er ugyldig.
+  - 500 `intern_feil` når selve testdataene i `data/testdata/` er ødelagt.
+  Feilsvarene inneholder ingen stier, hasher eller filinnhold.
+- En ugyldig `mangler.json` stopper hele listen med `intern_feil` (`GET /api/demo`).
+- Fillesingen godtar bare filer innenfor `data/testdata/` og `data/lagrede-svar/`, og mappene selv må ligge i datamappen. Kontrollen gjelder stien når den løses opp, og er et vern mot feil i dataene, ikke mot noen som kan endre filsystemet samtidig.
+- Repoet har ingen lagrede svar ennå. De automatiske testene bruker konstruerte demofiler i `tests/mockdata/demofiler/`. Det er testfixtures, ikke KI-svar.
 
 ### Utviklingsserver med mock-port (bare for utvikling)
 

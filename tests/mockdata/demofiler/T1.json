@@ -1,0 +1,20 @@
+{
+  "evaluering_id": "TESTFIXTURE-konstruert-ikke-evaluering",
+  "testkombinasjon": "T1",
+  "kjoring": 1,
+  "forsok": 1,
+  "tidspunkt": "2026-12-13T12:00:00+01:00",
+  "modell": "testfixture-ikke-en-modell",
+  "sdk_versjon": "testfixture",
+  "promptversjon": "p2",
+  "skjemaversjon": "v1",
+  "innstillinger": {"max_tokens": 8000, "thinking": "disabled"},
+  "stop_reason": "end_turn",
+  "request_id": "testfixture-ingen-request-id",
+  "input_tokens": "ukjent",
+  "output_tokens": "ukjent",
+  "rasvar_tekst": "{\"krav\":[{\"id\":\"K1\",\"tekst\":\"Fagbrev i IT-utviklerfaget eller annen relevant utdanning innen IT\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Fagbrev i IT-utviklerfaget, 2024.\"},{\"id\":\"K2\",\"tekst\":\"Minst ett års erfaring med brukerstøtte\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"IT-konsulent, brukerstøtte – Brattvoll IT-service AS, 2024–i dag\"},{\"id\":\"K3\",\"tekst\":\"Erfaring med Windows og Microsoft 365\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Feilsøker Windows 11 og Microsoft 365\"},{\"id\":\"K4\",\"tekst\":\"Gode norskkunnskaper, muntlig og skriftlig\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Norsk: morsmål.\"},{\"id\":\"K5\",\"tekst\":\"Erfaring med brukeradministrasjon i Active Directory eller Entra ID\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"dekket\",\"kildehenvisning\":\"Oppretter og vedlikeholder brukerkontoer og grupper i Active Directory og Entra ID.\"},{\"id\":\"K6\",\"tekst\":\"Kjennskap til ITIL eller et annet rammeverk for IT-tjenestestyring\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"dekket\",\"kildehenvisning\":\"Sertifisert i ITIL 4 Foundation\"},{\"id\":\"K7\",\"tekst\":\"Erfaring med skripting, for eksempel i PowerShell\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"dekket\",\"kildehenvisning\":\"Har laget PowerShell-skript som oppretter brukerkontoer for nye trenere automatisk.\"}],\"forslag\":[{\"type\":\"fremhev\",\"krav_ider\":[\"K7\"],\"forslag\":\"Flytt PowerShell-skriptene fra «Annet» opp under arbeidserfaring.\",\"begrunnelse\":\"Skripting er en ønsket kvalifikasjon og står nå langt nede.\",\"cv_grunnlag\":\"Har laget PowerShell-skript som oppretter brukerkontoer for nye trenere automatisk.\"}],\"soknadsutkast\":\"KONSTRUERT TESTFIXTURE, IKKE ET KI-SVAR. Jeg søker stillingen som IT-supportmedarbeider hos Vestbris Forsikring AS. Jeg har fagbrev i IT-utviklerfaget og gir i dag brukerstøtte til kundebedrifter i Windows 11 og Microsoft 365.\"}",
+  "sha256_rasvar": "eafa97afb4a8340a27494f5d879b3cddab4832a22ff2d3d3c254642971b55e3e",
+  "sha256_cv": "b6dc459b3ff3fb18855dce6287deb8643e002b22c5ab3a9150efb89fbe0549a9",
+  "sha256_annonse": "6e3509056f35eb826f831f0c4c6ba5e9a041258d5a49b6409b81c37d446b27a1"
+}

@@ -14,6 +14,7 @@ from app.core.kontrakt import (
     Utkastresultat,
 )
 from app.core.pipeline import kjor_analyse, kjor_soknadsutkast
+from app.demo.innlaster import LagretSvarMangler, LagretSvarUgyldig, vis_lagret
 from app.demo.liste import Demodatafeil, les_demoliste
 
 ruter = APIRouter(prefix="/api")
@@ -72,5 +73,21 @@ def hent_demoliste(request: Request):
     """
     try:
         return les_demoliste(request.app.state.datamappe)
+    except Demodatafeil:
+        return feilsvar("intern_feil")
+
+
+@ruter.get("/demo/{id_}", response_model=Analyseresultat)
+def hent_lagret_svar(id_: str, request: Request):
+    """Det lagrede svaret for én testkombinasjon (Story 3.4, AD-16, FR-16).
+
+    Ingen KI-kall og ingen referanse til porten. Feilsvarene har ingen detaljer.
+    """
+    try:
+        return vis_lagret(id_, request.app.state.datamappe)
+    except LagretSvarMangler:
+        return feilsvar("lagret_svar_mangler")
+    except LagretSvarUgyldig:
+        return feilsvar("lagret_svar_ugyldig")
     except Demodatafeil:
         return feilsvar("intern_feil")

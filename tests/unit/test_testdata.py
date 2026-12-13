@@ -16,6 +16,7 @@ PROSJEKTROT = Path(__file__).resolve().parents[2]
 DATA = PROSJEKTROT / "data"
 TESTDATA = DATA / "testdata"
 MOCKDATA = PROSJEKTROT / "tests" / "mockdata"
+DEMOFILER = MOCKDATA / "demofiler"
 # Utviklingseksemplene fra Story 4.4. Finnes ikke mappen, hoppes kontrollen synlig over (PF-17).
 UTVIKLINGSEKSEMPLER = DATA / "utviklingseksempler"
 WEB = PROSJEKTROT / "web"
@@ -91,11 +92,14 @@ def strengverdier(verdi: object) -> list[str]:
     return []
 
 
-def tekster_i(mappe: Path) -> list[str]:
+def tekster_i(mappe: Path, unntak: Path | None = None) -> list[str]:
     """Teksten i utviklingseksemplene. JSON leses som strengverdier, så `\\u`-escaper
-    sammenlignes riktig. Uventede filtyper avvises i stedet for å dekodes."""
+    sammenlignes riktig. Uventede filtyper avvises i stedet for å dekodes. Filer under
+    `unntak` tas ikke med."""
     tekster = []
     for fil in datafiler(mappe):
+        if unntak is not None and fil.is_relative_to(unntak):
+            continue
         if fil.name == ".gitkeep":
             continue
         if fil.suffix in TEKST_SUFFIKS:
@@ -249,7 +253,10 @@ def test_testdataene_deler_ikke_tekst_med_utviklingseksemplene(mappe: Path):
     """
     if not mappe.is_dir():
         pytest.skip(f"{mappe.name} finnes ikke ennå (Story 4.4)")
-    andre = tekster_i(mappe)
+    # Unntak (Story 3.4): de konstruerte demofilene i `tests/mockdata/demofiler/` må sitere
+    # CV1 for å teste kildekontrollen. De sendes aldri til en port og brukes ikke til
+    # utviklingskall; det kontrollerer `test_demofilene_brukes_ikke_av_mockporten`.
+    andre = tekster_i(mappe, unntak=DEMOFILER)
     andre_normalisert = normaliser("\n".join(andre))
     t_tekster = [uten_merkelinje(les(TESTDATA / navn)) for navn in TEKSTFILER]
     t_normalisert = normaliser("\n".join(t_tekster))
@@ -263,3 +270,43 @@ def test_testdataene_deler_ikke_tekst_med_utviklingseksemplene(mappe: Path):
         fullt = personnavn(les(TESTDATA / navn))
         for del_ in (fullt, fullt.split()[-1]):
             assert not re.search(rf"(?<!\w){re.escape(del_)}(?!\w)", "\n".join(andre)), del_
+
+
+def test_demofilene_brukes_ikke_av_mockporten():
+    """Unntaket over gjelder bare de konstruerte demofilene. Verken mock-porten,
+    utviklingsserveren eller adapteren viser til dem, så teksten fra T1–T6 i dem brukes
+    aldri til utviklingskall (PF-17).
+
+    Søket skiller ikke mellom store og små bokstaver (P7), så også `DEMOFILER` fanges. Appen
+    selv (`app/`) viser heller aldri til dem; den leser bare `data/lagrede-svar/`.
+    """
+    for fil in (
+        PROSJEKTROT / "tests" / "mockkilde.py",
+        PROSJEKTROT / "tests" / "utviklingsserver.py",
+        PROSJEKTROT / "tests" / "conftest.py",
+        PROSJEKTROT / "tests" / "loopback.py",
+        *sorted((PROSJEKTROT / "app").rglob("*.py")),
+    ):
+        # `eval/lag_demofiler.py` (Epic 4) er et skript, ikke mappen med fixtures.
+        treff = re.search(r"(?<!lag_)demofiler", fil.read_text(encoding="utf-8"), re.IGNORECASE)
+        assert treff is None, fil.name
+
+
+def test_demofilene_er_merket_som_konstruerte():
+    """P7: nye fixtures (også i Story 3.5) er lov, men bare som `README.md` og `T{n}.json`
+    for T1–T6, og hver `T{n}.json` er tydelig merket som konstruert. Skjulte filer som
+    `.DS_Store` ignoreres. De ekte demofilene fra Epic 4 i `data/lagrede-svar/` skal aldri
+    bære merkingen, så konstruerte og faktiske svar holdes atskilt."""
+    navn = {f.name for f in DEMOFILER.iterdir() if not f.name.startswith(".")}
+    assert "README.md" in navn
+    demofiler = navn - {"README.md"}
+    assert demofiler, "minst én konstruert demofil forventes"
+    assert all(re.fullmatch(r"T[1-6]\.json", n) for n in demofiler), sorted(demofiler)
+    for n in demofiler:
+        innhold = json.loads((DEMOFILER / n).read_text(encoding="utf-8"))
+        assert innhold["evaluering_id"].startswith("TESTFIXTURE"), n
+        assert innhold["modell"].startswith("testfixture"), n
+        assert "KONSTRUERT TESTFIXTURE, IKKE ET KI-SVAR." in innhold["rasvar_tekst"], n
+    lagrede = DATA / "lagrede-svar"
+    for fil in sorted(lagrede.glob("*.json")) if lagrede.is_dir() else ():
+        assert "testfixture" not in fil.read_text(encoding="utf-8").lower(), fil.name

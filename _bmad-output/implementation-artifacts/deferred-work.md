@@ -169,3 +169,22 @@ Står igjen:
 - source_spec: `_bmad-output/implementation-artifacts/spec-3-3-liste-over-testkombinasjoner.md`
   summary: Når `GET /api/demo` feiler, finnes det ingen vei tilbake. Etter «Lukk» står brukeren uten liste og uten melding, og teksten sier «prøv igjen» uten at det finnes en knapp. Teksten og muligheten for nytt forsøk skal avklares senest i Epic 5, før sluttlevering.
   evidence: Funnet i den åpne gjennomgangen i steg 4. `main.js` kaller `hentDemoliste` bare én gang i `start()`, og `lukkFeil` fjerner feilen uten å hente listen på nytt.
+
+## Fra Story 3.4 (steg 3, 2026-12-13)
+
+- **Flyttet til 3.5 (beslutningspunkt 8):** forklaringen «Krever vanlig modus med API-nøkkel.» ved «Generer nytt søknadsutkast» og testen av at banneret er synlig i M1 og M2. Begge krever at seksjon 4 vises med lagrede svar, og det kommer i 3.5.
+- **3.5:** «Vis analyse» skal kalle `GET /api/demo/{id}` og vise demofeilmeldingene for `lagret_svar_ugyldig` og `lagret_svar_mangler` fra EXPERIENCE.md. Klikk på «Vis analyse» skal bruke den konstruerte `tests/mockdata/demofiler/T1.json`.
+- **`tilgjengelig` (beslutningspunkt 3):** betyr foreløpig at en demofil finnes innenfor `lagrede-svar/` og at testkombinasjonen ikke står i `mangler.json`. Det betyr ikke at integriteten er kontrollert. Det skjer i `vis_lagret`.
+- **Epic 4, formatet:** `eval/lag_demofiler.py` må skrive `Tn.json` som `Demofil` og `mangler.json` som en liste med `{testkombinasjon, evaluering_id, antall_forsok}` (beslutningspunkt 2). Hashene skal lages med `app/core/integritet.py`.
+- **Epic 4, T1–T6-testen:** `test_hver_testkombinasjon_har_demofil_eller_mangelpost` hoppes over så lenge `data/lagrede-svar/` verken har demofiler eller `mangler.json`. Når de første filene finnes, kjøres testen og krever en gyldig demofil eller en mangelpost for hver T. Den er obligatorisk i NFR-17-sluttkontrollen og kan ikke skjule en manglende leveranse. Utsatt fra steg 4: en dokumentert mangel gir bare en `UserWarning` og regnes **ikke** som oppfylt FR-15, selv om `mangler.json` er gyldig og testen teknisk består. Epic 4 bestemmer hvordan NFR-17-sluttkontrollen fanger advarselen (for eksempel `-W error::UserWarning` eller en egen rapport) og rapporterer hver mangel som ikke oppfylt FR-15.
+- **Epic 4, opphav:** SHA-256 er en integritetskontroll mot registrerte referanseverdier, ikke alene et bevis på at svaret kommer fra en ekte KI-kjøring. Sporingen mot evalueringsloggen gjøres i Epic 4.
+- **PF-17-unntak:** `test_testdataene_deler_ikke_tekst_med_utviklingseksemplene[mockdata]` ser bort fra `tests/mockdata/demofiler/`, fordi demofilene må sitere CV1. Testen `test_demofilene_brukes_ikke_av_mockporten` viser at verken mock-porten, utviklingsserveren eller `app/ki` viser til dem.
+
+## Fra Story 3.4 (steg 4, 2026-12-13)
+
+- **Gjenværende begrensninger, akseptert innenfor prosjektets avgrensning:**
+  - Stikontrollen i `app/demo/filer.py` gjelder stien i det øyeblikket den løses opp. Den verner mot lenker og stier i dataene, ikke mot noen som kan endre filsystemet samtidig. Forsvinner en demofil mellom kontrollen og lesingen, blir svaret `lagret_svar_ugyldig` i stedet for `lagret_svar_mangler`.
+  - `_dato` godtar alle ISO 8601-former som `datetime.fromisoformat` godtar, også basisformatet, så lenge tidssonen er med.
+  - `forsok`, `evaluering_id` og `sdk_versjon` valideres, men sammenlignes ikke med `mangler.json` eller evalueringsloggen. Det hører til sporingen i Epic 4.
+  - Kontrollene reduserer risikoen for at endrede eller feilplasserte filer vises, men de er ingen absolutt garanti.
+- **P4:** at `ValidationError` og `ValueError` fra `Rasvar`, `Metadata` og `behandle_rasvar` blir `lagret_svar_ugyldig`, er et forsvar uten egen test. Med de strenge kontrollene i `Demofil` er det ikke funnet noen demofil som når dit.

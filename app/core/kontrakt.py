@@ -6,9 +6,9 @@ feltene som står her.
 """
 
 import re
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
 
 from app.core.feil import Feiltype, Feltnavn
 from app.core.modeller import KRAVID_MONSTER, Forslagstype, Kravstatus, Kravtype, _ikke_blank
@@ -192,3 +192,54 @@ class Feilsvar(BaseModel):
     model_config = _KONTRAKT
 
     feil: list[Feilelement]
+
+
+# --- Logg- og demoformene (AD-15, AD-16, AD-20, Story 3.4) ----------------------------
+# Brukes av `app/demo` og senere av `eval/`. Sendes aldri til nettleseren.
+
+Sha256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+
+
+class Demofil(BaseModel):
+    """Ett lagret svar i `data/lagrede-svar/Tn.json`. Feltene følger `Demofil` i AD-20, med
+    samme feltnavn som forsøksposten i evalueringsloggen (AD-15, Epic 4).
+
+    CV- og annonsefila finnes fra `testkombinasjoner.json`, ikke fra demofilen. Hashmetoden
+    står i `app/core/integritet.py`.
+    """
+
+    model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
+
+    evaluering_id: Annotated[str, AfterValidator(_ikke_blank)]
+    testkombinasjon: TestkombinasjonId
+    # NFR-13 og AD-15: en evaluering planlegger 3 kjøringer (eller 1), så 1–3 (P6).
+    kjoring: int = Field(ge=1, le=3)
+    forsok: int = Field(ge=1, le=3)
+    tidspunkt: Annotated[str, AfterValidator(_ikke_blank)]
+    modell: Annotated[str, AfterValidator(_ikke_blank)]
+    sdk_versjon: Annotated[str, AfterValidator(_ikke_blank)]
+    promptversjon: Annotated[str, AfterValidator(_ikke_blank)]
+    skjemaversjon: Annotated[str, AfterValidator(_ikke_blank)]
+    innstillinger: dict[str, str | int | float | bool | None]
+    stop_reason: str | None
+    # Ukjente verdier skrives som `"ukjent"` (AD-15), ikke som tom tekst eller negative tall.
+    request_id: Annotated[str, AfterValidator(_ikke_blank)]
+    input_tokens: Annotated[int, Field(ge=0)] | Ukjent
+    output_tokens: Annotated[int, Field(ge=0)] | Ukjent
+    rasvar_tekst: str
+    sha256_rasvar: Sha256
+    sha256_cv: Sha256
+    sha256_annonse: Sha256
+
+
+class Manglerpost(BaseModel):
+    """Én testkombinasjon uten gyldig og fullstendig forsøk (AD-16, `mangler.json`).
+
+    `mangler.json` er en JSON-liste med slike poster, høyst én per testkombinasjon.
+    """
+
+    model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
+
+    testkombinasjon: TestkombinasjonId
+    evaluering_id: Annotated[str, AfterValidator(_ikke_blank)]
+    antall_forsok: int = Field(ge=0)
