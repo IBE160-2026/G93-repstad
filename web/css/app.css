@@ -524,3 +524,22 @@ body {
   justify-content: flex-end;
   gap: var(--avstand-3);
 }
+
+/* Demobanner (DESIGN.md demo-banner, UX-DR22): først på siden, i full bredde, kan ikke lukkes. */
+.demo-banner {
+  background: var(--farge-demo-bg);
+  color: var(--farge-demo-text);
+  border-bottom: 2px solid var(--farge-demo-border);
+  padding: var(--avstand-3) var(--page-gutter);
+}
+
+.demo-banner p {
+  margin: 0;
+}
+
+/* Forklaring over de låste feltene i demomodus (UX-DR24, FR-17). */
+.laast-forklaring {
+  margin: 0 0 var(--avstand-4);
+  font: var(--type-small);
+  color: var(--farge-text-muted);
+}

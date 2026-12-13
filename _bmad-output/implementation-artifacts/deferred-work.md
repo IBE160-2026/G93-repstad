@@ -138,3 +138,23 @@ Står igjen:
 - **Merkelinjen sendes med (4.3):** første linje i hver CV og annonse sier at innholdet er fiktivt, og den er en del av modellens input. 4.3 bør følge med på om modellen nevner den i søknadsutkastet.
 - **Test for AD-17 og PF-17 (Story 3.2 eller 4.2):** ingen `.py`-fil i `app/` og ingen fil i `web/` skal lese `data/fasit/` eller `data/utviklingseksempler/`. I dag gir `grep` ingen treff. Testen er utsatt for ikke å utvide omfanget av 3.1.
 - **Kjent begrensning (evalueringsrapporten):** alle eksplisitte *mangler* står i T3 og bygger på at CV-en sier «jeg har ikke …». Andre former, som et dokumentert lavere nivå enn kravet, er ikke med i settet. ITIL i T1 og offentlig forvaltning i T4 er skjønnspunkter der modellen kan trekke for sterke slutninger.
+
+## Fra Story 3.2 (steg 3, 2026-12-13)
+
+- **Banneret i M1 og M2 (AC 5, beslutningspunkt 3):** nettlesertestene viser banneret i M0. Når «Vis analyse» og bytte av testkombinasjon finnes, skal 3.4 og 3.5 teste at banneret fortsatt er synlig i M1 og M2.
+- **«Generer nytt søknadsutkast» i demomodus (beslutningspunkt 4):** knappen er deaktivert, men mangler forklaringen «Krever vanlig modus med API-nøkkel.». Seksjon 4 vises først med lagrede svar, så dette legges inn og testes i 3.4.
+- **Test for AD-17 og PF-17 (beslutningspunkt 5):** testen for at `app/` og `web/` ikke leser `data/fasit/` eller `data/utviklingseksempler/` er flyttet fra 3.2 til 3.3, der `app/demo` begynner å lese `data/`.
+- **«Vis analyse» er alltid deaktivert:** til listen over testkombinasjoner finnes (3.3).
+- **AC 5 er foreløpig bare verifisert for M0 (steg 4):** banneret er testet synlig i M0 (`test_demomodus.py`). M1 og M2 finnes ikke før 3.4 og 3.5, og testene for banneret der skal legges til i de storyene.
+- **D1, nullstilling ved bytte til demomodus (Story 3.6, AD-5):** i 3.2 skjer overgangen til demo bare ved oppstart, og `settStatus` nullstiller da `felter`, `bekreftet` og `feil`. Når brukeren velger demomodus etter E2 (3.6), må hele tilstanden fra vanlig modus nullstilles, med en regresjonstest per felt som setter feltet før byttet og kontrollerer verdien etter:
+  - `felter` → `{ cv: "", annonse: "" }`, også verdiene på siden
+  - `bekreftet` → `false`
+  - `feil` → `null`, også varselboksene i seksjon 1 og 4
+  - `pagaende` → `null`. Et kall som pågår, må ikke kunne skrive resultatet inn etter byttet.
+  - `analysert_input` → `null`
+  - `siste_analyse_feilet` → `false`
+  - `sist_fullfort` → `null`, så statuslinjen ikke viser en melding fra vanlig modus
+  - `analyse` → `null`, så seksjon 2 og 3 skjules
+  - `utkast` → `null`, så seksjon 4 skjules, uten dialog (AD-5: modusbytte tømmer utkastet)
+  - `demo` → `{ liste: [...], valgt: null, vist: null }` (M0)
+  - `modus` → `"demo"`, og `grenser` beholdes

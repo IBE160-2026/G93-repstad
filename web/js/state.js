@@ -44,14 +44,36 @@ export function abonner(abonnent) {
   return () => abonnenter.delete(abonnent);
 }
 
+const MODUSER = new Set(["vanlig", "demo"]);
+
 export function settStatus(status) {
+  // Ukjent modus (P2, steg 4) tas ikke inn: siden blir stående som når statuskallet feiler,
+  // uten demoelementer og uten mulighet for analyse eller nytt utkast.
+  if (!MODUSER.has(status?.modus)) {
+    return;
+  }
   tilstand.modus = status.modus;
   tilstand.grenser = { ...status.grenser };
+  // Demomodus (M0, AD-5): tekst som sto i feltene før status var kjent (for eksempel
+  // fylt inn av nettleseren), tas ikke med. Feltene starter tomme og låste.
+  if (tilstand.modus === "demo") {
+    tilstand.felter = { cv: "", annonse: "" };
+    tilstand.bekreftet = false;
+    tilstand.feil = null;
+  }
   varsle();
 }
 
 // Endring i et felt fjerner feltets egen feilmelding (UX-DR8). Andre feil står.
+// I demomodus er feltene skrivebeskyttet, og teksten endres ikke (FR-17).
 export function settFelt(navn, verdi) {
+  // `readonly` på feltene hindrer vanligvis at endringen kommer hit. Vakten er et ekstra
+  // lag: kommer det likevel en endring, tegnes siden på nytt, så feltet får tilbake teksten
+  // fra tilstanden.
+  if (tilstand.modus === "demo") {
+    varsle();
+    return;
+  }
   if (tilstand.pagaende !== null || !(navn in tilstand.felter)) {
     return;
   }

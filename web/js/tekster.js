@@ -1,5 +1,6 @@
 // Alle faste tekster i grensesnittet (AD-18). Ordlyden følger EXPERIENCE.md ordrett.
-// Tekstene for demo kommer i senere stories.
+// Demotekstene følger EXPERIENCE.md ordrett (Story 3.2). Tekst om testkombinasjonene står
+// aldri her (AD-17).
 
 // Tall med mellomrom som tusenskille: 15000 → «15 000».
 export function formaterTall(tall) {
@@ -25,6 +26,17 @@ export const TEKSTER = Object.freeze({
   analyser: "Analyser",
   analyserPaaNytt: "Analyser på nytt",
   analyserHjelp: "Lim inn begge tekstene og bekreft informasjonen for å starte analysen.",
+  // Demomodus (UX-DR22, UX-DR24). «Demomodus» står i fet skrift i banneret.
+  demobannerUthevet: "Demomodus",
+  demobanner:
+    " – du ser lagrede svar for fiktive eksempler. Ingenting sendes til en AI-tjeneste. Vil du analysere egen tekst, trenger du vanlig modus med API-nøkkel (se README).",
+  seksjon1Demo: "Velg testkombinasjon",
+  // Ikonet står i et eget element med `aria-hidden`, så skjermlesere ikke leser det opp (P7).
+  laastIkon: "🔒",
+  laastForklaring:
+    "Feltene er låst i demomodus. Demomodus viser bare de forhåndsdefinerte testkombinasjonene. Slik analyserer du egen tekst: se «Vanlig modus» i README.",
+  visAnalyse: "Vis analyse",
+  kreverVanligModus: "Krever vanlig modus med API-nøkkel.",
   kravanalyse: "Kravanalyse",
   // Statusmerkene (DESIGN.md): ikon og tekst.
   status: Object.freeze({

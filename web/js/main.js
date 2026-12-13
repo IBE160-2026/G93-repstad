@@ -1,6 +1,7 @@
 // Kobler sammen siden: tekster, hendelser, API og tegning fra tilstanden.
 
 import { analyser, hentStatus, lagSoknadsutkast } from "./api.js";
+import { tegnDemobanner } from "./render/demobanner.js";
 import { tegnForslag } from "./render/forslag.js";
 import { tegnKravanalyse } from "./render/kravanalyse.js";
 import { forsteFeltMedFeil, tegnSeksjon1 } from "./render/seksjon1.js";
@@ -29,6 +30,14 @@ import { TEKSTER } from "./tekster.js";
 const hent = (id) => document.getElementById(id);
 
 const el = {
+  demobanner: hent("demobanner"),
+  demobannerUthevet: hent("demobanner-uthevet"),
+  demobannerTekst: hent("demobanner-tekst"),
+  laastForklaring: hent("laast-forklaring"),
+  laastIkon: hent("laast-ikon"),
+  laastTekst: hent("laast-tekst"),
+  visAnalyse: hent("vis-analyse"),
+  demoHjelp: hent("demo-hjelp"),
   appnavn: hent("appnavn"),
   topptekst: hent("topptekst"),
   seksjon1: hent("seksjon1-tittel"),
@@ -87,15 +96,18 @@ const el = {
 function settTekster() {
   el.appnavn.textContent = TEKSTER.appnavn;
   el.topptekst.textContent = TEKSTER.topptekst;
-  el.seksjon1.textContent = TEKSTER.seksjon1;
   el.cvEtikett.textContent = TEKSTER.cvEtikett;
   el.annonseEtikett.textContent = TEKSTER.annonseEtikett;
-  el.cv.felt.placeholder = TEKSTER.cvPlassholder;
-  el.annonse.felt.placeholder = TEKSTER.annonsePlassholder;
   el.personvernTittel.textContent = TEKSTER.personvernTittel;
   el.personvernTekst.textContent = TEKSTER.personvernTekst;
   el.bekreftelse.textContent = TEKSTER.bekreftelse;
   el.hjelp.textContent = TEKSTER.analyserHjelp;
+  el.demobannerUthevet.textContent = TEKSTER.demobannerUthevet;
+  el.demobannerTekst.textContent = TEKSTER.demobanner;
+  el.laastIkon.textContent = TEKSTER.laastIkon;
+  el.laastTekst.textContent = TEKSTER.laastForklaring;
+  el.visAnalyse.textContent = TEKSTER.visAnalyse;
+  el.demoHjelp.textContent = TEKSTER.kreverVanligModus;
   el.analyser.textContent = TEKSTER.analyser;
   el.kravanalyse.textContent = TEKSTER.kravanalyse;
   el.forslag.textContent = TEKSTER.forslag;
@@ -114,6 +126,7 @@ function settTekster() {
 }
 
 function tegn(tilstand) {
+  tegnDemobanner(tilstand, el.demobanner);
   tegnSeksjon1(tilstand, el);
   tegnVarsel(tilstand, el.varsel);
   tegnKravanalyse(tilstand, el.seksjon2);

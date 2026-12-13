@@ -9,6 +9,9 @@
   <script type="module" src="/js/main.js"></script>
 </head>
 <body>
+  <div id="demobanner" class="demo-banner" role="status" hidden>
+    <p><strong id="demobanner-uthevet"></strong><span id="demobanner-tekst"></span></p>
+  </div>
   <header class="app-header">
     <h1 id="appnavn" class="app-tittel"></h1>
     <p id="topptekst" class="tagline"></p>
@@ -16,6 +19,7 @@
   <main class="side">
     <section id="seksjon1" class="section-card" aria-labelledby="seksjon1-overskrift">
       <h2 id="seksjon1-overskrift" class="section-title"><span class="step-number">1</span> <span id="seksjon1-tittel"></span></h2>
+      <p id="laast-forklaring" class="laast-forklaring" hidden><span id="laast-ikon" aria-hidden="true"></span> <span id="laast-tekst"></span></p>
       <div class="felt-rad">
         <div class="felt">
           <label id="cv-etikett" for="cv"></label>
@@ -43,7 +47,9 @@
       </div>
       <div class="handlingsrad">
         <p id="analyser-hjelp" class="hjelpetekst" hidden></p>
+        <p id="demo-hjelp" class="hjelpetekst" hidden></p>
         <p class="status-line"><span id="spinner" class="spinner" aria-hidden="true" hidden></span><span id="statuslinje" role="status" aria-live="polite"></span></p>
+        <button id="vis-analyse" type="button" class="knapp-primar" disabled hidden></button>
         <button id="analyser" type="button" class="knapp-primar" disabled></button>
       </div>
     </section>

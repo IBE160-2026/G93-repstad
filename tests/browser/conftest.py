@@ -1,7 +1,8 @@
 """Oppsett for nettlesertestene (AD-19, deferred D2).
 
-Testserver: appen lages med falsk nøkkel (`_env_file=None`) og en eksplisitt
-innsatt mock-port, og kjøres av Uvicorn i en tråd på `127.0.0.1` med en ledig
+Testserver: appen lages med falsk nøkkel (`testserver`) eller uten nøkkel
+(`demoserver`, demomodus), alltid med `_env_file=None` og en eksplisitt innsatt
+mock-port, og kjøres av Uvicorn i en tråd på `127.0.0.1` med en ledig
 port. Etter testen stoppes serveren; testen feiler hvis tråden fortsatt lever
 eller noe fortsatt lytter på porten.
 
@@ -25,6 +26,7 @@ import errno
 import socket
 import threading
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
@@ -68,10 +70,10 @@ def _faktisk_port(server: uvicorn.Server) -> int:
         pytest.fail(f"fant ikke porten til testserveren i Uvicorns tilstand: {feil!r}")
 
 
-@pytest.fixture
-def testserver():
+@contextmanager
+def _kjor_server(konfig: Konfig):
+    """Kjører appen med en eksplisitt innsatt mock-port og stopper den etterpå."""
     kilde = MockKilde()
-    konfig = Konfig(_env_file=None, anthropic_api_key=FALSK_NOKKEL)
     server = uvicorn.Server(
         uvicorn.Config(
             lag_app(konfig, kilde), host=VERT, port=0, log_level="warning", lifespan="off"
@@ -100,19 +102,37 @@ def testserver():
 
 
 @pytest.fixture
+def testserver():
+    """Vanlig modus: falsk nøkkel og mock-port."""
+    with _kjor_server(Konfig(_env_file=None, anthropic_api_key=FALSK_NOKKEL)) as server:
+        yield server
+
+
+@pytest.fixture
+def demoserver():
+    """Demomodus (Story 3.2): ingen nøkkel. Mock-porten settes inn likevel, slik at
+    testene kan vise at den aldri kalles (FR-16, AD-5)."""
+    with _kjor_server(Konfig(_env_file=None, anthropic_api_key=None)) as server:
+        yield server
+        # Kontrolleres før serveren stoppes (P4). Feiler den, stopper `_kjor_server` likevel
+        # serveren og tråden i sin `finally`.
+        assert server.kilde.kall == [], f"mock-porten ble kalt i demomodus: {server.kilde.kall}"
+
+
+@pytest.fixture
 def blokkerte() -> list[str]:
     """URL-er som rutekontrollen har avbrutt i testen."""
     return []
 
 
-@pytest.fixture
-def side(browser, testserver, blokkerte):
-    """Side i en egen kontekst der bare testserverens opphav er tillatt."""
+@contextmanager
+def _ny_side(browser, opphav: str, blokkerte: list[str]):
+    """Side i en egen kontekst der bare serverens opphav er tillatt."""
     kontekst = browser.new_context(service_workers="block")
 
     def kontroller(route):
         url = urlsplit(route.request.url)
-        if f"{url.scheme}://{url.netloc}" == testserver.opphav:
+        if f"{url.scheme}://{url.netloc}" == opphav:
             route.continue_()
         else:
             blokkerte.append(route.request.url)
@@ -124,6 +144,21 @@ def side(browser, testserver, blokkerte):
         yield side
     finally:
         kontekst.close()
+
+
+@pytest.fixture
+def side(browser, testserver, blokkerte):
+    """Side i vanlig modus der bare testserverens opphav er tillatt."""
+    with _ny_side(browser, testserver.opphav, blokkerte) as side:
+        yield side
+    assert blokkerte == [], f"forespørsler utenfor testserveren ble blokkert: {blokkerte}"
+
+
+@pytest.fixture
+def demoside(browser, demoserver, blokkerte):
+    """Side i demomodus, med samme nettverksvern som `side`."""
+    with _ny_side(browser, demoserver.opphav, blokkerte) as side:
+        yield side
     assert blokkerte == [], f"forespørsler utenfor testserveren ble blokkert: {blokkerte}"
 
 

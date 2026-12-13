@@ -52,7 +52,7 @@ uv run cv-assistent
 | Ingen `ANTHROPIC_API_KEY`, eller verdien er tom eller bare mellomrom | Demomodus |
 | `ANTHROPIC_API_KEY` er satt | Vanlig modus |
 
-- **Demomodus** skal vise lagrede svar for forhåndsdefinerte testkombinasjoner, uten KI-kall. Foreløpig rapporterer appen bare at den er i demomodus; demosvarene er ikke implementert ennå.
+- **Demomodus** skal vise lagrede svar for forhåndsdefinerte testkombinasjoner, uten KI-kall. Foreløpig viser appen et gult demobanner øverst og låste felt i seksjon 1, og den gjør ingen KI-kall. Listen over testkombinasjoner og de lagrede svarene er ikke implementert ennå.
 - **Vanlig modus** sender CV og annonse til KI-tjenesten (Anthropic). Integrasjonen med Anthropic er implementert og testet med en falsk klient, men den er ennå ikke verifisert med ekte API-kall. Om nøkkelen er gyldig, vises derfor først ved et ekte kall.
 
 ### Utviklingsserver med mock-port (bare for utvikling)
