@@ -1,5 +1,7 @@
 """App-fabrikk og oppstart (AD-13, AD-19)."""
 
+from pathlib import Path
+
 import uvicorn
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
@@ -8,6 +10,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from app.api.feilbehandler import FangUventet, registrer_feilbehandlere
 from app.api.ruter import ruter
 from app.api.sikkerhet import TILLATTE_VERTER, Foresporselsvakt, Sikkerhetsheadere
+from app.demo.liste import DATA_MAPPE
 from app.ki.anthropic_kilde import AnthropicKilde, Oppsettfeil, lag_klient
 from app.ki.port import KIKilde
 from app.konfig import PROSJEKTROT, Konfig
@@ -17,12 +20,13 @@ PORT = 8000
 WEB_MAPPE = PROSJEKTROT / "web"
 
 
-def lag_app(konfig: Konfig, kilde: KIKilde | None = None) -> FastAPI:
+def lag_app(konfig: Konfig, kilde: KIKilde | None = None, datamappe: Path = DATA_MAPPE) -> FastAPI:
     """Lager appen.
 
     `kilde` er KI-porten (AD-3). Testene og utviklingsserveren setter inn en
     mock-port. `start()` setter inn Anthropic-adapteren bare når konfigurasjonen
     har en nøkkel; uten nøkkel er appen i demomodus og har ingen port.
+    `datamappe` er `data/`; testene kan sette inn en kopi med egne lagrede svar (Story 3.3).
     API-dokumentasjonen er slått av (AD-13). `web/` monteres etter API-rutene,
     slik at de statiske filene aldri skygger for `/api`.
     """
@@ -34,6 +38,7 @@ def lag_app(konfig: Konfig, kilde: KIKilde | None = None) -> FastAPI:
     )
     app.state.konfig = konfig
     app.state.kilde = kilde
+    app.state.datamappe = datamappe
     registrer_feilbehandlere(app)
     # `add_middleware` legger hvert nytt lag ytterst. Rekkefølgen her gir, fra ytterst:
     # FangUventet → Sikkerhetsheadere → TrustedHost → Foresporselsvakt → rutene.

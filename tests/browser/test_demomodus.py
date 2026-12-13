@@ -253,3 +253,20 @@ def test_uten_status_vises_ikke_banneret(demoside, demoserver):
     for id_ in ("#demobanner", "#laast-forklaring", "#vis-analyse"):
         expect(demoside.locator(id_)).to_be_hidden()
     assert demoside.evaluate(HENT_TILSTAND)["modus"] is None
+
+
+def test_informasjonslinjen_bytter_mellom_utilgjengelige(demoside, demoserver):
+    """P5 (Story 3.3, steg 4): repoets data har ingen lagrede svar, så alle seks er
+    utilgjengelige. Meldingen oppdateres til riktig T{n} ved hvert bytte. Kontrollerer
+    DOM og ARIA, ikke faktisk opplesning i en skjermleser."""
+    apne(demoside, demoserver)
+    melding = demoside.locator("#ingen-lagret")
+    knapp = demoside.get_by_role("button", name="Vis analyse", exact=True)
+    for id_ in ("T1", "T3", "T6", "T2"):
+        demoside.locator(f'.test-option[data-id="{id_}"]').click()
+        expect(melding.locator("strong")).to_have_text(
+            f"Det finnes ikke noe gyldig lagret svar for {id_}."
+        )
+        expect(knapp).to_be_disabled()
+        expect(knapp).to_have_attribute("aria-describedby", "ingen-lagret")
+    expect(demoside.locator(".test-option-status")).to_have_count(6)

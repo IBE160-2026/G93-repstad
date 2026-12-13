@@ -152,3 +152,50 @@ export async function lagSoknadsutkast(foresporsel) {
   }
   return svar;
 }
+
+// Demolisten (AD-20, Story 3.3): nøyaktig `testkombinasjoner`, og hver post nøyaktig de
+// sju feltene med riktige typer. Ukjent form gir `server_utilgjengelig`, som andre
+// ukjente svar, så tegningen aldri bygger på et svar som bryter kontrakten.
+// Nøyaktig T1–T6 i rekkefølge (P1, steg 4): tom, ufullstendig, utvidet eller omstokket
+// liste gir `server_utilgjengelig`, ikke en tom eller feil liste.
+const DEMO_IDER = ["T1", "T2", "T3", "T4", "T5", "T6"];
+const TESTKOMBINASJONSFELT = ["annonse", "beskrivelse", "cv", "id", "sprakscenario", "tilgjengelig", "tittel"];
+
+// Tittel og beskrivelse må ha innhold, ellers får alternativet et tomt navn (P1).
+function erTekst(verdi) {
+  return typeof verdi === "string" && verdi.trim() !== "";
+}
+
+function harTestkombinasjonsform(kombinasjon) {
+  return (
+    erObjekt(kombinasjon) &&
+    Object.keys(kombinasjon).sort().join(",") === TESTKOMBINASJONSFELT.join(",") &&
+    /^T[1-6]$/.test(kombinasjon.id) &&
+    erTekst(kombinasjon.tittel) &&
+    erTekst(kombinasjon.beskrivelse) &&
+    typeof kombinasjon.sprakscenario === "boolean" &&
+    typeof kombinasjon.cv === "string" &&
+    typeof kombinasjon.annonse === "string" &&
+    typeof kombinasjon.tilgjengelig === "boolean"
+  );
+}
+
+function harDemolisteform(data) {
+  if (!erObjekt(data) || Object.keys(data).join(",") !== "testkombinasjoner") {
+    return false;
+  }
+  const liste = data.testkombinasjoner;
+  return (
+    Array.isArray(liste) &&
+    liste.every(harTestkombinasjonsform) &&
+    liste.map((kombinasjon) => kombinasjon.id).join(",") === DEMO_IDER.join(",")
+  );
+}
+
+export async function hentDemoliste() {
+  const svar = await kall("/api/demo");
+  if (svar.ok && !harDemolisteform(svar.data)) {
+    return feil("server_utilgjengelig");
+  }
+  return svar;
+}

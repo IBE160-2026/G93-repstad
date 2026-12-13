@@ -1,7 +1,8 @@
 // Kobler sammen siden: tekster, hendelser, API og tegning fra tilstanden.
 
-import { analyser, hentStatus, lagSoknadsutkast } from "./api.js";
+import { analyser, hentDemoliste, hentStatus, lagSoknadsutkast } from "./api.js";
 import { tegnDemobanner } from "./render/demobanner.js";
+import { tegnDemoliste } from "./render/demoliste.js";
 import { tegnForslag } from "./render/forslag.js";
 import { tegnKravanalyse } from "./render/kravanalyse.js";
 import { forsteFeltMedFeil, tegnSeksjon1 } from "./render/seksjon1.js";
@@ -11,12 +12,14 @@ import {
   abonner,
   analyseFeilet,
   analyseFullfort,
+  demolisteFeilet,
   hentTilstand,
   kanGenerere,
   lukkFeil,
   lukkUtkastfeil,
   redigerUtkast,
   settBekreftet,
+  settDemoliste,
   settFelt,
   settStatus,
   startAnalyse,
@@ -24,6 +27,7 @@ import {
   utkastErRedigert,
   utkastFeilet,
   utkastFullfort,
+  velgTestkombinasjon,
 } from "./state.js";
 import { TEKSTER } from "./tekster.js";
 
@@ -38,6 +42,9 @@ const el = {
   laastTekst: hent("laast-tekst"),
   visAnalyse: hent("vis-analyse"),
   demoHjelp: hent("demo-hjelp"),
+  demoliste: { liste: hent("demoliste"), rutenett: hent("demoliste-rutenett") },
+  ingenLagret: hent("ingen-lagret"),
+  seksjon1Overskrift: hent("seksjon1-overskrift"),
   appnavn: hent("appnavn"),
   topptekst: hent("topptekst"),
   seksjon1: hent("seksjon1-tittel"),
@@ -127,8 +134,10 @@ function settTekster() {
 
 function tegn(tilstand) {
   tegnDemobanner(tilstand, el.demobanner);
+  tegnDemoliste(tilstand, el.demoliste);
   tegnSeksjon1(tilstand, el);
-  tegnVarsel(tilstand, el.varsel);
+  // Feil ved henting av demolisten vises i samme varselboks som analysefeil (Story 3.3).
+  tegnVarsel(tilstand, el.varsel, tilstand.feil?.omrade === "demoliste" ? "demoliste" : "seksjon1");
   tegnKravanalyse(tilstand, el.seksjon2);
   tegnForslag(tilstand, el.seksjon3);
   tegnVarsel(tilstand, el.varselUtkast, "seksjon4");
@@ -139,7 +148,13 @@ function tegn(tilstand) {
 // bekreftelsen når knappen er deaktivert og ikke kan få fokus.
 function lukkVarsel() {
   lukkFeil();
-  const maal = el.analyser.disabled ? el.bekreftet : el.analyser;
+  // I demomodus er både knappen og bekreftelsen utilgjengelige; fokus går til overskriften.
+  const maal =
+    hentTilstand().modus === "demo"
+      ? el.seksjon1Overskrift
+      : el.analyser.disabled
+        ? el.bekreftet
+        : el.analyser;
   maal.focus();
 }
 
@@ -377,6 +392,13 @@ async function start() {
   el.cv.felt.addEventListener("input", () => settFelt("cv", el.cv.felt.value));
   el.annonse.felt.addEventListener("input", () => settFelt("annonse", el.annonse.felt.value));
   el.bekreftet.addEventListener("change", () => settBekreftet(el.bekreftet.checked));
+  // Valg med klikk, mellomrom eller piltast gir `change` på radioknappen (FR-14).
+  el.demoliste.rutenett.addEventListener("change", (hendelse) => {
+    if (hendelse.target.name === "testkombinasjon") {
+      velgTestkombinasjon(hendelse.target.value);
+    }
+  });
+  // «Vis analyse» har ingen handling før Story 3.5 (beslutningspunkt 3).
   el.analyser.addEventListener("click", kjorAnalyse);
   el.seksjon4.felt.addEventListener("input", () => redigerUtkast(el.seksjon4.felt.value));
   // Kopierer teksten slik den står i tilstanden nå, med brukerens endringer (FR-9).
@@ -405,6 +427,15 @@ async function start() {
   const status = await hentStatus();
   if (status.ok) {
     settStatus(status.data);
+  }
+  // Listen hentes bare i demomodus (Story 3.3).
+  if (hentTilstand().modus === "demo") {
+    const demoliste = await hentDemoliste();
+    if (demoliste.ok) {
+      settDemoliste(demoliste.data.testkombinasjoner);
+    } else {
+      demolisteFeilet(demoliste.feil);
+    }
   }
 }
 

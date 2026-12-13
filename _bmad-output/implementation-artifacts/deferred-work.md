@@ -158,3 +158,14 @@ Står igjen:
   - `utkast` → `null`, så seksjon 4 skjules, uten dialog (AD-5: modusbytte tømmer utkastet)
   - `demo` → `{ liste: [...], valgt: null, vist: null }` (M0)
   - `modus` → `"demo"`, og `grenser` beholdes
+
+## Fra Story 3.3 (steg 3, 2026-12-13)
+
+- **`tilgjengelig` (beslutningspunkt 2):** avgjøres foreløpig bare av om `data/lagrede-svar/T{n}.json` finnes som fil. I 3.4 skal `tilgjengelig` også ta hensyn til `mangler.json` og integritetskontrollen, slik at listen og `GET /api/demo/{id}` (404 eller 500) stemmer overens. Repoet har ingen demofiler før Epic 4, så alle seks er «Ikke tilgjengelig» nå.
+- **«Vis analyse» (beslutningspunkt 3):** knappen blir aktiv for en tilgjengelig kombinasjon, men har ingen handling. Handlingen, M1 og M2 med dialogen og testene av dem kommer i 3.5.
+- **Meldingen når listen ikke kan hentes (beslutningspunkt 5):** EXPERIENCE.md har ingen egen tekst for dette. Varselboksen viser bare den andre setningen fra AD-10-teksten for `server_utilgjengelig` eller `intern_feil`, uten fet første setning, og bare med «Lukk». Teksten bør avklares mot EXPERIENCE.md, sammen med demofeilmeldingene i 3.5.
+- **D1 (3.6):** ved overgang til demomodus må listen også hentes (`GET /api/demo`), siden den bare hentes ved oppstart i demomodus nå.
+- **Plassholderfiler i testene (beslutningspunkt 7):** `tests/demodata.py` lager tomme `T{n}.json`. Når 3.4 innfører integritetskontroll i listen, må testene bytte til konstruerte demofiler i `tests/mockdata/`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-3-3-liste-over-testkombinasjoner.md`
+  summary: Når `GET /api/demo` feiler, finnes det ingen vei tilbake. Etter «Lukk» står brukeren uten liste og uten melding, og teksten sier «prøv igjen» uten at det finnes en knapp. Teksten og muligheten for nytt forsøk skal avklares senest i Epic 5, før sluttlevering.
+  evidence: Funnet i den åpne gjennomgangen i steg 4. `main.js` kaller `hentDemoliste` bare én gang i `start()`, og `lukkFeil` fjerner feilen uten å hente listen på nytt.

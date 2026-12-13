@@ -27,6 +27,13 @@ export function varselType(tilstand, omrade = "seksjon1") {
   if (annen === undefined) {
     return null;
   }
+  // Demolisten (Story 3.3): «ingen kontakt med appen», også ved tidsavbrudd (P3; teksten
+  // for tidsavbrudd handler om AI-tjenesten), ellers feil i appen.
+  if (omrade === "demoliste") {
+    return ["server_utilgjengelig", "tidsavbrudd"].includes(annen.type)
+      ? "server_utilgjengelig"
+      : "intern_feil";
+  }
   if (annen.type === "ugyldig_nokkel") {
     return "ugyldig_nokkel";
   }
@@ -34,7 +41,13 @@ export function varselType(tilstand, omrade = "seksjon1") {
 }
 
 // Første (fete) setning og resten, etter område og type (EXPERIENCE.md).
+// Demolisten (Story 3.3, beslutningspunkt 5): EXPERIENCE.md har ingen egen melding når
+// listen ikke kan hentes. Bare den andre setningen for feiltypen brukes, fordi den første
+// («Analysen ble ikke fullført.») ikke gjelder her. Ingen fet setning.
 function meldingstekst(type, omrade) {
+  if (omrade === "demoliste") {
+    return [null, TEKSTER.analysefeil[type][1]];
+  }
   if (type === "ugyldig_nokkel") {
     return TEKSTER.ugyldigNokkel;
   }
@@ -65,13 +78,20 @@ export function tegnVarsel(tilstand, el, omrade = "seksjon1") {
   }
   const e2 = type === "ugyldig_nokkel";
   const [fet, resten] = meldingstekst(type, omrade);
-  const sterk = document.createElement("strong");
-  sterk.textContent = fet;
-  el.melding.replaceChildren(sterk, document.createTextNode(` ${resten}`));
-  el.provIgjen.hidden = e2;
+  if (fet === null) {
+    el.melding.replaceChildren(document.createTextNode(resten));
+  } else {
+    const sterk = document.createElement("strong");
+    sterk.textContent = fet;
+    el.melding.replaceChildren(sterk, document.createTextNode(` ${resten}`));
+  }
+  // Demolisten har bare «Lukk»: ingenting sendes til AI-tjenesten (EXPERIENCE.md).
+  el.provIgjen.hidden = e2 || omrade === "demoliste";
   // «Prøv igjen» følger de samme reglene som handlingen den gjentar (bekreftelse,
   // én handling om gangen).
-  if (omrade === "seksjon4") {
+  if (omrade === "demoliste") {
+    el.lukk.hidden = false;
+  } else if (omrade === "seksjon4") {
     el.provIgjen.disabled = !kanGenerere(tilstand);
     settBekreftelseshjelp(el.provIgjen, tilstand);
     // E1 i seksjon 4 har bare «Prøv igjen» (EXPERIENCE.md); E2 har «Lukk».

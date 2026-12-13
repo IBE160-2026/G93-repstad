@@ -2,7 +2,7 @@
 // hjelpetekst og «Analyser» (UX-DR5–8), og M0 i demomodus (UX-DR24, FR-17). Tekst settes bare med
 // `textContent`.
 
-import { kanAnalysere, statusmelding } from "../state.js";
+import { kanAnalysere, kanViseAnalyse, statusmelding, valgtTestkombinasjon } from "../state.js";
 import { lengde } from "../tegn.js";
 import { TEKSTER } from "../tekster.js";
 
@@ -74,6 +74,27 @@ export function forsteFeltMedFeil(tilstand) {
 // ingen melding leses opp to ganger.
 const MELDINGER = { ferdig: "analyseFerdig", oppdatert: "analyseOppdatert" };
 
+// En valgt testkombinasjon uten gyldig lagret svar (Story 3.3, EXPERIENCE.md): meldingen
+// står synlig i seksjon 1 og forklarer hvorfor «Vis analyse» er deaktivert. Den knyttes
+// til knappen bare mens den vises.
+function tegnIngenLagretSvar(tilstand, el) {
+  const valgt = tilstand.modus === "demo" ? valgtTestkombinasjon(tilstand) : null;
+  const vis = valgt !== null && valgt.tilgjengelig === false;
+  // Elementet står alltid i DOM-en som en høflig levende region (P5), så en endret melding
+  // kan bli lest opp. Tomt når ingen melding gjelder; stilen settes bare med innhold.
+  el.ingenLagret.classList.toggle("metadata-line", vis);
+  if (vis) {
+    const [fet, resten] = TEKSTER.ingenLagretSvar(valgt.id);
+    const sterk = document.createElement("strong");
+    sterk.textContent = fet;
+    el.ingenLagret.replaceChildren(sterk, document.createTextNode(` ${resten}`));
+    el.visAnalyse.setAttribute("aria-describedby", el.ingenLagret.id);
+  } else {
+    el.ingenLagret.replaceChildren();
+    el.visAnalyse.removeAttribute("aria-describedby");
+  }
+}
+
 // Statuslinjen (UX-DR9): lasteteksten mens analysen pågår (S1), ellers meldingen som
 // `statusmelding` avleder av tilstanden.
 export function tegnSeksjon1(tilstand, el) {
@@ -83,11 +104,11 @@ export function tegnSeksjon1(tilstand, el) {
   const vanlig = tilstand.modus === "vanlig";
   const demo = tilstand.modus === "demo";
   // Demomodus (M0, UX-DR24): egen tittel, forklaring over de låste feltene, og «Vis analyse».
-  // «Vis analyse» er deaktivert til listen over testkombinasjoner finnes (Story 3.3).
   el.seksjon1.textContent = demo ? TEKSTER.seksjon1Demo : TEKSTER.seksjon1;
   el.laastForklaring.hidden = !demo;
   el.visAnalyse.hidden = !demo;
-  el.visAnalyse.disabled = true;
+  el.visAnalyse.disabled = !kanViseAnalyse(tilstand);
+  tegnIngenLagretSvar(tilstand, el);
   el.personvern.hidden = !vanlig;
   el.bekreftet.checked = tilstand.bekreftet;
 

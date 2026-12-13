@@ -7,12 +7,14 @@ from app.core import inputkontroll
 from app.core.kontrakt import (
     AnalyseForesporsel,
     Analyseresultat,
+    Demoliste,
     Grenser,
     Status,
     UtkastForesporsel,
     Utkastresultat,
 )
 from app.core.pipeline import kjor_analyse, kjor_soknadsutkast
+from app.demo.liste import Demodatafeil, les_demoliste
 
 ruter = APIRouter(prefix="/api")
 
@@ -59,3 +61,16 @@ async def lag_soknadsutkast(foresporsel: UtkastForesporsel, request: Request):
     if kilde is None:
         return feilsvar("intern_feil")
     return await kjor_soknadsutkast(kilde, foresporsel)
+
+
+@ruter.get("/demo", response_model=Demoliste)
+def hent_demoliste(request: Request):
+    """Listen over testkombinasjoner (Story 3.3, FR-14, AD-17, AD-20).
+
+    Tilgjengelig i begge moduser, uten referanse til porten (AD-5). Ødelagte testdata
+    gir `intern_feil` uten filstier eller andre detaljer.
+    """
+    try:
+        return les_demoliste(request.app.state.datamappe)
+    except Demodatafeil:
+        return feilsvar("intern_feil")

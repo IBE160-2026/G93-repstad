@@ -21,6 +21,7 @@ fordi det ikke er dokumentert at de alltid peker til maskinen selv.
 """
 
 import socket
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -119,16 +120,21 @@ def lag_klient():
     """Lager en testklient. Uten nøkkel: demomodus. Med nøkkel: en falsk nøkkel.
 
     `kilde` er porten som settes inn eksplisitt (i testene alltid en mock-port eller
-    `None`). Alle klienter som lages, lukkes etter testen.
+    `None`). `datamappe` erstatter `data/` (Story 3.3). Alle klienter som lages,
+    lukkes etter testen.
     """
     klienter: list[TestClient] = []
 
     def _lag(
-        nokkel: str | None = None, konfig: Konfig | None = None, kilde: KIKilde | None = None
+        nokkel: str | None = None,
+        konfig: Konfig | None = None,
+        kilde: KIKilde | None = None,
+        datamappe: Path | None = None,
     ) -> TestClient:
         if konfig is None:
             konfig = Konfig(_env_file=None, anthropic_api_key=nokkel)
-        klient = TestClient(lag_app(konfig, kilde), base_url="http://127.0.0.1")
+        app = lag_app(konfig, kilde) if datamappe is None else lag_app(konfig, kilde, datamappe)
+        klient = TestClient(app, base_url="http://127.0.0.1")
         klienter.append(klient)
         return klient
 

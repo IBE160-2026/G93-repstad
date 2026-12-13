@@ -18,8 +18,12 @@
   </header>
   <main class="side">
     <section id="seksjon1" class="section-card" aria-labelledby="seksjon1-overskrift">
-      <h2 id="seksjon1-overskrift" class="section-title"><span class="step-number">1</span> <span id="seksjon1-tittel"></span></h2>
+      <h2 id="seksjon1-overskrift" class="section-title" tabindex="-1"><span class="step-number">1</span> <span id="seksjon1-tittel"></span></h2>
       <p id="laast-forklaring" class="laast-forklaring" hidden><span id="laast-ikon" aria-hidden="true"></span> <span id="laast-tekst"></span></p>
+      <fieldset id="demoliste" class="test-liste" role="radiogroup" aria-labelledby="seksjon1-tittel" hidden>
+        <div id="demoliste-rutenett" class="test-rutenett"></div>
+      </fieldset>
+      <p id="ingen-lagret" class="ingen-lagret" aria-live="polite"></p>
       <div class="felt-rad">
         <div class="felt">
           <label id="cv-etikett" for="cv"></label>

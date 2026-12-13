@@ -36,6 +36,29 @@ class Status(BaseModel):
     grenser: Grenser
 
 
+TestkombinasjonId = Literal["T1", "T2", "T3", "T4", "T5", "T6"]
+
+
+class Testkombinasjon(BaseModel):
+    """Én testkombinasjon i demolisten (AD-20). Filstier og hasher er bevisst ikke med."""
+
+    model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
+
+    id: TestkombinasjonId
+    tittel: str
+    beskrivelse: str
+    sprakscenario: bool
+    cv: str
+    annonse: str
+    tilgjengelig: bool
+
+
+class Demoliste(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
+
+    testkombinasjoner: list[Testkombinasjon]
+
+
 def _ingen_enslig_surrogat(verdi: str | None) -> str | None:
     # JSON tillater `\ud800` alene; teksten kan da ikke kodes som UTF-8 senere
     # (Story 1.8). Avvises som valideringsfeil, altså 400 `ugyldig_foresporsel`.

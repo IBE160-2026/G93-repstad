@@ -37,6 +37,14 @@ export const TEKSTER = Object.freeze({
     "Feltene er låst i demomodus. Demomodus viser bare de forhåndsdefinerte testkombinasjonene. Slik analyserer du egen tekst: se «Vanlig modus» i README.",
   visAnalyse: "Vis analyse",
   kreverVanligModus: "Krever vanlig modus med API-nøkkel.",
+  // Listen over testkombinasjoner (Story 3.3, EXPERIENCE.md). Titler og beskrivelser står
+  // bare i `testkombinasjoner.json` (AD-17), aldri her.
+  ikkeTilgjengelig: "Ikke tilgjengelig",
+  // [fet første setning, resten]
+  ingenLagretSvar: (id) => [
+    `Det finnes ikke noe gyldig lagret svar for ${id}.`,
+    "Evalueringen ga ikke et gyldig og fullstendig svar for denne testkombinasjonen. Se resultattabellen i repoet.",
+  ],
   kravanalyse: "Kravanalyse",
   // Statusmerkene (DESIGN.md): ikon og tekst.
   status: Object.freeze({

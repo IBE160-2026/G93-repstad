@@ -28,6 +28,7 @@ import threading
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import pytest
@@ -71,13 +72,15 @@ def _faktisk_port(server: uvicorn.Server) -> int:
 
 
 @contextmanager
-def _kjor_server(konfig: Konfig):
-    """Kjører appen med en eksplisitt innsatt mock-port og stopper den etterpå."""
+def _kjor_server(konfig: Konfig, datamappe: Path | None = None):
+    """Kjører appen med en eksplisitt innsatt mock-port og stopper den etterpå.
+
+    `datamappe` erstatter `data/` (Story 3.3); `None` gir repoets egne data.
+    """
     kilde = MockKilde()
+    app = lag_app(konfig, kilde) if datamappe is None else lag_app(konfig, kilde, datamappe)
     server = uvicorn.Server(
-        uvicorn.Config(
-            lag_app(konfig, kilde), host=VERT, port=0, log_level="warning", lifespan="off"
-        )
+        uvicorn.Config(app, host=VERT, port=0, log_level="warning", lifespan="off")
     )
     trad = threading.Thread(target=server.run, name="testserver", daemon=True)
     trad.start()
@@ -109,10 +112,18 @@ def testserver():
 
 
 @pytest.fixture
-def demoserver():
+def demodatamappe() -> Path | None:
+    """Datamappen for `demoserver`. `None` gir repoets egne data, der ingen testkombinasjon
+    har lagret svar ennå. En testmodul kan overstyre fixturen (Story 3.3)."""
+    return None
+
+
+@pytest.fixture
+def demoserver(demodatamappe):
     """Demomodus (Story 3.2): ingen nøkkel. Mock-porten settes inn likevel, slik at
-    testene kan vise at den aldri kalles (FR-16, AD-5)."""
-    with _kjor_server(Konfig(_env_file=None, anthropic_api_key=None)) as server:
+    testene kan vise at den aldri kalles (FR-16, AD-5). Data fra `demodatamappe`."""
+    konfig = Konfig(_env_file=None, anthropic_api_key=None)
+    with _kjor_server(konfig, demodatamappe) as server:
         yield server
         # Kontrolleres før serveren stoppes (P4). Feiler den, stopper `_kjor_server` likevel
         # serveren og tråden i sin `finally`.

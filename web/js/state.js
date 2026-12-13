@@ -12,7 +12,8 @@ const tilstand = {
   felter: { cv: "", annonse: "" }, // rå feltverdi
   bekreftet: false, // FR-22; personvernbekreftelsen, bare i minnet
   pagaende: null, // null | "analyse" | "utkast"
-  feil: null, // null | { omrade: "seksjon1" | "seksjon4", feil: [...] }
+  // "demoliste" (Story 3.3): GET /api/demo feilet; vises i varselboksen i seksjon 1.
+  feil: null, // null | { omrade: "seksjon1" | "seksjon4" | "demoliste", feil: [...] }
   analysert_input: null, // null | { cv, annonse }; settes bare ved vellykket analyse
   siste_analyse_feilet: false, // sann fra mislykket til neste vellykkede analyse (UX-DR9)
   // Avvik fra AD-18 (Story 2.5, beslutningspunkt 1): hvilken KI-handling som sist ble
@@ -20,7 +21,7 @@ const tilstand = {
   sist_fullfort: null, // null | "analyse" | "utkast"
   analyse: null, // null | { krav, forslag, antall_nedgradert, metadata }
   utkast: null, // null | { generert_tekst, tekst, basert_paa_forrige_analyse }
-  demo: { liste: [], valgt: null, vist: null },
+  demo: { liste: [], valgt: null, vist: null }, // liste: Testkombinasjon[]; valgt og vist: "T1"–"T6" | null
 };
 
 const abonnenter = new Set();
@@ -213,6 +214,12 @@ export function analyseFeilet(feil) {
 // «Lukk» i varselboksen (UX-DR20): fjerner bare meldingen. Felt, bekreftelse,
 // resultater og utkast er uendret. Lengdefeil (S0a) står; de har egne regler.
 export function lukkFeil() {
+  // Feil ved henting av demolisten (Story 3.3) har ingen lengdefeil og fjernes helt.
+  if (tilstand.feil !== null && tilstand.feil.omrade === "demoliste") {
+    tilstand.feil = null;
+    varsle();
+    return;
+  }
   if (tilstand.feil === null || tilstand.feil.omrade !== "seksjon1") {
     return;
   }
@@ -340,4 +347,58 @@ export function lukkUtkastfeil() {
   }
   tilstand.feil = null;
   varsle();
+}
+
+// --- Demomodus: listen over testkombinasjoner (Story 3.3, FR-14) ---------------------
+
+// Listen fra GET /api/demo. Tas bare inn i demomodus.
+export function settDemoliste(liste) {
+  if (tilstand.modus !== "demo" || !Array.isArray(liste)) {
+    return;
+  }
+  tilstand.demo.liste = structuredClone(liste);
+  varsle();
+}
+
+// GET /api/demo feilet. Vises i varselboksen i seksjon 1 med bare «Lukk» (beslutningspunkt 5).
+export function demolisteFeilet(feil) {
+  if (tilstand.modus !== "demo") {
+    return;
+  }
+  tilstand.feil = { omrade: "demoliste", feil: structuredClone(feil) };
+  varsle();
+}
+
+// Et valg fyller **bare** de låste feltene (FR-14, EXPERIENCE.md). Seksjon 2–4,
+// `analyse`, `utkast` og `demo.vist` endres ikke før «Vis analyse» (Story 3.5).
+// Dette er eneste vei til feltene i demomodus; `settFelt` endrer dem ikke (FR-17).
+export function velgTestkombinasjon(id) {
+  if (tilstand.modus !== "demo" || tilstand.pagaende !== null) {
+    return;
+  }
+  const valgt = tilstand.demo.liste.find((kombinasjon) => kombinasjon.id === id);
+  if (valgt === undefined) {
+    return;
+  }
+  tilstand.felter = { cv: valgt.cv, annonse: valgt.annonse };
+  tilstand.demo.valgt = valgt.id;
+  varsle();
+}
+
+// Den valgte testkombinasjonen, eller `null`. Tar en tilstand.
+export function valgtTestkombinasjon(t) {
+  return t.demo.liste.find((kombinasjon) => kombinasjon.id === t.demo.valgt) ?? null;
+}
+
+// «Vis analyse» er aktiv når en tilgjengelig testkombinasjon er valgt og ikke allerede
+// vises (EXPERIENCE.md). Klikket gjør ingenting før Story 3.5 (beslutningspunkt 3).
+export function kanViseAnalyse(t) {
+  const valgt = valgtTestkombinasjon(t);
+  return (
+    t.modus === "demo" &&
+    t.pagaende === null &&
+    valgt !== null &&
+    valgt.tilgjengelig === true &&
+    t.demo.vist !== valgt.id
+  );
 }
