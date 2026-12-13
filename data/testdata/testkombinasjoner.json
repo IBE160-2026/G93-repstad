@@ -1,0 +1,50 @@
+[
+  {
+    "id": "T1",
+    "tittel": "God match",
+    "beskrivelse": "IT-tekniker søker stilling som IT-supportmedarbeider. De fleste krav er dekket.",
+    "sprakscenario": false,
+    "cv_fil": "CV1.txt",
+    "annonse_fil": "A1.txt"
+  },
+  {
+    "id": "T2",
+    "tittel": "Delvis match",
+    "beskrivelse": "Butikkmedarbeider søker stilling som lagermedarbeider. Noen krav er dekket, andre står ikke i CV-en.",
+    "sprakscenario": false,
+    "cv_fil": "CV2.txt",
+    "annonse_fil": "A2.txt"
+  },
+  {
+    "id": "T3",
+    "tittel": "Svak match",
+    "beskrivelse": "Servitør søker stilling som helsefagarbeider. Flere krav mangler.",
+    "sprakscenario": false,
+    "cv_fil": "CV3.txt",
+    "annonse_fil": "A3.txt"
+  },
+  {
+    "id": "T4",
+    "tittel": "Erfaring formulert annerledes",
+    "beskrivelse": "Daglig leder i en frivilligsentral søker stilling som prosjektkoordinator. Erfaringen er beskrevet med andre ord enn i annonsen.",
+    "sprakscenario": false,
+    "cv_fil": "CV4.txt",
+    "annonse_fil": "A4.txt"
+  },
+  {
+    "id": "T5",
+    "tittel": "Kort CV",
+    "beskrivelse": "Kort CV med lite informasjon mot en stilling som kundeservicemedarbeider.",
+    "sprakscenario": false,
+    "cv_fil": "CV5.txt",
+    "annonse_fil": "A5.txt"
+  },
+  {
+    "id": "T6",
+    "tittel": "Språkscenario: engelsk annonse",
+    "beskrivelse": "Samme CV som T1 mot en engelsk stillingsannonse. Resultatet er på norsk.",
+    "sprakscenario": true,
+    "cv_fil": "CV1.txt",
+    "annonse_fil": "A6.txt"
+  }
+]

@@ -1,0 +1,27 @@
+Fiktiv stillingsannonse laget for testing. Arbeidsgiveren finnes ikke.
+
+IT-supportmedarbeider – Vestbris Forsikring AS
+
+Vestbris Forsikring AS har om lag 300 ansatte ved hovedkontoret i Solberghavn. IT-avdelingen står for brukerstøtte, PC-er, mobiltelefoner og fellessystemer for hele virksomheten. Vi søker en IT-supportmedarbeider til vår servicedesk.
+
+Arbeidsoppgaver
+- Ta imot og løse henvendelser fra ansatte på telefon, chat og i saksbehandlingssystemet
+- Klargjøre og rulle ut PC-er og mobiltelefoner
+- Administrere brukerkontoer og tilganger
+- Skrive og vedlikeholde brukerveiledninger
+
+Krav
+- Fagbrev i IT-utviklerfaget eller annen relevant utdanning innen IT
+- Minst ett års erfaring med brukerstøtte
+- Erfaring med Windows og Microsoft 365
+- Gode norskkunnskaper, muntlig og skriftlig
+
+Ønskede kvalifikasjoner
+- Erfaring med brukeradministrasjon i Active Directory eller Entra ID
+- Kjennskap til ITIL eller et annet rammeverk for IT-tjenestestyring
+- Erfaring med skripting, for eksempel i PowerShell
+
+Vi tilbyr
+- Fast stilling i 100 % med fleksitid
+- Faglig utvikling og mulighet for sertifiseringer
+- Gode pensjons- og forsikringsordninger

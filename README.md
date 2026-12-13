@@ -115,7 +115,7 @@ uv run ruff format --check
 |---|---|
 | `app/` | Applikasjonskoden (`core/` faglig kjerne, `api/` HTTP-lag, `ki/` KI-tilkobling, `demo/` demomodus) |
 | `web/` | Forsiden og statiske filer |
-| `data/testdata/` | Fiktive CV-er og annonser (kommer senere) |
+| `data/testdata/` | Fiktive testdata T1–T6: CV1–CV5, A1–A6 (A6 på engelsk) og `testkombinasjoner.json`. Personer, arbeidsgivere og skoler er oppdiktet. Tekstene er KI-utkast (PF-16), kontrollert og godkjent av Syvert før den formelle evalueringen. Endringer krever ny godkjenning. Titlene og beskrivelsene i `testkombinasjoner.json` sier forventet matchgrad og sendes aldri til KI-modellen. Dataene holdes atskilt fra utviklingseksemplene i `tests/mockdata/` |
 | `data/fasit/` | Fasit for evalueringen (kommer senere) |
 | `data/lagrede-svar/` | Lagrede svar for demomodus (kommer senere) |
 | `eval/` | Evalueringsskript og resultattabell (kommer senere) |

@@ -1,0 +1,28 @@
+Fictional job advertisement created for testing. The employer does not exist.
+
+Service Desk Analyst – Kystlink Shipping AS
+
+Kystlink Shipping AS is an international shipping company with its head office in Solberghavn and offices in three other European cities. English is our working language. We are looking for a Service Desk Analyst to join our IT team.
+
+Responsibilities
+- Provide first-line support to employees by phone, chat and our ticketing system
+- Set up laptops and mobile devices for new employees
+- Manage user accounts and access rights
+- Document solutions in our knowledge base
+
+Requirements
+- Vocational certificate or degree in IT
+- At least two years of experience in IT user support
+- Experience with Windows and Microsoft 365
+- Fluent English, written and spoken
+
+Preferred qualifications
+- Experience with Active Directory or Entra ID
+- ITIL Foundation certification
+- Experience with macOS
+- Knowledge of a Scandinavian language
+
+We offer
+- Permanent full-time position
+- Hybrid work, up to two days a week from home
+- Training budget for certifications
