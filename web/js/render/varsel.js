@@ -12,8 +12,8 @@ const LENGDEFEIL = new Set(["for_kort", "for_lang"]);
 export const HJELP_ID = "analyser-hjelp";
 
 // Feiltypen boksen i `omrade` skal vise, eller `null`. Ukjente typer gir `intern_feil`.
-// Det gjelder foreløpig også `lagret_svar_*` og `ikke_tilgjengelig_i_demo`, som ikke kan
-// komme i vanlig modus; Story 3.x må gi dem egne tekster og bare «Lukk».
+// I vanlig modus gjelder det også `lagret_svar_*` og `ikke_tilgjengelig_i_demo`; i demomodus
+// har `lagret_svar_*` egne tekster (område `demo`, Story 3.5).
 // I seksjon 4 er grunnlaget allerede kontrollert, så også lengdefeil (for eksempel
 // kravgrensene med `felt: null`) og 400 vises som `intern_feil` (Story 2.5, punkt 6).
 export function varselType(tilstand, omrade = "seksjon1") {
@@ -27,9 +27,14 @@ export function varselType(tilstand, omrade = "seksjon1") {
   if (annen === undefined) {
     return null;
   }
+  // Lagret svar (Story 3.5, beslutningspunkt 3): de to demofeilene fra EXPERIENCE.md, ellers
+  // som demolisten under.
+  if (omrade === "demo" && ["lagret_svar_mangler", "lagret_svar_ugyldig"].includes(annen.type)) {
+    return annen.type;
+  }
   // Demolisten (Story 3.3): «ingen kontakt med appen», også ved tidsavbrudd (P3; teksten
   // for tidsavbrudd handler om AI-tjenesten), ellers feil i appen.
-  if (omrade === "demoliste") {
+  if (omrade === "demoliste" || omrade === "demo") {
     return ["server_utilgjengelig", "tidsavbrudd"].includes(annen.type)
       ? "server_utilgjengelig"
       : "intern_feil";
@@ -44,8 +49,16 @@ export function varselType(tilstand, omrade = "seksjon1") {
 // Demolisten (Story 3.3, beslutningspunkt 5): EXPERIENCE.md har ingen egen melding når
 // listen ikke kan hentes. Bare den andre setningen for feiltypen brukes, fordi den første
 // («Analysen ble ikke fullført.») ikke gjelder her. Ingen fet setning.
-function meldingstekst(type, omrade) {
-  if (omrade === "demoliste") {
+// Demofeil (Story 3.5): tekstene fra «Feilmeldinger i demomodus» med id-en meldingen gjelder,
+// ellers som demolisten.
+function meldingstekst(type, omrade, tilstand) {
+  if (type === "lagret_svar_mangler") {
+    return TEKSTER.ingenLagretSvar(tilstand.feil.id);
+  }
+  if (type === "lagret_svar_ugyldig") {
+    return TEKSTER.lagretUgyldig(tilstand.feil.id);
+  }
+  if (omrade === "demoliste" || omrade === "demo") {
     return [null, TEKSTER.analysefeil[type][1]];
   }
   if (type === "ugyldig_nokkel") {
@@ -77,7 +90,7 @@ export function tegnVarsel(tilstand, el, omrade = "seksjon1") {
     return;
   }
   const e2 = type === "ugyldig_nokkel";
-  const [fet, resten] = meldingstekst(type, omrade);
+  const [fet, resten] = meldingstekst(type, omrade, tilstand);
   if (fet === null) {
     el.melding.replaceChildren(document.createTextNode(resten));
   } else {
@@ -85,12 +98,16 @@ export function tegnVarsel(tilstand, el, omrade = "seksjon1") {
     sterk.textContent = fet;
     el.melding.replaceChildren(sterk, document.createTextNode(` ${resten}`));
   }
-  // Demolisten har bare «Lukk»: ingenting sendes til AI-tjenesten (EXPERIENCE.md).
-  el.provIgjen.hidden = e2 || omrade === "demoliste";
+  // Demofeil har aldri «Prøv igjen», fordi ingenting sendes til AI-tjenesten (EXPERIENCE.md):
+  // demolisten har bare «Lukk», og et lagret svar har «Lukk» unntatt ved «mangler» (ingen knapp).
+  el.provIgjen.hidden = e2 || omrade === "demoliste" || omrade === "demo";
   // «Prøv igjen» følger de samme reglene som handlingen den gjentar (bekreftelse,
   // én handling om gangen).
   if (omrade === "demoliste") {
     el.lukk.hidden = false;
+  } else if (omrade === "demo") {
+    // «Ingen gyldig lagret svar» har ingen knapp i EXPERIENCE.md; de andre har «Lukk».
+    el.lukk.hidden = type === "lagret_svar_mangler";
   } else if (omrade === "seksjon4") {
     el.provIgjen.disabled = !kanGenerere(tilstand);
     settBekreftelseshjelp(el.provIgjen, tilstand);
@@ -98,6 +115,8 @@ export function tegnVarsel(tilstand, el, omrade = "seksjon1") {
     el.lukk.hidden = !e2;
   } else {
     el.provIgjen.disabled = !kanAnalysere(tilstand);
+    // Boksen deles med demofeilene, der «Lukk» kan være skjult (Story 3.5).
+    el.lukk.hidden = false;
   }
   el.boks.dataset.type = type;
   el.boks.hidden = false;

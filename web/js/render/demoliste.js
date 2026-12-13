@@ -70,7 +70,8 @@ export function tegnDemoliste(tilstand, el) {
     const valgt = etikett.dataset.id === tilstand.demo.valgt;
     const radio = etikett.querySelector("input");
     radio.checked = valgt;
-    radio.disabled = tilstand.pagaende !== null;
+    // Låst også mens et lagret svar hentes (Story 3.5, første beskyttelse mot utdaterte svar).
+    radio.disabled = tilstand.pagaende !== null || tilstand.demo.henter !== null;
     etikett.classList.toggle("test-option-selected", valgt);
   }
 }

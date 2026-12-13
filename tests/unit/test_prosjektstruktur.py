@@ -73,6 +73,12 @@ def test_env_og_venv_er_ignorert_av_git():
 # den har lov til å lese.
 FORBUDTE_DATAMAPPER = ("fasit", "utviklingseksempler")
 TILLATTE_DEMOMAPPER = {"testdata", "lagrede-svar"}
+# Unntak (Story 3.5): metadatalinjen skal ordrett starte med «Lagret svar, ikke fasit.»
+# (EXPERIENCE.md, FR-15). Bare denne nøyaktige setningen, og bare i `tekster.js`, fjernes
+# før kontrollen; alle andre forekomster av ordet feiler fortsatt. Unntaket er bevisst bundet
+# til strengen slik den står i `tekster.js`, med doble anførselstegn: endres skrivemåten der,
+# feiler testen og må oppdateres sammen med teksten.
+TILLATT_TEKST = {"web/js/tekster.js": '"lagret svar, ikke fasit."'}
 
 
 def _kildefiler(*mapper: str) -> list[Path]:
@@ -89,6 +95,10 @@ def _kildefiler(*mapper: str) -> list[Path]:
 )
 def test_app_og_web_nevner_ikke_fasit_eller_utviklingseksempler(fil: Path):
     innhold = fil.read_bytes().decode("utf-8", errors="replace").lower()
+    unntak = TILLATT_TEKST.get(fil.relative_to(PROSJEKTROT).as_posix())
+    if unntak is not None:
+        assert innhold.count(unntak) == 1, f"{fil.name}: unntaket skal stå nøyaktig én gang"
+        innhold = innhold.replace(unntak, "")
     for navn in FORBUDTE_DATAMAPPER:
         assert navn not in innhold, f"{fil.relative_to(PROSJEKTROT)} nevner {navn}"
 

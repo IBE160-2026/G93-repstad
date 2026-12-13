@@ -199,3 +199,50 @@ export async function hentDemoliste() {
   }
   return svar;
 }
+
+// Et lagret svar (Story 3.5, AD-20): formen til `Analyseresultat`, med et utkast som ikke er
+// blankt, og alle metadatafeltene metadatalinjen viser (beslutningspunkt 5). Kilden må være
+// «lagret», og testkombinasjonen må være den som ble bedt om. Ukjent form gir `intern_feil`,
+// så linjen aldri viser `undefined` eller `null`, og ingenting byttes ut.
+// `antall_nedgradert` må være et heltall ≥ 0 (`erTall`).
+const DATO = /^\d{4}-\d{2}-\d{2}$/;
+
+// En faktisk kalenderdato på formen ÅÅÅÅ-MM-DD (P5, steg 4): `2026-13-45` avvises.
+function erDato(verdi) {
+  if (typeof verdi !== "string" || !DATO.test(verdi)) {
+    return false;
+  }
+  const dato = new Date(`${verdi}T00:00:00Z`);
+  return !Number.isNaN(dato.getTime()) && dato.toISOString().slice(0, 10) === verdi;
+}
+
+function harLagretform(data, id) {
+  if (!harAnalyseform(data) || typeof data.soknadsutkast !== "string") {
+    return false;
+  }
+  const m = data.metadata;
+  return (
+    erTall(data.antall_nedgradert) &&
+    erObjekt(m) &&
+    m.kilde === "lagret" &&
+    m.testkombinasjon === id &&
+    // 1–3 som `Demofil.kjoring` (Story 3.4, P6; NFR-13).
+    Number.isInteger(m.kjoring) &&
+    m.kjoring >= 1 &&
+    m.kjoring <= 3 &&
+    erTekst(m.modell) &&
+    erTekst(m.promptversjon) &&
+    erDato(m.dato)
+  );
+}
+
+export async function hentLagret(id) {
+  if (!DEMO_IDER.includes(id)) {
+    return feil("intern_feil");
+  }
+  const svar = await kall(`/api/demo/${id}`);
+  if (svar.ok && !harLagretform(svar.data, id)) {
+    return feil("intern_feil");
+  }
+  return svar;
+}

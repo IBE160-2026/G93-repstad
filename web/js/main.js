@@ -1,6 +1,6 @@
 // Kobler sammen siden: tekster, hendelser, API og tegning fra tilstanden.
 
-import { analyser, hentDemoliste, hentStatus, lagSoknadsutkast } from "./api.js";
+import { analyser, hentDemoliste, hentLagret, hentStatus, lagSoknadsutkast } from "./api.js";
 import { tegnDemobanner } from "./render/demobanner.js";
 import { tegnDemoliste } from "./render/demoliste.js";
 import { tegnForslag } from "./render/forslag.js";
@@ -13,8 +13,12 @@ import {
   analyseFeilet,
   analyseFullfort,
   demolisteFeilet,
+  forkastValg,
   hentTilstand,
   kanGenerere,
+  kanViseAnalyse,
+  lagretFeilet,
+  lagretVist,
   lukkFeil,
   lukkUtkastfeil,
   redigerUtkast,
@@ -24,6 +28,7 @@ import {
   settStatus,
   startAnalyse,
   startUtkast,
+  startVisLagret,
   utkastErRedigert,
   utkastFeilet,
   utkastFullfort,
@@ -63,7 +68,12 @@ const el = {
   statuslinje: hent("statuslinje"),
   kravanalyse: hent("kravanalyse-tittel"),
   kravanalyseOverskrift: hent("kravanalyse-overskrift"),
-  seksjon2: { seksjon: hent("seksjon2"), forklaring: hent("statusforklaring"), grupper: hent("kravgrupper") },
+  seksjon2: {
+    seksjon: hent("seksjon2"),
+    metadata: hent("metadata"),
+    forklaring: hent("statusforklaring"),
+    grupper: hent("kravgrupper"),
+  },
   forslag: hent("forslag-tittel"),
   seksjon3: { seksjon: hent("seksjon3"), liste: hent("forslagsliste") },
   utkastTittel: hent("utkast-tittel"),
@@ -75,6 +85,7 @@ const el = {
     status: hent("kopier-status"),
     merke: hent("utkast-merke"),
     generer: hent("generer"),
+    demoHjelp: hent("generer-demo-hjelp"),
     info: hent("utkast-info"),
     spinner: hent("spinner-utkast"),
     statuslinje: hent("statuslinje-utkast"),
@@ -124,6 +135,7 @@ function settTekster() {
   el.varsel.provIgjen.textContent = TEKSTER.provIgjen;
   el.varsel.lukk.textContent = TEKSTER.lukk;
   el.seksjon4.generer.textContent = TEKSTER.generer;
+  el.seksjon4.demoHjelp.textContent = TEKSTER.kreverVanligModus;
   el.varselUtkast.provIgjen.textContent = TEKSTER.provIgjen;
   el.varselUtkast.lukk.textContent = TEKSTER.lukk;
   el.dialog.tittel.textContent = TEKSTER.dialogTittel;
@@ -136,8 +148,10 @@ function tegn(tilstand) {
   tegnDemobanner(tilstand, el.demobanner);
   tegnDemoliste(tilstand, el.demoliste);
   tegnSeksjon1(tilstand, el);
-  // Feil ved henting av demolisten vises i samme varselboks som analysefeil (Story 3.3).
-  tegnVarsel(tilstand, el.varsel, tilstand.feil?.omrade === "demoliste" ? "demoliste" : "seksjon1");
+  // Feil ved henting av demolisten (Story 3.3) og av et lagret svar (Story 3.5) vises i
+  // samme varselboks som analysefeil.
+  const omrade = tilstand.feil?.omrade;
+  tegnVarsel(tilstand, el.varsel, omrade === "demoliste" || omrade === "demo" ? omrade : "seksjon1");
   tegnKravanalyse(tilstand, el.seksjon2);
   tegnForslag(tilstand, el.seksjon3);
   tegnVarsel(tilstand, el.varselUtkast, "seksjon4");
@@ -220,6 +234,16 @@ async function kjorAnalyse() {
 
 // Knappen som åpnet dialogen; fokus går tilbake dit når dialogen lukkes (UX-DR19).
 let dialogApner = null;
+// Hva dialogen gjelder: nytt utkast (Story 2.5) eller «Vis analyse» i M2 (Story 3.5).
+// `erstatt` kjøres ved «Erstatt», `behold` ved «Behold mitt utkast», Esc og klikk utenfor.
+let dialogHandling = null;
+
+function apneDialog(apner, handling) {
+  dialogApner = apner;
+  dialogHandling = handling;
+  el.dialog.dialog.showModal();
+  el.dialog.behold.focus();
+}
 
 // Én generering: kall → tilstand → fokus. Fokus og rulling står ved suksess (som S3);
 // knappen mister fokus mens den er låst og får det tilbake. Ved feil får varselboksen
@@ -260,27 +284,75 @@ function kjorUtkast(apner) {
     return;
   }
   if (utkastErRedigert(tilstand)) {
-    dialogApner = apner;
-    el.dialog.dialog.showModal();
-    el.dialog.behold.focus();
+    apneDialog(apner, { erstatt: genererNa, behold: () => {} });
     return;
   }
   genererNa();
 }
 
-// Lukker dialogen. «Behold» (også Esc og klikk utenfor) gir ingen endring og ingen
-// kall; fokus går tilbake til knappen som åpnet den. «Erstatt» starter genereringen.
+// Lukker dialogen. «Behold» (også Esc og klikk utenfor) gir ingen kall; fokus går
+// tilbake til knappen som åpnet den. «Erstatt» starter handlingen dialogen gjelder.
+// I M2 setter «Behold» valget tilbake, og «Vis analyse» blir da deaktivert; fokus går
+// i stedet til den valgte radioknappen (UX-DR19 kan ikke gi fokus til en deaktivert knapp).
 function lukkDialog(valg) {
   const apner = dialogApner;
+  const handling = dialogHandling;
   dialogApner = null;
+  dialogHandling = null;
   if (el.dialog.dialog.open) {
     el.dialog.dialog.close();
   }
-  if (valg === "erstatt") {
-    genererNa();
-  } else if (apner instanceof HTMLElement) {
-    apner.focus();
+  if (handling === null) {
+    return;
   }
+  if (valg === "erstatt") {
+    handling.erstatt();
+    return;
+  }
+  handling.behold();
+  if (apner instanceof HTMLElement && !apner.disabled) {
+    apner.focus();
+  } else {
+    el.demoliste.rutenett.querySelector("input:checked")?.focus();
+  }
+}
+
+// --- Visning av lagrede svar (Story 3.5, M1, M2) ---------------------------------------
+
+// Én henting: lås → hent → valider (api.js) → kontroller tilstanden og erstatt (state.js).
+// Ved suksess rulles det til «2 Kravanalyse», som får fokus (som S2). Ved feil får
+// varselboksen fokus; resultater og utkast er uendret.
+async function visLagretNa() {
+  const id = startVisLagret();
+  if (id === null) {
+    return;
+  }
+  const svar = await hentLagret(id);
+  if (svar.ok) {
+    if (lagretVist(id, svar.data)) {
+      nullstillKopistatus(el.seksjon4);
+      el.kravanalyseOverskrift.scrollIntoView({ block: "start" });
+      el.kravanalyseOverskrift.focus({ preventScroll: true });
+    }
+    return;
+  }
+  if (lagretFeilet(id, svar.feil)) {
+    el.varsel.boks.focus();
+  }
+}
+
+// «Vis analyse»: redigert utkast åpner dialogen først (M2, FR-11). Ellers hentes svaret
+// med en gang. Ingenting skjer mens en henting pågår (`kanViseAnalyse`).
+function visAnalyse() {
+  const tilstand = hentTilstand();
+  if (!kanViseAnalyse(tilstand)) {
+    return;
+  }
+  if (utkastErRedigert(tilstand)) {
+    apneDialog(el.visAnalyse, { erstatt: visLagretNa, behold: forkastValg });
+    return;
+  }
+  visLagretNa();
 }
 
 function koblDialog() {
@@ -338,7 +410,7 @@ function koblDialog() {
   // Lukkes dialogen på en annen måte (for eksempel av nettleseren uten `cancel`),
   // ryddes det likevel, og fokus går tilbake (R3).
   dialog.addEventListener("close", () => {
-    if (dialogApner !== null) {
+    if (dialogHandling !== null) {
       lukkDialog("behold");
     }
   });
@@ -398,7 +470,8 @@ async function start() {
       velgTestkombinasjon(hendelse.target.value);
     }
   });
-  // «Vis analyse» har ingen handling før Story 3.5 (beslutningspunkt 3).
+  // «Vis analyse» (Story 3.5): lagret svar, med dialog først når utkastet er redigert (M2).
+  el.visAnalyse.addEventListener("click", visAnalyse);
   el.analyser.addEventListener("click", kjorAnalyse);
   el.seksjon4.felt.addEventListener("input", () => redigerUtkast(el.seksjon4.felt.value));
   // Kopierer teksten slik den står i tilstanden nå, med brukerens endringer (FR-9).

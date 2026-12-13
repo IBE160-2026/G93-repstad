@@ -89,6 +89,7 @@ export async function kopierUtkast(el, tekst) {
 // Merket «Basert på forrige analyse» (Story 2.3, UX-DR16, DESIGN.md draft-tag). Feltet
 // viser til merket med `aria-describedby`; et skjult element med tekst kunne likevel
 // bli lest som beskrivelse, så teksten settes bare når merket vises.
+// Merket vises aldri i demomodus (M1).
 function tegnMerke(el, vis) {
   settTekst(el.merke, vis ? TEKSTER.basertPaaForrige : "");
   el.merke.hidden = !vis;
@@ -113,6 +114,12 @@ function tegnGenerering(tilstand, el) {
   settTekst(el.info, info ? TEKSTER.utkastInfo : "");
   el.info.hidden = !info;
   settBekreftelseshjelp(el.generer, tilstand);
+  // Demomodus (M1): knappen er deaktivert med forklaringen ved siden av (FR-15).
+  const demo = tilstand.modus === "demo";
+  el.demoHjelp.hidden = !demo;
+  if (demo) {
+    el.generer.setAttribute("aria-describedby", el.demoHjelp.id);
+  }
 }
 
 export function tegnUtkast(tilstand, el) {
@@ -135,8 +142,9 @@ export function tegnUtkast(tilstand, el) {
   if (el.felt.value !== utkast.tekst) {
     el.felt.value = utkast.tekst;
   }
-  el.felt.readOnly = tilstand.pagaende !== null;
-  tegnMerke(el, utkast.basert_paa_forrige_analyse);
+  // Også låst mens et lagret svar hentes (Story 3.5).
+  el.felt.readOnly = tilstand.pagaende !== null || tilstand.demo.henter !== null;
+  tegnMerke(el, utkast.basert_paa_forrige_analyse && tilstand.modus !== "demo");
   tegnGenerering(tilstand, el);
   tegnKopistatus(el);
   el.seksjon.hidden = false;

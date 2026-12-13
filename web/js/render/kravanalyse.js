@@ -83,7 +83,22 @@ function tegnTabell(gruppe, krav) {
   return del;
 }
 
+// Metadatalinjen i demomodus (M1, FR-15, EXPERIENCE.md): bare for et lagret svar, og den
+// starter alltid med den faste teksten `TEKSTER.metadataLagret`. Verdiene er validert i `api.js`.
+function tegnMetadata(tilstand, element) {
+  const metadata = tilstand.analyse?.metadata;
+  const vis = tilstand.modus === "demo" && metadata?.kilde === "lagret";
+  element.hidden = !vis;
+  if (!vis) {
+    element.replaceChildren();
+    return;
+  }
+  const [fet, resten] = TEKSTER.metadataLagret(metadata);
+  element.replaceChildren(lag("strong", null, fet), document.createTextNode(` ${resten}`));
+}
+
 export function tegnKravanalyse(tilstand, el) {
+  tegnMetadata(tilstand, el.metadata);
   if (tilstand.analyse === null) {
     el.seksjon.hidden = true;
     el.grupper.replaceChildren();

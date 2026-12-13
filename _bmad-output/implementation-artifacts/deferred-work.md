@@ -188,3 +188,9 @@ Står igjen:
   - `forsok`, `evaluering_id` og `sdk_versjon` valideres, men sammenlignes ikke med `mangler.json` eller evalueringsloggen. Det hører til sporingen i Epic 4.
   - Kontrollene reduserer risikoen for at endrede eller feilplasserte filer vises, men de er ingen absolutt garanti.
 - **P4:** at `ValidationError` og `ValueError` fra `Rasvar`, `Metadata` og `behandle_rasvar` blir `lagret_svar_ugyldig`, er et forsvar uten egen test. Med de strenge kontrollene i `Demofil` er det ikke funnet noen demofil som når dit.
+
+## Fra Story 3.5 (steg 3, 2026-12-13)
+
+- **FR-15 er fortsatt ikke oppfylt:** «Vis analyse», M1, M2 og demofeilmeldingene er bare testet med konstruerte testfixtures (`T1.json` og varianter laget i `tmp_path`). Repoet har ingen lagrede svar, så i appen står alle kombinasjonene som «Ikke tilgjengelig» fram til Epic 4.
+- **Godkjente avvik og utvidelser av AD-18** står i spesifikasjonen (Design Notes), ikke her: de er ikke utsatt arbeid.
+- **Ny henting av demolisten** er ikke en del av 3.5, og punktet om den står åpent til Epic 5 (`issues.md`).

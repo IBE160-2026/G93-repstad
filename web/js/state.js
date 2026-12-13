@@ -13,7 +13,10 @@ const tilstand = {
   bekreftet: false, // FR-22; personvernbekreftelsen, bare i minnet
   pagaende: null, // null | "analyse" | "utkast"
   // "demoliste" (Story 3.3): GET /api/demo feilet; vises i varselboksen i seksjon 1.
-  feil: null, // null | { omrade: "seksjon1" | "seksjon4" | "demoliste", feil: [...] }
+  // "demo" (Story 3.5): GET /api/demo/{id} feilet; `id` er kombinasjonen meldingen gjelder.
+  // null | { omrade: "seksjon1" | "seksjon4" | "demoliste", feil: [...] }
+  //      | { omrade: "demo", id, feil: [...] }
+  feil: null,
   analysert_input: null, // null | { cv, annonse }; settes bare ved vellykket analyse
   siste_analyse_feilet: false, // sann fra mislykket til neste vellykkede analyse (UX-DR9)
   // Avvik fra AD-18 (Story 2.5, beslutningspunkt 1): hvilken KI-handling som sist ble
@@ -21,7 +24,10 @@ const tilstand = {
   sist_fullfort: null, // null | "analyse" | "utkast"
   analyse: null, // null | { krav, forslag, antall_nedgradert, metadata }
   utkast: null, // null | { generert_tekst, tekst, basert_paa_forrige_analyse }
-  demo: { liste: [], valgt: null, vist: null }, // liste: Testkombinasjon[]; valgt og vist: "T1"–"T6" | null
+  // Utvidelse av AD-18 (Story 3.5, beslutningspunkt 1): `henter` er kombinasjonen som hentes
+  // nå. Den låser «Vis analyse» og listen; `pagaende` gjelder fortsatt bare KI-handlinger.
+  // liste: Testkombinasjon[]; valgt, vist og henter: "T1"–"T6" | null
+  demo: { liste: [], valgt: null, vist: null, henter: null },
 };
 
 const abonnenter = new Set();
@@ -214,8 +220,9 @@ export function analyseFeilet(feil) {
 // «Lukk» i varselboksen (UX-DR20): fjerner bare meldingen. Felt, bekreftelse,
 // resultater og utkast er uendret. Lengdefeil (S0a) står; de har egne regler.
 export function lukkFeil() {
-  // Feil ved henting av demolisten (Story 3.3) har ingen lengdefeil og fjernes helt.
-  if (tilstand.feil !== null && tilstand.feil.omrade === "demoliste") {
+  // Feil ved henting av demolisten (Story 3.3) eller et lagret svar (Story 3.5) har ingen
+  // lengdefeil og fjernes helt.
+  if (tilstand.feil !== null && ["demoliste", "demo"].includes(tilstand.feil.omrade)) {
     tilstand.feil = null;
     varsle();
     return;
@@ -232,8 +239,14 @@ export function lukkFeil() {
 // endre `utkast`. Låst mens et KI-kall pågår (UX-DR28).
 // «Redigert» er avledet som `tekst !== generert_tekst` og lagres ikke, så en tekst
 // som settes tilbake til den genererte, regnes ikke lenger som redigert.
+// Låst også mens et lagret svar hentes (Story 3.5), så en endring ikke går tapt uten dialog.
 export function redigerUtkast(tekst) {
-  if (tilstand.pagaende !== null || tilstand.utkast === null || typeof tekst !== "string") {
+  if (
+    tilstand.pagaende !== null ||
+    tilstand.demo.henter !== null ||
+    tilstand.utkast === null ||
+    typeof tekst !== "string"
+  ) {
     return;
   }
   const normalisert = tilLf(tekst);
@@ -369,11 +382,13 @@ export function demolisteFeilet(feil) {
   varsle();
 }
 
-// Et valg fyller **bare** de låste feltene (FR-14, EXPERIENCE.md). Seksjon 2–4,
-// `analyse`, `utkast` og `demo.vist` endres ikke før «Vis analyse» (Story 3.5).
+// Et valg fyller **bare** de låste feltene (FR-14, M2). Seksjon 2–4, `analyse`, `utkast`
+// og `demo.vist` endres ikke før «Vis analyse» (Story 3.5).
 // Dette er eneste vei til feltene i demomodus; `settFelt` endrer dem ikke (FR-17).
+// Låst mens et lagret svar hentes (første beskyttelse mot utdaterte svar). Et nytt valg
+// fjerner en demofeilmelding (beslutningspunkt 4 i Story 3.5).
 export function velgTestkombinasjon(id) {
-  if (tilstand.modus !== "demo" || tilstand.pagaende !== null) {
+  if (tilstand.modus !== "demo" || tilstand.pagaende !== null || tilstand.demo.henter !== null) {
     return;
   }
   const valgt = tilstand.demo.liste.find((kombinasjon) => kombinasjon.id === id);
@@ -382,6 +397,9 @@ export function velgTestkombinasjon(id) {
   }
   tilstand.felter = { cv: valgt.cv, annonse: valgt.annonse };
   tilstand.demo.valgt = valgt.id;
+  if (tilstand.feil !== null && tilstand.feil.omrade === "demo") {
+    tilstand.feil = null;
+  }
   varsle();
 }
 
@@ -391,14 +409,109 @@ export function valgtTestkombinasjon(t) {
 }
 
 // «Vis analyse» er aktiv når en tilgjengelig testkombinasjon er valgt og ikke allerede
-// vises (EXPERIENCE.md). Klikket gjør ingenting før Story 3.5 (beslutningspunkt 3).
+// vises (EXPERIENCE.md), og ingen henting pågår (Story 3.5, beslutningspunkt 1).
 export function kanViseAnalyse(t) {
   const valgt = valgtTestkombinasjon(t);
   return (
     t.modus === "demo" &&
     t.pagaende === null &&
+    t.demo.henter === null &&
     valgt !== null &&
     valgt.tilgjengelig === true &&
     t.demo.vist !== valgt.id
   );
+}
+
+// --- Demomodus: visning av lagrede svar (Story 3.5, FR-15, FR-16, AD-18) -----------------
+//
+// Rekkefølgen er lås → hent → valider → kontroller tilstanden → erstatt. Seksjon 2–4
+// byttes bare av `lagretVist` etter et gyldig svar; ved feil er alt uendret.
+
+// Eneste inngang til en henting. Gir id-en som skal hentes, eller `null` uten kall. Setter
+// låsen (`demo.henter`), så gjentatte klikk aldri gir flere samtidige forespørsler.
+export function startVisLagret() {
+  if (!kanViseAnalyse(tilstand)) {
+    return null;
+  }
+  const id = tilstand.demo.valgt;
+  tilstand.demo.henter = id;
+  if (tilstand.feil !== null && tilstand.feil.omrade === "demo") {
+    tilstand.feil = null;
+  }
+  varsle();
+  return id;
+}
+
+// Svaret gjelder fortsatt det brukeren ba om (andre beskyttelse mot utdaterte svar):
+// demomodus, denne hentingen pågår, og kombinasjonen er fortsatt valgt.
+function gjelderHenting(id) {
+  return tilstand.modus === "demo" && tilstand.demo.henter === id && tilstand.demo.valgt === id;
+}
+
+// Et validert lagret svar (M1): erstatter analysen og utkastet (AD-18: lagret svar erstatter
+// utkastet, `basert_paa_forrige_analyse = false`). `analysert_input` forblir `null`, fordi
+// det ikke finnes noe KI-grunnlag i demomodus. Gir `true` når svaret ble vist; et
+// utdatert svar forkastes stille.
+export function lagretVist(id, resultat) {
+  if (!gjelderHenting(id)) {
+    if (tilstand.demo.henter === id) {
+      tilstand.demo.henter = null;
+      varsle();
+    }
+    return false;
+  }
+  tilstand.analyse = structuredClone({
+    krav: resultat.krav,
+    forslag: resultat.forslag.map(({ type, krav_ider, forslag, begrunnelse }) => ({
+      type,
+      krav_ider,
+      forslag,
+      begrunnelse,
+    })),
+    antall_nedgradert: resultat.antall_nedgradert,
+    metadata: resultat.metadata,
+  });
+  const tekst = tilLf(resultat.soknadsutkast);
+  tilstand.utkast = { generert_tekst: tekst, tekst, basert_paa_forrige_analyse: false };
+  tilstand.analysert_input = null;
+  tilstand.siste_analyse_feilet = false;
+  tilstand.sist_fullfort = null;
+  tilstand.demo.vist = id;
+  tilstand.demo.henter = null;
+  if (tilstand.feil !== null && tilstand.feil.omrade === "demo") {
+    tilstand.feil = null;
+  }
+  varsle();
+  return true;
+}
+
+// Hentingen feilet: bare meldingen settes. Resultater, utkast (også et redigert utkast
+// etter «Erstatt») og `demo.vist` er uendret. Gir `true` når meldingen ble satt.
+export function lagretFeilet(id, feil) {
+  if (!gjelderHenting(id)) {
+    if (tilstand.demo.henter === id) {
+      tilstand.demo.henter = null;
+      varsle();
+    }
+    return false;
+  }
+  tilstand.demo.henter = null;
+  tilstand.feil = { omrade: "demo", id, feil: structuredClone(feil) };
+  varsle();
+  return true;
+}
+
+// «Behold mitt utkast» i M2: valget og feltene settes tilbake til kombinasjonen som vises.
+// Resultatene og utkastet er uendret, og ingenting hentes.
+export function forkastValg() {
+  if (tilstand.modus !== "demo" || tilstand.demo.henter !== null || tilstand.demo.vist === null) {
+    return;
+  }
+  const vist = tilstand.demo.liste.find((kombinasjon) => kombinasjon.id === tilstand.demo.vist);
+  if (vist === undefined) {
+    return;
+  }
+  tilstand.felter = { cv: vist.cv, annonse: vist.annonse };
+  tilstand.demo.valgt = vist.id;
+  varsle();
 }

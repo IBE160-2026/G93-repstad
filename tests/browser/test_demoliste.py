@@ -177,14 +177,16 @@ def test_vis_analyse_aktiv_for_tilgjengelig(demoside, demoserver):
     expect(knapp).to_be_enabled()
     expect(demoside.locator("#ingen-lagret")).to_be_hidden()
     assert knapp.get_attribute("aria-describedby") is None
-    # Klikket gjør ingenting før Story 3.5 (beslutningspunkt 3).
+    # Story 3.5: klikket henter det lagrede svaret. Plassholderen er en tom fil og består
+    # ikke kontrollen, så demofeilen vises, og seksjon 2–4 er uendret (tom).
     for_klikk = seksjoner_2_4(demoside)
     knapp.click()
+    expect(demoside.locator("#varsel")).to_contain_text("Det lagrede svaret for T1 kan ikke vises")
     assert seksjoner_2_4(demoside) == for_klikk
     tilstand = demoside.evaluate(HENT_TILSTAND)
     assert tilstand["analyse"] is None
     assert tilstand["demo"]["vist"] is None
-    assert [u for u in forespurte if "/api/demo/" in u] == []
+    assert [u.split("/api/")[1] for u in forespurte if "/api/demo/" in u] == ["demo/T1"]
     assert ki_kall(forespurte) == []
 
 

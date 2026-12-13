@@ -45,6 +45,17 @@ export const TEKSTER = Object.freeze({
     `Det finnes ikke noe gyldig lagret svar for ${id}.`,
     "Evalueringen ga ikke et gyldig og fullstendig svar for denne testkombinasjonen. Se resultattabellen i repoet.",
   ],
+  // Feilmeldinger i demomodus (Story 3.5, EXPERIENCE.md): [fet del, resten]. Den fete
+  // delen i «kan ikke vises» slutter uten punktum, slik EXPERIENCE.md har den.
+  lagretUgyldig: (id) => [
+    `Det lagrede svaret for ${id} kan ikke vises`,
+    "fordi fila ikke bestod kontrollen. Velg en annen testkombinasjon, eller hent filene på nytt fra repoet (se README).",
+  ],
+  // Metadatalinjen (EXPERIENCE.md, «Metadata i demo»): [fet del, resten].
+  metadataLagret: (m) => [
+    "Lagret svar, ikke fasit.",
+    `${m.testkombinasjon} · Kjøring ${m.kjoring} · Modell: ${m.modell} · Promptversjon: ${m.promptversjon} · Dato: ${m.dato}`,
+  ],
   kravanalyse: "Kravanalyse",
   // Statusmerkene (DESIGN.md): ikon og tekst.
   status: Object.freeze({
