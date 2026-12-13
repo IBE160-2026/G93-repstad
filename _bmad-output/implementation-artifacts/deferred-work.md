@@ -158,13 +158,14 @@ Står igjen:
   - `utkast` → `null`, så seksjon 4 skjules, uten dialog (AD-5: modusbytte tømmer utkastet)
   - `demo` → `{ liste: [...], valgt: null, vist: null }` (M0)
   - `modus` → `"demo"`, og `grenser` beholdes
+  - **Løst i 3.6:** `gaaTilDemomodus` i `state.js` nullstiller alle feltene over, også `demo.henter` fra 3.5. Det er én regresjonstest per felt i `tests/browser/test_demobytte.py`. `pagaende`, `sist_fullfort` og `demo` har alltid utgangsverdien når E2 vises, så for dem kontrolleres bare verdien etter byttet.
 
 ## Fra Story 3.3 (steg 3, 2026-12-13)
 
 - **`tilgjengelig` (beslutningspunkt 2):** avgjøres foreløpig bare av om `data/lagrede-svar/T{n}.json` finnes som fil. I 3.4 skal `tilgjengelig` også ta hensyn til `mangler.json` og integritetskontrollen, slik at listen og `GET /api/demo/{id}` (404 eller 500) stemmer overens. Repoet har ingen demofiler før Epic 4, så alle seks er «Ikke tilgjengelig» nå.
 - **«Vis analyse» (beslutningspunkt 3):** knappen blir aktiv for en tilgjengelig kombinasjon, men har ingen handling. Handlingen, M1 og M2 med dialogen og testene av dem kommer i 3.5.
 - **Meldingen når listen ikke kan hentes (beslutningspunkt 5):** EXPERIENCE.md har ingen egen tekst for dette. Varselboksen viser bare den andre setningen fra AD-10-teksten for `server_utilgjengelig` eller `intern_feil`, uten fet første setning, og bare med «Lukk». Teksten bør avklares mot EXPERIENCE.md, sammen med demofeilmeldingene i 3.5.
-- **D1 (3.6):** ved overgang til demomodus må listen også hentes (`GET /api/demo`), siden den bare hentes ved oppstart i demomodus nå.
+- **D1 (3.6):** ved overgang til demomodus må listen også hentes (`GET /api/demo`), siden den bare hentes ved oppstart i demomodus nå. Løst i 3.6: listen hentes én gang ved byttet.
 - **Plassholderfiler i testene (beslutningspunkt 7):** `tests/demodata.py` lager tomme `T{n}.json`. Når 3.4 innfører integritetskontroll i listen, må testene bytte til konstruerte demofiler i `tests/mockdata/`.
 - source_spec: `_bmad-output/implementation-artifacts/spec-3-3-liste-over-testkombinasjoner.md`
   summary: Når `GET /api/demo` feiler, finnes det ingen vei tilbake. Etter «Lukk» står brukeren uten liste og uten melding, og teksten sier «prøv igjen» uten at det finnes en knapp. Teksten og muligheten for nytt forsøk skal avklares senest i Epic 5, før sluttlevering.
@@ -194,3 +195,8 @@ Står igjen:
 - **FR-15 er fortsatt ikke oppfylt:** «Vis analyse», M1, M2 og demofeilmeldingene er bare testet med konstruerte testfixtures (`T1.json` og varianter laget i `tmp_path`). Repoet har ingen lagrede svar, så i appen står alle kombinasjonene som «Ikke tilgjengelig» fram til Epic 4.
 - **Godkjente avvik og utvidelser av AD-18** står i spesifikasjonen (Design Notes), ikke her: de er ikke utsatt arbeid.
 - **Ny henting av demolisten** er ikke en del av 3.5, og punktet om den står åpent til Epic 5 (`issues.md`).
+
+## Fra Story 3.6 (steg 3, 2026-12-13)
+
+- **FR-15 er fortsatt ikke oppfylt:** demovisningen etter byttet er bare testet med den konstruerte testfixturen T1, ikke med ekte lagrede svar. Det kontrolleres i Epic 4.
+- **Ekte avvist nøkkel:** at Anthropic svarer 401 og at det blir `ugyldig_nokkel`, er testet med en falsk SDK-klient. En prøve med ekte nøkkel krever egen godkjenning (PF-7).

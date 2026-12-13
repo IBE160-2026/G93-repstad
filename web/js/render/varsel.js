@@ -2,9 +2,10 @@
 // E1/E2 og UX-DR20. Tegnes fra tilstanden. Meldingene kommer bare fra `tekster.js` og
 // settes med `textContent` (AD-18); boksen inneholder aldri brukertekst. Lengdefeil
 // (S0a) i seksjon 1 vises ved feltene, ikke her.
-// E2 (`ugyldig_nokkel`) er midlertidig: bare «Lukk», ingen modusbytte (Story 3.6).
+// E2 (`ugyldig_nokkel`) har «Gå til demomodus» og «Lukk» i begge boksene (Story 3.6, FR-18).
+// Modusen byttes bare når brukeren trykker knappen, aldri av seg selv.
 
-import { kanAnalysere, kanGenerere } from "../state.js";
+import { kanAnalysere, kanGenerere, viserUgyldigNokkel } from "../state.js";
 import { TEKSTER } from "../tekster.js";
 
 const LENGDEFEIL = new Set(["for_kort", "for_lang"]);
@@ -101,6 +102,9 @@ export function tegnVarsel(tilstand, el, omrade = "seksjon1") {
   // Demofeil har aldri «Prøv igjen», fordi ingenting sendes til AI-tjenesten (EXPERIENCE.md):
   // demolisten har bare «Lukk», og et lagret svar har «Lukk» unntatt ved «mangler» (ingen knapp).
   el.provIgjen.hidden = e2 || omrade === "demoliste" || omrade === "demo";
+  // «Gå til demomodus» bare ved E2 (beslutningspunkt 6), etter samme regel som byttet i
+  // `state.js`, så en synlig knapp alltid virker og en skjult aldri gjør det (P1, steg 4).
+  el.gaaTilDemo.hidden = !(e2 && viserUgyldigNokkel(tilstand));
   // «Prøv igjen» følger de samme reglene som handlingen den gjentar (bekreftelse,
   // én handling om gangen).
   if (omrade === "demoliste") {

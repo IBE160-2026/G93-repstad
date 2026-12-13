@@ -100,6 +100,8 @@ def test_e1_hver_feiltype_beholder_tekst_og_resultater(side, testserver, feiltyp
     expect(varsel.locator("strong")).to_have_text(FET)
     expect(side.get_by_role("button", name="Prøv igjen")).to_be_visible()
     expect(side.get_by_role("button", name="Lukk")).to_be_visible()
+    # «Gå til demomodus» bare ved E2 (P1, Story 3.6).
+    expect(side.locator("#varsel button:visible")).to_have_text(["Prøv igjen", "Lukk"])
 
     # Felt, resultater og utkast er uendret; et ufullstendig svar vises aldri.
     etter = tilstand(side)
@@ -112,7 +114,7 @@ def test_e1_hver_feiltype_beholder_tekst_og_resultater(side, testserver, feiltyp
     assert len(testserver.kilde.kall) == 2  # ingen automatiske nye forsøk
 
 
-def test_e2_ugyldig_nokkel_bare_lukk(side, testserver):
+def test_e2_ugyldig_nokkel_har_ga_til_demomodus_og_lukk(side, testserver):
     for_ = forste_analyse(side, testserver)
     feilende_analyse(side, testserver, "ugyldig_nokkel")
     melding = side.locator("#varsel-melding")
@@ -122,8 +124,9 @@ def test_e2_ugyldig_nokkel_bare_lukk(side, testserver):
     expect(side.locator("#prov-igjen")).to_have_count(1)
     expect(side.locator("#prov-igjen")).to_be_hidden()
     expect(side.get_by_role("button", name="Lukk")).to_be_visible()
-    # Bare «Prøv igjen» (skjult) og «Lukk» finnes; ingen «Gå til demomodus» før 3.6.
-    expect(side.locator("#varsel button")).to_have_count(2)
+    # Story 3.6: «Gå til demomodus» før «Lukk», og «Prøv igjen» er skjult (EXPERIENCE.md).
+    expect(side.locator("#varsel button:visible")).to_have_text(["Gå til demomodus", "Lukk"])
+    # Ingen bytte uten at knappen trykkes (FR-18).
     etter = tilstand(side)
     assert etter["modus"] == "vanlig"
     assert etter["analyse"] == for_["analyse"] and etter["utkast"] == for_["utkast"]

@@ -14,6 +14,7 @@ import {
   analyseFullfort,
   demolisteFeilet,
   forkastValg,
+  gaaTilDemomodus,
   hentTilstand,
   kanGenerere,
   kanViseAnalyse,
@@ -94,12 +95,14 @@ const el = {
     boks: hent("varsel"),
     melding: hent("varsel-melding"),
     provIgjen: hent("prov-igjen"),
+    gaaTilDemo: hent("gaa-til-demo"),
     lukk: hent("lukk-varsel"),
   },
   varselUtkast: {
     boks: hent("varsel-utkast"),
     melding: hent("varsel-utkast-melding"),
     provIgjen: hent("prov-igjen-utkast"),
+    gaaTilDemo: hent("gaa-til-demo-utkast"),
     lukk: hent("lukk-varsel-utkast"),
   },
   dialog: {
@@ -133,10 +136,12 @@ function settTekster() {
   el.utkastHjelp.textContent = TEKSTER.utkastHjelp;
   el.seksjon4.kopier.textContent = TEKSTER.kopier;
   el.varsel.provIgjen.textContent = TEKSTER.provIgjen;
+  el.varsel.gaaTilDemo.textContent = TEKSTER.gaaTilDemo;
   el.varsel.lukk.textContent = TEKSTER.lukk;
   el.seksjon4.generer.textContent = TEKSTER.generer;
   el.seksjon4.demoHjelp.textContent = TEKSTER.kreverVanligModus;
   el.varselUtkast.provIgjen.textContent = TEKSTER.provIgjen;
+  el.varselUtkast.gaaTilDemo.textContent = TEKSTER.gaaTilDemo;
   el.varselUtkast.lukk.textContent = TEKSTER.lukk;
   el.dialog.tittel.textContent = TEKSTER.dialogTittel;
   el.dialog.tekst.textContent = TEKSTER.dialogTekst;
@@ -204,8 +209,12 @@ async function kjorAnalyse() {
     return;
   }
   const svar = await analyser(foresporsel);
+  // Et svar for en analyse som ikke lenger pågår (for eksempel etter bytte til
+  // demomodus, Story 3.6), endrer verken tilstand, visning eller fokus.
   if (svar.ok) {
-    analyseFullfort(svar.data, foresporsel);
+    if (!analyseFullfort(svar.data, foresporsel)) {
+      return;
+    }
     if (forste) {
       // UX-DR30: bare etter første analyse rulles det og fokus flyttes.
       el.kravanalyseOverskrift.scrollIntoView({ block: "start" });
@@ -214,7 +223,9 @@ async function kjorAnalyse() {
       gjenopprettFokus(hadde);
     }
   } else {
-    analyseFeilet(svar.feil);
+    if (!analyseFeilet(svar.feil)) {
+      return;
+    }
     // Feltfeil (422) har forrang. Ellers får varselboksen fokus (UX-DR20), men bare
     // når fokus falt bort eller sto på knappen som startet; har brukeren selv flyttet
     // fokus under kallet, overstyres det ikke. `role="alert"` meldes uansett.
@@ -259,14 +270,19 @@ async function genererNa() {
     return;
   }
   const svar = await lagSoknadsutkast(foresporsel);
+  // Som i analysen: et utdatert svar eller en utdatert feil (Story 3.6) endrer ingenting.
   if (svar.ok) {
-    utkastFullfort(svar.data);
+    if (!utkastFullfort(svar.data)) {
+      return;
+    }
     // Et nytt utkast med samme tekst som før nullstiller også kopistatusen (punkt 5).
     nullstillKopistatus(el.seksjon4);
     gjenopprettFokus(hadde);
     return;
   }
-  utkastFeilet(svar.feil);
+  if (!utkastFeilet(svar.feil)) {
+    return;
+  }
   const aktiv = document.activeElement;
   if (aktiv === document.body || aktiv === hadde) {
     el.varselUtkast.boks.focus();
@@ -450,6 +466,32 @@ function lukkVarselUtkast() {
   fokusPaaGenerer();
 }
 
+// GET /api/demo, ved oppstart i demomodus (Story 3.3) og ved bytte etter E2 (Story 3.6).
+// Feiler den, vises meldingen fra 3.3 med bare «Lukk»; ny henting er utsatt til Epic 5.
+async function lastDemoliste() {
+  const demoliste = await hentDemoliste();
+  if (demoliste.ok) {
+    settDemoliste(demoliste.data.testkombinasjoner);
+  } else {
+    demolisteFeilet(demoliste.feil);
+  }
+}
+
+// «Gå til demomodus» ved E2 (Story 3.6, FR-18): bare brukerens valg. Tilstanden nullstilles
+// i `state.js`; her nullstilles kopistatusen (en kopiering som ikke er ferdig, forkastes),
+// siden rulles til toppen så banneret vises, og fokus går til overskriften i seksjon 1.
+// Listen hentes bare når byttet faktisk skjedde, så gjentatte klikk gir én henting.
+// Utklippstavlen i operativsystemet røres ikke.
+function velgDemomodus() {
+  if (!gaaTilDemomodus()) {
+    return;
+  }
+  nullstillKopistatus(el.seksjon4);
+  window.scrollTo(0, 0);
+  el.seksjon1Overskrift.focus({ preventScroll: true });
+  lastDemoliste();
+}
+
 async function start() {
   // AD-2: gjenopprettes siden fra nettleserens tilbake/fram-cache (bfcache), lastes den
   // på nytt, så tekst, resultater og bekreftelse ikke kommer tilbake. `no-store` gjør
@@ -482,6 +524,7 @@ async function start() {
   // lengdekontroll, bekreftelse og én handling om gangen. Ingen automatiske forsøk.
   el.varsel.provIgjen.addEventListener("click", kjorAnalyse);
   el.varsel.lukk.addEventListener("click", lukkVarsel);
+  el.varsel.gaaTilDemo.addEventListener("click", velgDemomodus);
   el.seksjon4.generer.addEventListener("click", () => kjorUtkast(el.seksjon4.generer));
   // «Prøv igjen» i seksjon 4 går samme vei som knappen: bekreftelse, én handling, og
   // dialog først når utkastet er redigert (FR-11, Story 2.5 punkt 3).
@@ -489,6 +532,7 @@ async function start() {
     kjorUtkast(el.varselUtkast.provIgjen),
   );
   el.varselUtkast.lukk.addEventListener("click", lukkVarselUtkast);
+  el.varselUtkast.gaaTilDemo.addEventListener("click", velgDemomodus);
   koblDialog();
   // R8: tekst som allerede står i feltene (skrevet før modulen lastet, eller fylt inn
   // av nettleseren uten `input`-hendelse) leses inn, så teller og knapp stemmer.
@@ -503,12 +547,7 @@ async function start() {
   }
   // Listen hentes bare i demomodus (Story 3.3).
   if (hentTilstand().modus === "demo") {
-    const demoliste = await hentDemoliste();
-    if (demoliste.ok) {
-      settDemoliste(demoliste.data.testkombinasjoner);
-    } else {
-      demolisteFeilet(demoliste.feil);
-    }
+    await lastDemoliste();
   }
 }
 

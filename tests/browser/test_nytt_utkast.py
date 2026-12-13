@@ -300,6 +300,8 @@ def test_e1_i_seksjon4_beholder_utkast_og_merke(side, testserver, feil, andre):
     expect(side.locator("#varsel-utkast-melding")).to_have_text(f"{IKKE_LAGET} {BEHOLDT} {andre}")
     expect(varsel.locator("strong")).to_have_text(IKKE_LAGET)
     expect(side.locator("#prov-igjen-utkast")).to_be_visible()
+    # E1 har bare «Prøv igjen»; «Gå til demomodus» hører bare til E2 (P1, Story 3.6).
+    expect(side.locator("#varsel-utkast button:visible")).to_have_text(["Prøv igjen"])
     expect(side.locator("#lukk-varsel-utkast")).to_be_hidden()
     # Varselboksen i seksjon 1 vises ikke, og statuslinjen er tom.
     expect(side.locator("#varsel")).to_be_hidden()
@@ -343,7 +345,7 @@ def test_prov_igjen_med_redigert_utkast_spor_forst(side, testserver):
     assert len(utkastkall(testserver)) == 2
 
 
-def test_e2_i_seksjon4_har_bare_lukk(side, testserver):
+def test_e2_i_seksjon4_har_ga_til_demomodus_og_lukk(side, testserver):
     forste_analyse(side, testserver)
     for_ = tilstand(side)["utkast"]
     testserver.kilde.feil = KIFeil("ugyldig_nokkel")
@@ -352,13 +354,14 @@ def test_e2_i_seksjon4_har_bare_lukk(side, testserver):
     expect(varsel).to_be_focused()
     expect(varsel.locator("strong")).to_have_text("AI-tjenesten godtok ikke API-nøkkelen.")
     expect(side.locator("#prov-igjen-utkast")).to_be_hidden()
+    expect(side.locator("#varsel-utkast button:visible")).to_have_text(["Gå til demomodus", "Lukk"])
     lukk = side.locator("#lukk-varsel-utkast")
     expect(lukk).to_be_visible()
     lukk.click()
     expect(varsel).to_be_hidden()
     expect(knapp(side)).to_be_focused()
     assert tilstand(side)["utkast"] == for_
-    # Midlertidig E2: ingen modusbytte (Story 3.6).
+    # «Lukk» bytter ikke modus (FR-18, Story 3.6).
     assert tilstand(side)["modus"] == "vanlig"
     expect(side.locator("#statuslinje")).to_have_text("")
     expect(side.locator("#statuslinje-utkast")).to_have_text("")

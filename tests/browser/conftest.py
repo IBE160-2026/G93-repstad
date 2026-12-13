@@ -105,9 +105,18 @@ def _kjor_server(konfig: Konfig, datamappe: Path | None = None):
 
 
 @pytest.fixture
-def testserver():
-    """Vanlig modus: falsk nøkkel og mock-port."""
-    with _kjor_server(Konfig(_env_file=None, anthropic_api_key=FALSK_NOKKEL)) as server:
+def vanlig_datamappe() -> Path | None:
+    """Datamappen for `testserver`. `None` gir repoets egne data. En testmodul kan overstyre
+    fixturen med konstruerte testfixtures, slik at demovisningen etter E2 kan prøves med
+    en server i vanlig modus (Story 3.6)."""
+    return None
+
+
+@pytest.fixture
+def testserver(vanlig_datamappe):
+    """Vanlig modus: falsk nøkkel og mock-port. Data fra `vanlig_datamappe`."""
+    konfig = Konfig(_env_file=None, anthropic_api_key=FALSK_NOKKEL)
+    with _kjor_server(konfig, vanlig_datamappe) as server:
         yield server
 
 

@@ -218,6 +218,8 @@ def test_manglende_clipboard_api_gir_feilmelding(side, testserver):
 NYTT_UTKAST = """async () => {
   const s = await import('/js/state.js');
   const t = s.hentTilstand();
+  // Som i appen: analysen startes før svaret tas inn (Story 3.6 avviser ellers svaret).
+  s.startAnalyse();
   s.analyseFullfort(
     { ...t.analyse, soknadsutkast: 'Nytt utkast' },
     { cv: 'x', annonse: 'y', med_utkast: true },

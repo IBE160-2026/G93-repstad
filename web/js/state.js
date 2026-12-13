@@ -181,7 +181,12 @@ export function startAnalyse() {
   return foresporsel;
 }
 
+// Gir `true` når resultatet ble tatt inn. Et svar for en analyse som ikke lenger pågår
+// (for eksempel etter bytte til demomodus, Story 3.6), forkastes og gir `false`.
 export function analyseFullfort(resultat, sendt) {
+  if (tilstand.pagaende !== "analyse") {
+    return false;
+  }
   tilstand.analysert_input = { cv: sendt.cv, annonse: sendt.annonse };
   tilstand.siste_analyse_feilet = false;
   tilstand.sist_fullfort = "analyse";
@@ -206,15 +211,21 @@ export function analyseFullfort(resultat, sendt) {
   }
   tilstand.pagaende = null;
   varsle();
+  return true;
 }
 
+// Gir `true` når feilen ble tatt inn, `false` for en analyse som ikke lenger pågår.
 export function analyseFeilet(feil) {
+  if (tilstand.pagaende !== "analyse") {
+    return false;
+  }
   tilstand.feil = { omrade: "seksjon1", feil: structuredClone(feil) };
   // Resultater og `analysert_input` fra forrige vellykkede analyse beholdes (FR-21).
   tilstand.siste_analyse_feilet = true;
   tilstand.sist_fullfort = null;
   tilstand.pagaende = null;
   varsle();
+  return true;
 }
 
 // «Lukk» i varselboksen (UX-DR20): fjerner bare meldingen. Felt, bekreftelse,
@@ -330,27 +341,30 @@ export function startUtkast() {
 }
 
 // Vellykket nytt utkast (S4): teksten byttes, merket fjernes, og utkastet er uredigert.
+// Gir `true` når utkastet ble tatt inn, `false` når ingen generering pågår (Story 3.6).
 export function utkastFullfort(resultat) {
   if (tilstand.pagaende !== "utkast") {
-    return;
+    return false;
   }
   const tekst = tilLf(resultat.soknadsutkast);
   tilstand.utkast = { generert_tekst: tekst, tekst, basert_paa_forrige_analyse: false };
   tilstand.sist_fullfort = "utkast";
   tilstand.pagaende = null;
   varsle();
+  return true;
 }
 
 // Feil ved nytt utkast (E1/E2 i seksjon 4): utkast, merke, analyse og `analysert_input`
-// er uendret (FR-19).
+// er uendret (FR-19). Gir `true` når feilen ble tatt inn, `false` når ingen generering pågår.
 export function utkastFeilet(feil) {
   if (tilstand.pagaende !== "utkast") {
-    return;
+    return false;
   }
   tilstand.feil = { omrade: "seksjon4", feil: structuredClone(feil) };
   tilstand.sist_fullfort = null;
   tilstand.pagaende = null;
   varsle();
+  return true;
 }
 
 // «Lukk» i varselboksen i seksjon 4 (bare E2): fjerner bare meldingen.
@@ -514,4 +528,48 @@ export function forkastValg() {
   tilstand.felter = { cv: vist.cv, annonse: vist.annonse };
   tilstand.demo.valgt = vist.id;
   varsle();
+}
+
+// --- Bytte til demomodus etter E2 (Story 3.6, FR-18, AD-5, D1) -----------------------
+
+// Om E2 (`ugyldig_nokkel`) vises nå, i seksjon 1 eller 4. Tar en tilstand.
+// Feilen velges som i varselboksen (`varselType`): i seksjon 1 den første som ikke er en
+// lengdefeil, i seksjon 4 den første. Knappen og byttet følger dermed samme regel, så en
+// skjult knapp aldri kan utløse byttet (P1, steg 4).
+export function viserUgyldigNokkel(t) {
+  if (t.modus !== "vanlig" || t.feil === null || !Array.isArray(t.feil.feil)) {
+    return false;
+  }
+  let vist;
+  if (t.feil.omrade === "seksjon1") {
+    vist = t.feil.feil.find((f) => !LENGDEFEIL.has(f?.type));
+  } else if (t.feil.omrade === "seksjon4") {
+    vist = t.feil.feil[0];
+  }
+  return vist?.type === "ugyldig_nokkel";
+}
+
+// «Gå til demomodus»: bare brukerens valg ved E2, aldri automatisk. Hele tilstanden fra
+// vanlig modus nullstilles til M0 (D1), modusen blir `"demo"`, og `grenser` beholdes.
+// Byttet gjelder bare nettleseren: serveren står fortsatt i vanlig modus, og ny innlasting
+// gir vanlig modus igjen. Gir `true` ved bytte, ellers `false` uten endring (også ved
+// gjentatte klikk, siden modusen da er demo). `pagaende = null` gjør at svar på kall som
+// fortsatt er underveis, forkastes av handlingene for fullført og feilet.
+export function gaaTilDemomodus() {
+  if (!viserUgyldigNokkel(tilstand)) {
+    return false;
+  }
+  tilstand.modus = "demo";
+  tilstand.felter = { cv: "", annonse: "" };
+  tilstand.bekreftet = false;
+  tilstand.feil = null;
+  tilstand.pagaende = null;
+  tilstand.analysert_input = null;
+  tilstand.siste_analyse_feilet = false;
+  tilstand.sist_fullfort = null;
+  tilstand.analyse = null;
+  tilstand.utkast = null;
+  tilstand.demo = { liste: [], valgt: null, vist: null, henter: null };
+  varsle();
+  return true;
 }

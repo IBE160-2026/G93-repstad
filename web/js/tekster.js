@@ -146,12 +146,14 @@ export const TEKSTER = Object.freeze({
     ],
   }),
   analyseBeholdt: "Teksten din og eventuelle tidligere resultater er beholdt.",
-  // E2 (midlertidig til Story 3.6): bare «Lukk», ingen modusbytte.
+  // E2 (EXPERIENCE.md): knappene «Gå til demomodus» og «Lukk» (Story 3.6).
   ugyldigNokkel: Object.freeze([
     "AI-tjenesten godtok ikke API-nøkkelen.",
     "Sjekk nøkkelen i .env-fila (se README). Du kan også gå til demomodus og se lagrede svar for fiktive eksempler – teksten du har limt inn og eventuelle resultater blir da ikke tatt med.",
   ]),
   provIgjen: "Prøv igjen",
+  // E2 (Story 3.6, EXPERIENCE.md): brukerens eget valg av demomodus.
+  gaaTilDemo: "Gå til demomodus",
   lukk: "Lukk",
   analyseFerdig: "Analysen er ferdig.",
   analyseOppdatert: "Analysen er oppdatert. Søknadsutkastet ditt er beholdt.",

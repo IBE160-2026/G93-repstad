@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-10-2026 20:38
-last_updated: 13-12-2026 19:35
+last_updated: 13-12-2026 20:48
 project: AI CV & Job Application Assistant
 project_key: NOKEY
 tracking_system: file-system
@@ -60,7 +60,7 @@ development_status:
   3-3-liste-over-testkombinasjoner: done
   3-4-innlasting-og-integritetskontroll-av-lagrede-svar: done
   3-5-visning-av-lagrede-svar: done
-  3-6-ugyldig-api-nøkkel-brukeren-velger-demomodus-selv: backlog
+  3-6-ugyldig-api-nøkkel-brukeren-velger-demomodus-selv: done
   epic-3-retrospective: optional
 
   epic-4: backlog
