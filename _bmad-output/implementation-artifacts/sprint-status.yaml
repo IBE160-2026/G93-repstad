@@ -74,7 +74,7 @@ development_status:
 
   epic-5: in-progress
   5-1-ferdigstilt-readme: done
-  5-2-kontroll-av-kontrast-og-tilgjengelighet-i-den-ferdige-appen: backlog
+  5-2-kontroll-av-kontrast-og-tilgjengelighet-i-den-ferdige-appen: done
   5-3-opphavstabell-og-kildemateriale-til-refleksjonsrapporten: backlog
   5-4-manuell-røyktest-med-ekte-api-nøkkel: backlog
   5-5-verifisering-fra-ny-klone-og-endelig-leveransekontroll: backlog

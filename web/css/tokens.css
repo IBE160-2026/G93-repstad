@@ -35,7 +35,7 @@
   --farge-demo-text: #78350F;
   --farge-demo-bg: #FEF3C7;
   --farge-demo-border: #D97706;
-  --farge-success-border: #86EFAC;
+  --farge-success-border: #16A34A; /* Story 5.2: #86EFAC i DESIGN.md ga 1,4:1 mot hvit; 3,3:1 nå */
 
   /* Typografi */
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;

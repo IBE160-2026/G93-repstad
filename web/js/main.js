@@ -425,8 +425,10 @@ function koblDialog() {
   });
   // Lukkes dialogen på en annen måte (for eksempel av nettleseren uten `cancel`),
   // ryddes det likevel, og fokus går tilbake (R3).
+  // En `close`-hendelse som kommer etter at dialogen er åpnet på nytt, gjelder forrige
+  // lukking og ignoreres (Story 5.2).
   dialog.addEventListener("close", () => {
-    if (dialogHandling !== null) {
+    if (dialogHandling !== null && !dialog.open) {
       lukkDialog("behold");
     }
   });

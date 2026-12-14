@@ -125,11 +125,24 @@ def _css_variabler() -> dict[str, str]:
     return dict(re.findall(r"(--[\w-]+):\s*([^;]+);", css))
 
 
+# Godkjente avvik fra DESIGN.md: token → (verdi i DESIGN.md, verdi i tokens.css).
+# success-border: kontrastkontrollen i Story 5.2 målte 1,4:1 mot hvit for kanten på
+# «Kopiert ✓» (mål 3:1 for UI-komponenter); #16A34A gir 3,3:1.
+AVVIK_FRA_DESIGN = {"success-border": ("#86EFAC", "#16A34A")}
+
+
 def test_fargetokens_stemmer_med_design_md():
     farger = re.findall(r"^\s+([\w-]+): '(#[0-9A-Fa-f]{6})'", _frontmatter_blokk("colors"), re.M)
     assert len(farger) >= 30
     css = _css_variabler()
     for navn, verdi in farger:
+        if navn in AVVIK_FRA_DESIGN:
+            design, ny = AVVIK_FRA_DESIGN[navn]
+            assert (verdi.upper(), css.get(f"--farge-{navn}", "").split()[0].upper()) == (
+                design,
+                ny,
+            ), navn
+            continue
         assert css.get(f"--farge-{navn}", "").upper() == verdi.upper(), navn
 
 

@@ -308,6 +308,20 @@ Opplysningene under ble kontrollert mot Anthropics offisielle sider **27.11.2026
 - **Demomodus:** uten nøkkel lager appen ingen KI-klient og sender ingenting til Anthropic.
 - **Demomodus valgt etter avvist nøkkel** gjelder bare nettleseren, og sperren mot KI-kall ligger da i frontend. Serveren kjører fortsatt i vanlig modus med nøkkelen og godtar `POST /api/analyse` og `POST /api/soknadsutkast` fra andre klienter på samme maskin.
 
+## Tilgjengelighet
+
+Appen er kontrollert mot designmålene i NFR-20: kontrast på minst 4,5:1 for vanlig tekst og minst 3:1 for stor tekst og UI-komponenter, tastaturbruk og synlig fokus. Det er **ikke** kontrollert om appen samsvarer med WCAG 2.1 AA, og det påstås ikke.
+
+- **Kontrast:** målt i den ferdige appen i begge modusene og i alle relevante tilstander. Målingen bruker WCAG-formelen på fargene nettleseren faktisk har beregnet, i Chromium ved 1024 px (`tests/browser/test_kontrast.py`).
+  - Alle obligatoriske målinger når målene.
+  - Ett avvik er rettet: kanten på «Kopiert ✓».
+  - Laveste margin er feltkanten med 3,06:1.
+- **Tastatur:** en automatisk gjennomgang av begge brukerreisene, bare med tastaturet, kontrollerer synlig fokus, Tab-rekkefølge og at fokus flyttes riktig ved feltfeil, feil fra AI-tjenesten, første analyse og dialog (`tests/browser/test_tastatur_gjennomgang.py`). Sjekklisten for en manuell gjennomgang i ekte nettleser og resultatet av den står i kontrolldokumentet.
+- **Status med tekst, ikke bare farge:** statusmerkene har symbol og tekst, og feltfeil og advarsler har tekst og ⚠.
+- **Ikke kontrollert:** skjermlesere, andre nettlesere enn Chromium, zoom, høykontrastmodus, mobil og skjermbredder under 1024 px.
+
+Metode, måletabeller, avvik og sjekkliste: [`tilgjengelighetskontroll-5-2.md`](_bmad-output/implementation-artifacts/tilgjengelighetskontroll-5-2.md).
+
 ## Kjente begrensninger
 
 **Krav som ikke er oppfylt eller ikke verifisert:**
