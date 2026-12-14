@@ -67,6 +67,8 @@ Tabellen viser hvem som først foreslo hvert tall, og hvem som besluttet det. Be
 | Høyst 3 forsøk per kjøring ved tekniske feil | KI, etter at gruppen ba om et maksimum | Gruppen, 2026-11-27 | `.memlog.md` | Forsøk og kostnad loggføres (§8.1). |
 | 0 oppdiktede annonsekrav | Gruppen, mot KI-forslaget om å bare rapportere | Gruppen, 2026-11-27 (B-6) | `.memlog.md` | Del av SM-3. |
 
+Tall som ble innført eller endret i arkitekturen og implementeringen, står i [`opphav-og-kildemateriale-5-3.md`](../../../implementation-artifacts/opphav-og-kildemateriale-5-3.md) (Story 5.3, U-9).
+
 Opphav som ikke kan bekreftes: ingen av tallene over. Tall som ikke står i tabellen (for eksempel antall felt eller seksjoner), er ikke terskler og er ikke kontrollert.
 
 ## Ny informasjon fra faglærer (etter tilbakemeldingen)
