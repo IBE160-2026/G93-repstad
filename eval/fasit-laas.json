@@ -1,0 +1,30 @@
+{
+  "laast": "2026-12-14",
+  "fasit": {
+    "data/fasit/T1.json": "82d30933692ff9b07ca38498b0837ab766fe62ca36e7f65091cfc9bce750eb95",
+    "data/fasit/T2.json": "15a6d2fc9d7fdc7f9c4e1b4960e7ef16487080c2807fb19029ceac3bcba523a9",
+    "data/fasit/T3.json": "079ddf9bef895e78d070477be5d5a9e9bb8cebf59366d63648e661209783a504",
+    "data/fasit/T4.json": "18d997c22a738fad2443427bd55e7db7e87a8ecfce1e1398a9c01081d7d5e55d",
+    "data/fasit/T5.json": "164bbd79daf8295ecd02959bc3c976a65a62a4223e4295527558b50ee43b4166",
+    "data/fasit/T6.json": "5c37408e9b156db8519271268475788053f7e9b00bcbf1ea1ac191af126ab4ff"
+  },
+  "testdata": {
+    "data/testdata/A1.txt": "6e3509056f35eb826f831f0c4c6ba5e9a041258d5a49b6409b81c37d446b27a1",
+    "data/testdata/A2.txt": "465d71278ef2c0018c972b354b25db2634b2150f510a92cd621188e247761290",
+    "data/testdata/A3.txt": "1b75dcdebe22f2e6ddd35961356b47e5e3e5806811ab51e6d5930d6a0cb29c8f",
+    "data/testdata/A4.txt": "557a337e6ee6878ed3bacdea312f09b3fd1e20f41b1003fb42ca1c0e1929b8d1",
+    "data/testdata/A5.txt": "e89898b480eac7f869e2ce08085a59732b4c2bc260780156f48529e23242282e",
+    "data/testdata/A6.txt": "e351bb754a00d0e9274c9118a12069ec9dc33fc4e647f5b0d5234839fd53684b",
+    "data/testdata/CV1.txt": "b6dc459b3ff3fb18855dce6287deb8643e002b22c5ab3a9150efb89fbe0549a9",
+    "data/testdata/CV2.txt": "658abcae32021d61bc0422c691aaf09248f57d5aab434a1f1e0a22b3f864bc54",
+    "data/testdata/CV3.txt": "2cf23455c37a6c26b544ed44195b9abe55b9ad30c7372bd4a47c098309fb6efc",
+    "data/testdata/CV4.txt": "3f673f9866ccc18fab622c308ed2d4c6b9e3789b0afd5a42bade2a90af753851",
+    "data/testdata/CV5.txt": "9d55c8164ce61f3fe3a6ec4c22e2e817be305bab96159d2344827aad5fa3b725",
+    "data/testdata/testkombinasjoner.json": "0276b8e67c43a3aff49433390a521a3c4e57d24e688f2ae45ef86f70b947846e"
+  },
+  "regler": {
+    "eval/FORMAT.md": "892f0c50fe70991acbfb6c88a1a32b593e4b9351f8e7d6065622da030328939e",
+    "eval/formater.py": "fab1d3739fc91d485e9c94ab989c545055ddc92b3bb4715f7598b081bc99c7b7",
+    "eval/beregning.py": "75a5787863dc3ef7a828944a9455b3d30c49f8076eca9dc951788ea183496bd3"
+  }
+}

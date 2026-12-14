@@ -69,8 +69,10 @@ Tidligere formelle evalueringer beholdes og rapporteres, og de slås aldri samme
 
 ## Kjente begrensninger
 
-- Fasiten og alle vurderingene er gjort av én person. Uavhengig dobbeltvurdering er ikke mulig (§8.1).
-- Tre kjøringer viser om resultatene varierer i dette testsettet. De er ikke statistisk sikker dokumentasjon på modellens generelle kvalitet (NFR-13).
+- Én person (Syvert) har gjennomgått og godkjent fasiten, som er laget med bistand fra ChatGPT, og skal gjøre alle vurderingene av KI-svarene. Uavhengig dobbeltvurdering av fasiten eller vurderingene er ikke gjennomført (§8.1).
+- **Fasiten er KI-assistert, i strid med NFR-10 og PF-16.** T1 er laget med bistand fra ChatGPT, og T2–T6 er forslag fra ChatGPT som Syvert har kvalitetssikret og godkjent. NFR-10, PF-16 og akseptansekriterium 1 i Story 4.2 er ikke oppfylt. Samsvar med fasiten er derfor svakere bevis for at appen vurderer riktig enn ved en uavhengig, manuell fasit. Det er en metodisk usikkerhet at fasiten og appen kan dele tolkningsfeil, og omfanget er ikke målt. Opphavet per krav står i `eval/fasit-opphav.md`.
+- **Én formell kjøring per testkombinasjon (reserveplanen i NFR-13).** Valgt av tidshensyn 2026-12-14, før noen formelle KI-kjøringer, og registreres i evalueringsplanen (plan-posten) før første formelle kjøring. Én kjøring gir ikke grunnlag for å vurdere variasjon mellom gjentatte kjøringer. Resultatene er heller ikke statistisk sikker dokumentasjon på modellens generelle kvalitet.
+- Fasiten har nært beslektede annonsekrav, og flere krav bruker samme eller overlappende CV-belegg. Hvis appen slår sammen beslektede krav til ett, kan det påvirke én-til-én-koblingen mot fasiten. Beregningsreglene er uendret.
 - Med få annonsekrav per testkombinasjon flytter ett avvik andelen mye (5/6 er bestått, 4/6 er ikke bestått).
 - Bare analyse med utkast evalueres. Promptene for ny analyse og for nytt søknadsutkast evalueres ikke formelt (AD-15).
 - Teknisk validering, som skjema, kildekontroll og grenser, viser riktig form og at sitatene finnes i CV-teksten. Den viser ikke at innholdet er riktig, relevant eller uten oppdikting (PF-15).

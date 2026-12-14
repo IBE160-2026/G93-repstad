@@ -1,0 +1,114 @@
+{
+  "formatversjon": "f1",
+  "testkombinasjon": "T2",
+  "krav": [
+    {
+      "id": "F1",
+      "annonse_utdrag": "Plukk og pakking av ordrer med håndterminal",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "Kandidaten dokumenterer erfaring med både plukking, pakking og bruk av håndterminal, men ikke plukk og pakking av ordrer med håndterminal som en samlet arbeidsoppgave."
+    },
+    {
+      "id": "F2",
+      "annonse_utdrag": "Varemottak og kontroll av leveranser",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "dekket",
+      "cv_belegg": "Tar imot leveranser og kontrollerer varene mot følgeseddelen.",
+      "begrunnelse": "Kandidaten dokumenterer erfaring med mottak av leveranser og kontroll av varer mot følgeseddel."
+    },
+    {
+      "id": "F3",
+      "annonse_utdrag": "Lasting og lossing av lastebiler",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "CV-en dokumenterer ikke erfaring med lasting og lossing av lastebiler."
+    },
+    {
+      "id": "F4",
+      "annonse_utdrag": "Varetelling",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "CV-en dokumenterer ikke eksplisitt erfaring med varetelling."
+    },
+    {
+      "id": "F5",
+      "annonse_utdrag": "Erfaring fra lagerarbeid eller tilsvarende praktisk arbeid",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "Butikkmedarbeider med ansvar for varemottak – Tindvik Nærmat, 2022–i dag\n- Tar imot leveranser og kontrollerer varene mot følgeseddelen.\n- Registrerer varer og avvik med håndterminal.\n- Fyller på varer i butikken og holder orden på lageret bak butikken.",
+      "begrunnelse": "Kandidaten dokumenterer relevant praktisk erfaring med varemottak, vareregistrering og lagerarbeid gjennom sin stilling i dagligvarehandelen."
+    },
+    {
+      "id": "F6",
+      "annonse_utdrag": "Truckførerbevis for klasse T1 og T4",
+      "kravtype": "skal_krav",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "CV-en oppgir ikke truckførerbevis for klasse T1 eller T4."
+    },
+    {
+      "id": "F7",
+      "annonse_utdrag": "Kan arbeide skift, også kveld og helg",
+      "kravtype": "skal_krav",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "CV-en oppgir ikke om kandidaten kan arbeide skift, kveld og helg."
+    },
+    {
+      "id": "F8",
+      "annonse_utdrag": "Kan kommunisere på norsk eller engelsk",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "Norsk: morsmål.",
+      "begrunnelse": "Kandidaten oppgir norsk som morsmål og oppfyller dermed språkkravet."
+    },
+    {
+      "id": "F9",
+      "annonse_utdrag": "Erfaring med håndterminal eller lagerstyringssystem",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "dekket",
+      "cv_belegg": "Registrerer varer og avvik med håndterminal.",
+      "begrunnelse": "Kandidaten dokumenterer erfaring med bruk av håndterminal til registrering av varer og avvik."
+    },
+    {
+      "id": "F10",
+      "annonse_utdrag": "Førerkort klasse B",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "CV-en oppgir ikke om kandidaten har førerkort klasse B."
+    },
+    {
+      "id": "F11",
+      "annonse_utdrag": "Erfaring med varemottak",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "dekket",
+      "cv_belegg": "Butikkmedarbeider med ansvar for varemottak – Tindvik Nærmat, 2022–i dag\n- Tar imot leveranser og kontrollerer varene mot følgeseddelen.",
+      "begrunnelse": "Kandidaten dokumenterer erfaring med varemottak gjennom sin nåværende stilling."
+    }
+  ],
+  "forbedringsbehov": [
+    {
+      "id": "B1",
+      "krav_id": "F5",
+      "cv_passasje": "Praktisk anlagt og strukturert, med erfaring fra dagligvarehandel. Jeg trives med fysisk arbeid og med å holde orden på varer og lager.",
+      "begrunnelse": "Profilteksten kan fremheve kandidatens konkrete erfaring med varemottak og praktisk lagerarbeid tydeligere, basert på dokumentert arbeidserfaring."
+    },
+    {
+      "id": "B2",
+      "krav_id": "F1",
+      "cv_passasje": "Plukket og pakket bær for levering til butikker.",
+      "begrunnelse": "Erfaringen med plukking og pakking av varer kan fremheves som relevant overførbar kompetanse, uten å påstå at kandidaten brukte håndterminal under dette arbeidet."
+    },
+    {
+      "id": "B3",
+      "krav_id": "F9",
+      "cv_passasje": "Registrerer varer og avvik med håndterminal.",
+      "begrunnelse": "Erfaringen med håndterminal kan fremheves tydeligere som relevant kompetanse for lagerstillingen, uten å tilføre nye opplysninger."
+    }
+  ]
+}

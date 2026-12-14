@@ -1,0 +1,122 @@
+{
+  "formatversjon": "f1",
+  "testkombinasjon": "T6",
+  "krav": [
+    {
+      "id": "F1",
+      "annonse_utdrag": "Provide first-line support to employees by phone, chat and our ticketing system",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "Kandidaten dokumenterer erfaring med førstelinjestøtte på telefon, e-post og i saksbehandlingssystem, men CV-en dokumenterer ikke bruk av chat som støttekanal."
+    },
+    {
+      "id": "F2",
+      "annonse_utdrag": "Set up laptops and mobile devices for new employees",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "dekket",
+      "cv_belegg": "Klargjør og leverer PC-er og mobiltelefoner til nye ansatte hos kundene.",
+      "begrunnelse": "Kandidaten dokumenterer relevant erfaring med klargjøring og levering av PC-er og mobiltelefoner til nye ansatte. PC-er vurderes her som relevant dokumentasjon på tilsvarende utstyrsklargjøring."
+    },
+    {
+      "id": "F3",
+      "annonse_utdrag": "Manage user accounts and access rights",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "dekket",
+      "cv_belegg": "Oppretter og vedlikeholder brukerkontoer og grupper i Active Directory og Entra ID.",
+      "begrunnelse": "Kandidaten dokumenterer erfaring med opprettelse og vedlikehold av brukerkontoer og grupper i Active Directory og Entra ID. Gruppeadministrasjon vurderes som relevant erfaring med administrasjon av brukertilganger."
+    },
+    {
+      "id": "F4",
+      "annonse_utdrag": "Document solutions in our knowledge base",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "Kandidaten dokumenterer erfaring med å skrive brukerveiledninger, men CV-en oppgir ikke erfaring med dokumentasjon av løsninger i en kunnskapsbase."
+    },
+    {
+      "id": "F5",
+      "annonse_utdrag": "Vocational certificate or degree in IT",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "Fagbrev i IT-utviklerfaget, 2024. Læretid hos Brattvoll IT-service AS.",
+      "begrunnelse": "Kandidaten dokumenterer fagbrev i IT-utviklerfaget fra 2024 og oppfyller dermed utdanningskravet."
+    },
+    {
+      "id": "F6",
+      "annonse_utdrag": "At least two years of experience in IT user support",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "IT-konsulent, brukerstøtte – Brattvoll IT-service AS, 2024–i dag\n- Gir førstelinje- og andrelinjestøtte til om lag 40 kundebedrifter på telefon, e-post og i saksbehandlingssystemet.\n- Klargjør og leverer PC-er og mobiltelefoner til nye ansatte hos kundene.\n- Oppretter og vedlikeholder brukerkontoer og grupper i Active Directory og Entra ID.\n- Feilsøker Windows 11 og Microsoft 365, blant annet Outlook, Teams og OneDrive.\n\nIT-lærling – Brattvoll IT-service AS, 2022–2024\n- Tok imot brukerhenvendelser fra kundenes ansatte og løste enkle feil på telefon og via fjernstyring.",
+      "begrunnelse": "Kandidaten dokumenterer erfaring med IT-brukerstøtte gjennom arbeid som IT-lærling fra 2022 til 2024 og som IT-konsulent fra 2024 til i dag. Den samlede erfaringen vurderes å oppfylle kravet om minst to år."
+    },
+    {
+      "id": "F7",
+      "annonse_utdrag": "Experience with Windows and Microsoft 365",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "Feilsøker Windows 11 og Microsoft 365, blant annet Outlook, Teams og OneDrive.",
+      "begrunnelse": "Kandidaten dokumenterer erfaring med feilsøking i Windows 11 og Microsoft 365, inkludert Outlook, Teams og OneDrive."
+    },
+    {
+      "id": "F8",
+      "annonse_utdrag": "Fluent English, written and spoken",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "Engelsk: flytende muntlig og skriftlig.",
+      "begrunnelse": "Kandidaten oppgir flytende muntlige og skriftlige engelskkunnskaper og oppfyller dermed språkkravet."
+    },
+    {
+      "id": "F9",
+      "annonse_utdrag": "Experience with Active Directory or Entra ID",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "dekket",
+      "cv_belegg": "Oppretter og vedlikeholder brukerkontoer og grupper i Active Directory og Entra ID.",
+      "begrunnelse": "Kandidaten dokumenterer praktisk erfaring med brukeradministrasjon i både Active Directory og Entra ID."
+    },
+    {
+      "id": "F10",
+      "annonse_utdrag": "ITIL Foundation certification",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "CV-en inneholder ingen opplysninger om ITIL Foundation-sertifisering."
+    },
+    {
+      "id": "F11",
+      "annonse_utdrag": "Experience with macOS",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "CV-en inneholder ingen opplysninger om erfaring med macOS."
+    },
+    {
+      "id": "F12",
+      "annonse_utdrag": "Knowledge of a Scandinavian language",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "dekket",
+      "cv_belegg": "Norsk: morsmål.",
+      "begrunnelse": "Kandidaten oppgir norsk som morsmål og oppfyller dermed den ønskede kvalifikasjonen om kjennskap til et skandinavisk språk."
+    }
+  ],
+  "forbedringsbehov": [
+    {
+      "id": "B1",
+      "krav_id": "F6",
+      "cv_passasje": "IT-tekniker med fagbrev og erfaring fra brukerstøtte i små og mellomstore virksomheter. Jeg liker å finne løsninger sammen med brukerne og å forklare teknikk på en enkel måte.",
+      "begrunnelse": "Profilteksten kan fremheve omfanget og varigheten av kandidatens dokumenterte erfaring med IT-brukerstøtte tydeligere, basert på arbeidshistorikken i CV-en."
+    },
+    {
+      "id": "B2",
+      "krav_id": "F8",
+      "cv_passasje": "Engelsk: flytende muntlig og skriftlig.",
+      "begrunnelse": "Kandidatens dokumenterte flytende engelskkunnskaper kan fremheves tydeligere i CV-profilen, ettersom engelsk er virksomhetens arbeidsspråk."
+    },
+    {
+      "id": "B3",
+      "krav_id": "F1",
+      "cv_passasje": "Gir førstelinje- og andrelinjestøtte til om lag 40 kundebedrifter på telefon, e-post og i saksbehandlingssystemet.",
+      "begrunnelse": "Kandidatens erfaring med førstelinjestøtte og bruk av telefon og saksbehandlingssystem kan fremheves tydeligere, uten å påstå erfaring med chat."
+    }
+  ]
+}

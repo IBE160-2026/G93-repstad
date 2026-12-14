@@ -1,0 +1,100 @@
+{
+  "formatversjon": "f1",
+  "testkombinasjon": "T5",
+  "krav": [
+    {
+      "id": "F1",
+      "annonse_utdrag": "Besvare henvendelser fra kunder på telefon, chat og e-post",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "Kandidaten dokumenterer direkte kundekontakt i butikk, men CV-en oppgir ikke erfaring med kundehenvendelser på telefon, chat eller e-post."
+    },
+    {
+      "id": "F2",
+      "annonse_utdrag": "Hjelpe kunder med avtaler, fakturaer og flytting",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "CV-en dokumenterer ikke erfaring med å hjelpe kunder med avtaler, fakturaer eller flytting."
+    },
+    {
+      "id": "F3",
+      "annonse_utdrag": "Registrere saker i kundesystemet",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "CV-en dokumenterer ikke erfaring med registrering av saker i kundesystemer."
+    },
+    {
+      "id": "F4",
+      "annonse_utdrag": "Erfaring med kundeservice",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "Kassemedarbeider, Lunnvik Nærmat, 2023–i dag. Hjelper kunder i kassen og svarer på spørsmål om varer.",
+      "begrunnelse": "Kandidaten dokumenterer erfaring med kundeservice gjennom arbeid som kassemedarbeider, der kandidaten hjelper kunder og svarer på spørsmål om varer."
+    },
+    {
+      "id": "F5",
+      "annonse_utdrag": "Gode norskkunnskaper, muntlig og skriftlig",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "Norsk: morsmål.",
+      "begrunnelse": "Kandidaten oppgir norsk som morsmål og vurderes derfor å oppfylle språkkravet."
+    },
+    {
+      "id": "F6",
+      "annonse_utdrag": "Gode datakunnskaper",
+      "kravtype": "skal_krav",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "CV-en inneholder ingen eksplisitte opplysninger om kandidatens datakunnskaper. Arbeid som kassemedarbeider alene er ikke tilstrekkelig dokumentasjon på gode datakunnskaper."
+    },
+    {
+      "id": "F7",
+      "annonse_utdrag": "Fullført videregående skole",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "Fullført videregående skole, studiespesialisering, Lunnvik videregående skole, 2023.",
+      "begrunnelse": "Kandidaten dokumenterer fullført videregående skole med studiespesialisering i 2023."
+    },
+    {
+      "id": "F8",
+      "annonse_utdrag": "Erfaring fra kundesenter eller telefonsalg",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "Kandidaten dokumenterer kundekontakt i butikk, men CV-en oppgir ikke erfaring fra kundesenter eller telefonsalg."
+    },
+    {
+      "id": "F9",
+      "annonse_utdrag": "Gode engelskkunnskaper",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "CV-en inneholder ingen opplysninger om kandidatens engelskkunnskaper."
+    },
+    {
+      "id": "F10",
+      "annonse_utdrag": "Kjennskap til strømmarkedet",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "CV-en inneholder ingen opplysninger om kandidatens kjennskap til strømmarkedet."
+    }
+  ],
+  "forbedringsbehov": [
+    {
+      "id": "B1",
+      "krav_id": "F4",
+      "cv_passasje": "Hjelper kunder i kassen og svarer på spørsmål om varer.",
+      "begrunnelse": "Kandidatens eksisterende erfaring med kundekontakt kan beskrives tydeligere som praktisk kundeservice, uten å tilføre nye arbeidsoppgaver eller kommunikasjonskanaler."
+    },
+    {
+      "id": "B2",
+      "krav_id": "F4",
+      "cv_passasje": "Blid og pålitelig, og jeg liker å snakke med folk. Jeg ser etter en fast jobb der jeg kan lære mer.",
+      "begrunnelse": "Profilteksten kan tilpasses kundeservicestillingen ved å fremheve kandidatens dokumenterte erfaring med å hjelpe kunder og svare på spørsmål, fremfor bare å beskrive generelle personlige egenskaper."
+    }
+  ]
+}

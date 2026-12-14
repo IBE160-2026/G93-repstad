@@ -15,7 +15,7 @@ Reglene for vurderingen står i PRD §8.1 og er låst. Denne fila beskriver hvor
 
 ## 1. Fasit (`data/fasit/T1.json`–`T6.json`)
 
-Syvert lager fasiten manuelt, uavhengig av KI-svar (NFR-10, PF-16). Den leses bare av evalueringen og sendes aldri til KI-modellen (AD-17). Utviklingseksemplene i `data/utviklingseksempler/` har ingen fasit (PF-17). Filnavnet må være `Tn.json` og stemme med `testkombinasjon`.
+**Krav (NFR-10, PF-16):** Syvert lager fasiten manuelt og uavhengig av KI. **Faktisk gjennomføring:** kravet er ikke oppfylt. Hele fasiten har KI-bistand fra ChatGPT og er gjennomgått og godkjent av Syvert (se «Arbeidsflyt og låsing» og `eval/fasit-opphav.md`). Den leses bare av evalueringen og sendes aldri til KI-modellen (AD-17). Utviklingseksemplene i `data/utviklingseksempler/` har ingen fasit (PF-17). Filnavnet må være `Tn.json` og stemme med `testkombinasjon`.
 
 | Felt | Regel |
 |---|---|
@@ -35,6 +35,40 @@ Syvert lager fasiten manuelt, uavhengig av KI-svar (NFR-10, PF-16). Den leses ba
 | `forbedringsbehov[].begrunnelse` | Hvorfor dette er et reelt behov. |
 
 `les_grunnlag` leser fasiten sammen med CV- og annonsefila den gjelder, og gir et `Grunnlag`. Det kan bare lages når alle utdragene står ordrett, så beregningen aldri regner på en ugyldig fasit. Hvilke filer som hører til hvilken testkombinasjon, står i `cv_fil` og `annonse_fil` i `data/testdata/testkombinasjoner.json`. Oppslaget gjøres av evalueringsskriptet (Story 4.3). Kontrollen viser bare at utdraget finnes i teksten, ikke at vurderingen er riktig.
+
+### Arbeidsflyt og låsing (Story 4.2)
+
+**Planlagt rollefordeling (opprinnelig, ble ikke fulgt for innholdet):**
+- Syvert skriver hele innholdet i fasiten selv.
+- Claude og gjennomgangsagentene foreslår ikke annonsekrav, kravtyper, statuser, CV-belegg eller forbedringsbehov, og gir ingen faglige vurderinger av fasiten. De rapporterer bare mekaniske feil.
+
+**Faktisk rollefordeling (2026-12-14):** T1 ble laget med bistand fra ChatGPT. For T2–T6 laget ChatGPT forslag til komplette fasiter, som Syvert kvalitetssikret og godkjente. To krav i T1 ble korrigert før låsing etter forslag fra ChatGPT. Claude registrerte bare godkjent innhold og kontrollerte det mekanisk. NFR-10, PF-16 og akseptansekriterium 1 i Story 4.2 er derfor ikke oppfylt. Avviket og opphavet til hvert krav står i `eval/fasit-opphav.md`. Formatet og kontrollene er uendret.
+
+**Skal ikke brukes som grunnlag:**
+- dekningsoversikten i spesifikasjonen for Story 3.1, som er et KI-utkast
+- `tests/mockdata/demofiler/T1.json`, som er konstruert av Claude
+- de konstruerte eksemplene i `tests/mockdata/eval/`, som bare viser formen
+
+**Kontroll mens fasiten skrives:**
+
+```
+uv run --offline --locked --no-sync pytest tests/unit/test_fasit.py -q
+```
+
+Kontrollen gir én melding per feil, merket med testkombinasjon og felt, for eksempel «T3: F4: cv_belegg står ikke ordrett i CV-teksten». Den kontrollerer:
+- at alle seks filene finnes når én finnes
+- at `data/fasit/` ikke har andre filer enn `.gitkeep` og `T1.json`–`T6.json`
+- formatet `f1` og at utdragene står ordrett
+- at fasiten samlet har minst ett krav med `mangler`, minst ett med `ikke_oppgitt` og minst ett forbedringsbehov
+
+Så lenge `data/fasit/` bare har `.gitkeep`, hoppes testene synlig over. Feil rapporteres trinnvis: først formfeil, deretter utdrag som ikke står ordrett.
+
+**Låsing.** `eval/fasit-laas.json` lages i steg 5 av Story 4.2, etter Syverts godkjenning, og committes sammen med fasiten før første formelle kjøring. Den registrerer SHA-256 for:
+- `data/fasit/T1.json`–`T6.json`
+- alle filer i `data/testdata/`
+- `eval/FORMAT.md`, `eval/formater.py` og `eval/beregning.py`
+
+`tests/unit/test_fasitlaas.py` feiler når en av disse filene avviker, mangler eller er ny. En feil i fasiten som oppdages etter låsing, legges fram for Syvert og dokumenteres. Den rettes aldri i det stille. Låsefila oppdateres da synlig i diffen, og grunnen føres i resultattabellen.
 
 ### «Ordrett» og appens kildekontroll (AD-8)
 

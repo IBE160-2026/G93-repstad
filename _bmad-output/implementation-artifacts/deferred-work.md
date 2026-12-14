@@ -223,3 +223,39 @@ Står igjen:
   - kontroll av at fasitfila er uendret siden den låste commiten, og at commiten oppgis i tabellen
 
   `samlet()` gir bare bestått for T1–T5 og `t6_bestatt`.
+
+## Fra Story 4.2 (steg 3a, 2026-12-14)
+
+- **Fasiten skrives av Syvert (steg 3b).** *(Utdatert: se «Status per 2026-12-14» nederst.)* Testene i `tests/unit/test_fasit.py` og `tests/unit/test_fasitlaas.py` hoppes synlig over til fasiten og låsefila finnes. Logikken er testet med konstruerte filer i `tests/unit/test_fasit_kontroll.py`.
+- **Låsefila `eval/fasit-laas.json`** lages i steg 5 med et hjelpeskript. Skriptet vises og godkjennes før det kjøres. `eval/formater.py` er låst sammen med `FORMAT.md` og `beregning.py`, fordi formatvalideringen også er en del av reglene. Spesifikasjonen nevnte bare de to siste.
+- **Story 4.3** skal teste at prompten aldri inneholder noe fra `data/fasit/` (R4).
+- **Story 4.5** skal oppgi commiten for den låste fasiten i resultattabellen.
+
+## Fra Story 4.2 (steg 3b, 2026-12-14)
+
+- **Fremgangsmåte for fasiten: alternativ A (helt manuelt). *Utdatert: ble ikke fulgt fullt ut, se «Status per 2026-12-14» nederst.*** Syvert valgte A etter en gjennomgang av konsekvensene av en KI-assistert fasit for NFR-10, PF-16, akseptansekriterium 1 i 4.2 og den formelle evalueringen. Konsekvensene er:
+  - Feilene i fasiten og i svaret går sannsynligvis i samme retning (Claude mot Claude).
+  - Målestokken kommer fra samme kilde som testdataene.
+  - Kvalitetssikring av et utkast gir forankring.
+  - Den som lager listen over krav, avgjør også hva som telles som funnet.
+
+  Alternativene B–D er ikke tatt i bruk.
+- **Avvik for T1 F1** *(utdatert: avviket gjelder hele fasiten, se «Status per 2026-12-14» nederst)*: ChatGPT har bistått med valg av kilde og med formuleringen. Avviket er dokumentert i `eval/fasit-opphav.md` og skal stå under «Kjente begrensninger» i resultattabellen og i README. Kravene er uendret.
+- **Reserveplan (NFR-13): én formell kjøring per testkombinasjon.** Syvert valgte dette 2026-12-14 av tidshensyn, før noen formell kjøring er gjort og før noen KI-svar på T1–T6 er sett. Ifølge PRD §8.1 må beslutningen loggføres før første evalueringskjøring. Det skjer i plan-posten i `eval/logg/forsok.jsonl` (`planlagte_kjoringer: 1`, Story 4.3–4.4), med begrunnelsen «tid», og føres i resultattabellen. Antallet kan ikke reduseres eller økes ut fra resultatene etter at evalueringen har startet. T1–T6 beholdes. Begrensningen er at én kjøring ikke viser hvor mye resultatene varierer (NFR-13).
+- **Endret fremgangsmåte for T2–T6 (Syvert, 2026-12-14, etter at T1 er godkjent):** ChatGPT lager forslag til komplette fasiter. Syvert kvalitetssikrer og godkjenner dem, og Claude registrerer og kontrollerer dem mekanisk.
+  - Begrunnelse: tidsbegrensning før fristen.
+  - Dette erstatter alternativ A for T2–T6, og det er et klart avvik fra NFR-10, PF-16 og akseptansekriterium 1. Kravene er uendret.
+  - Avviket er dokumentert i `eval/fasit-opphav.md`, `eval/FORMAT.md` og under «Kjente begrensninger» i `eval/resultattabell-mal.md` og README.
+  - Formatet, testdataene og suksesskriteriene er uendret. Alle seks fasitene låses før den formelle evalueringen.
+- **Status per 2026-12-14, før låsing.** Denne listen erstatter punktene over om alternativ A og «Avvik for T1 F1», som nå er utdatert.
+  - Hele fasiten T1–T6 har KI-bistand fra ChatGPT. NFR-10, PF-16 og akseptansekriterium 1 er ikke oppfylt, selv om Syvert har gjennomgått og godkjent alt innhold.
+  - T1 F10 og T1 F6 er korrigert før låsing etter forslag fra ChatGPT (se `eval/fasit-opphav.md`).
+  - Overlappende CV-belegg er beholdt. Nært beslektede krav kan påvirke én-til-én-koblingen hvis appen slår sammen krav. Dette er beskrevet under «Kjente begrensninger».
+  - Det er en metodisk usikkerhet at fasiten og appen kan dele tolkningsfeil. At modellene kommer fra ulike modellfamilier, dokumenterer ikke lavere risiko.
+  - **Reserveplanen** med én formell kjøring per testkombinasjon er valgt før formelle KI-kjøringer. Den skal registreres i evalueringsplanen (plan-posten, `planlagte_kjoringer: 1`) før første formelle kjøring. Én kjøring gir ikke grunnlag for å vurdere variasjon mellom gjentatte kjøringer.
+
+## Fra Story 4.2 (steg 4, 2026-12-14)
+
+- **Story 4.3–4.4:** evalueringsskriptet må selv kontrollere `eval/fasit-laas.json` og avvise formelle kjøringer ved manglende eller ugyldig lås, som en hard feil og ikke en skip. Låsetesten i `tests/unit/test_fasitlaas.py` feiler fra steg 5 i Story 4.2 når låsefila mangler. Den er likevel ikke en sperre i selve kjøringen.
+- **Story 4.3:** utvidelser av låsens regelfiler, for eksempel et nytt vurderingsskript i `eval/`, må godkjennes av Syvert og dokumenteres før første formelle kjøring.
+- **Story 4.5:** med reserveplanen (én kjøring) rapporteres «Variasjon mellom kjøringene» som «ikke vurderbar (én kjøring)».

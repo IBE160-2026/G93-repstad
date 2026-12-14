@@ -1,0 +1,128 @@
+{
+  "formatversjon": "f1",
+  "testkombinasjon": "T4",
+  "krav": [
+    {
+      "id": "F1",
+      "annonse_utdrag": "Lede og koordinere prosjektets delprosjekter",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "dekket",
+      "cv_belegg": "Har stått for den årlige kulturfestivalen «Sommer i Solberghavn» fra første idé til gjennomført arrangement, med en arbeidsgruppe på åtte personer og om lag 60 frivillige.",
+      "begrunnelse": "Kandidaten dokumenterer erfaring med å lede og koordinere et større arrangement fra idé til gjennomføring, inkludert koordinering av arbeidsgruppe og frivillige."
+    },
+    {
+      "id": "F2",
+      "annonse_utdrag": "Følge opp prosjektets budsjett og rapportere til styringsgruppen",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "dekket",
+      "cv_belegg": "Setter opp de økonomiske rammene for festivalen og sentralen, til sammen om lag 1,2 millioner kroner i året, og legger fram regnskapet for styret hvert kvartal.",
+      "begrunnelse": "Kandidaten dokumenterer erfaring med økonomisk planlegging og regelmessig rapportering til styret, som vurderes som relevant erfaring med budsjettoppfølging og rapportering."
+    },
+    {
+      "id": "F3",
+      "annonse_utdrag": "Legge til rette for medvirkning fra innbyggerne",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "dekket",
+      "cv_belegg": "Arrangerte åpne møter og en spørreundersøkelse blant innbyggerne for å finne ut hvilke aktiviteter de ønsket seg.",
+      "begrunnelse": "Kandidaten dokumenterer erfaring med å involvere innbyggere gjennom åpne møter og spørreundersøkelser."
+    },
+    {
+      "id": "F4",
+      "annonse_utdrag": "Skrive saker, rapporter og informasjon til innbyggerne",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "dekket",
+      "cv_belegg": "Skrev nyhetsbrev, årsmeldinger og innlegg på nettsiden.",
+      "begrunnelse": "Kandidaten dokumenterer relevant erfaring med skriftlig informasjonsarbeid gjennom nyhetsbrev, årsmeldinger og nettsideinnlegg."
+    },
+    {
+      "id": "F5",
+      "annonse_utdrag": "Høyere utdanning innen samfunnsfag eller tilsvarende",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "Bachelor i sosiologi, Brattvoll universitet, 2017.",
+      "begrunnelse": "Kandidaten har bachelorgrad i sosiologi, som er en relevant samfunnsvitenskapelig utdanning."
+    },
+    {
+      "id": "F6",
+      "annonse_utdrag": "Erfaring med prosjektledelse",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "Har stått for den årlige kulturfestivalen «Sommer i Solberghavn» fra første idé til gjennomført arrangement, med en arbeidsgruppe på åtte personer og om lag 60 frivillige.",
+      "begrunnelse": "Kandidaten dokumenterer praktisk prosjektledererfaring gjennom planlegging, koordinering og gjennomføring av en årlig kulturfestival, selv om begrepet prosjektledelse ikke brukes eksplisitt."
+    },
+    {
+      "id": "F7",
+      "annonse_utdrag": "Erfaring med budsjettansvar",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "Setter opp de økonomiske rammene for festivalen og sentralen, til sammen om lag 1,2 millioner kroner i året, og legger fram regnskapet for styret hvert kvartal.",
+      "begrunnelse": "Kandidaten dokumenterer budsjettansvar gjennom fastsettelse av økonomiske rammer og regelmessig regnskapsrapportering til styret."
+    },
+    {
+      "id": "F8",
+      "annonse_utdrag": "Erfaring med dialog med ulike interessenter",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "Holder jevn kontakt med lag og foreninger, næringsliv, skoler og kommunen for å få til samarbeid.",
+      "begrunnelse": "Kandidaten dokumenterer erfaring med dialog og samarbeid med flere ulike interessentgrupper, inkludert foreninger, næringsliv, skoler og kommunen."
+    },
+    {
+      "id": "F9",
+      "annonse_utdrag": "God skriftlig formidlingsevne på norsk",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "Skrev nyhetsbrev, årsmeldinger og innlegg på nettsiden.\n\nUtdanning\nBachelor i sosiologi, Brattvoll universitet, 2017.\n\nSpråk\nNorsk: morsmål.",
+      "begrunnelse": "Kandidaten dokumenterer erfaring med skriftlig formidling gjennom nyhetsbrev, årsmeldinger og nettsideinnlegg, og oppgir norsk som morsmål. Dette vurderes samlet som relevant dokumentasjon på skriftlig formidlingsevne på norsk."
+    },
+    {
+      "id": "F10",
+      "annonse_utdrag": "Erfaring med å søke om eksterne tilskudd",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "dekket",
+      "cv_belegg": "Har skaffet om lag 400 000 kroner fra stiftelser og fylkeskommunen gjennom egne søknader.",
+      "begrunnelse": "Kandidaten dokumenterer erfaring med å søke om og skaffe ekstern finansiering fra stiftelser og fylkeskommunen."
+    },
+    {
+      "id": "F11",
+      "annonse_utdrag": "Kjennskap til medvirkningsprosesser",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "dekket",
+      "cv_belegg": "Arrangerte åpne møter og en spørreundersøkelse blant innbyggerne for å finne ut hvilke aktiviteter de ønsket seg.",
+      "begrunnelse": "Kandidaten dokumenterer praktisk kjennskap til medvirkningsprosesser gjennom åpne møter og spørreundersøkelser blant innbyggerne."
+    },
+    {
+      "id": "F12",
+      "annonse_utdrag": "Erfaring fra offentlig forvaltning",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "Kandidaten dokumenterer samarbeid med kommunen, men CV-en oppgir ikke erfaring med arbeid innen offentlig forvaltning."
+    }
+  ],
+  "forbedringsbehov": [
+    {
+      "id": "B1",
+      "krav_id": "F6",
+      "cv_passasje": "Har stått for den årlige kulturfestivalen «Sommer i Solberghavn» fra første idé til gjennomført arrangement, med en arbeidsgruppe på åtte personer og om lag 60 frivillige.",
+      "begrunnelse": "Erfaringen med kulturfestivalen kan beskrives tydeligere med begrepet prosjektledelse, samtidig som eksisterende opplysninger om gjennomføring, arbeidsgruppe og frivillige beholdes."
+    },
+    {
+      "id": "B2",
+      "krav_id": "F7",
+      "cv_passasje": "Setter opp de økonomiske rammene for festivalen og sentralen, til sammen om lag 1,2 millioner kroner i året, og legger fram regnskapet for styret hvert kvartal.",
+      "begrunnelse": "Kandidatens økonomiske ansvar kan fremheves tydeligere som budsjettansvar, med de dokumenterte økonomiske rammene og rapporteringsoppgavene."
+    },
+    {
+      "id": "B3",
+      "krav_id": "F8",
+      "cv_passasje": "Holder jevn kontakt med lag og foreninger, næringsliv, skoler og kommunen for å få til samarbeid.",
+      "begrunnelse": "Erfaringen med samarbeid med ulike aktører kan beskrives tydeligere som interessentdialog og koordinering, uten å tilføre nye arbeidsoppgaver."
+    },
+    {
+      "id": "B4",
+      "krav_id": "F11",
+      "cv_passasje": "Arrangerte åpne møter og en spørreundersøkelse blant innbyggerne for å finne ut hvilke aktiviteter de ønsket seg.",
+      "begrunnelse": "Erfaringen med åpne møter og spørreundersøkelser kan beskrives tydeligere som innbyggermedvirkning og praktisk erfaring med medvirkningsprosesser."
+    }
+  ]
+}

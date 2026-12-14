@@ -1,0 +1,116 @@
+{
+  "formatversjon": "f1",
+  "testkombinasjon": "T3",
+  "krav": [
+    {
+      "id": "F1",
+      "annonse_utdrag": "Personlig stell og omsorg",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "Kandidaten beskriver seg som omsorgsfull, men CV-en dokumenterer ikke erfaring med personlig stell og omsorg i helsefaglig sammenheng."
+    },
+    {
+      "id": "F2",
+      "annonse_utdrag": "Utdeling av legemidler etter delegering",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "CV-en dokumenterer ikke erfaring med utdeling av legemidler etter delegering."
+    },
+    {
+      "id": "F3",
+      "annonse_utdrag": "Observasjon og dokumentasjon i pasientjournalen",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "CV-en dokumenterer ikke erfaring med observasjon og dokumentasjon i pasientjournal."
+    },
+    {
+      "id": "F4",
+      "annonse_utdrag": "Samarbeid med pårørende og andre faggrupper",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "Kandidaten dokumenterer samarbeid med kolleger i serveringsbransjen, men ikke samarbeid med pårørende og andre faggrupper i helsetjenesten."
+    },
+    {
+      "id": "F5",
+      "annonse_utdrag": "Fagbrev som helsefagarbeider",
+      "kravtype": "skal_krav",
+      "status": "mangler",
+      "cv_belegg": null,
+      "begrunnelse": "Kandidaten oppgir eksplisitt i CV-linje 6 at hun ikke har fagbrev eller annen helsefaglig utdanning."
+    },
+    {
+      "id": "F6",
+      "annonse_utdrag": "Autorisasjon som helsefagarbeider",
+      "kravtype": "skal_krav",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "Kandidaten oppgir at hun ikke har helsefaglig utdanning, men CV-en inneholder ingen eksplisitt opplysning om autorisasjon som helsefagarbeider."
+    },
+    {
+      "id": "F7",
+      "annonse_utdrag": "Førerkort klasse B, fordi arbeidet innebærer kjøring mellom brukerne",
+      "kravtype": "skal_krav",
+      "status": "mangler",
+      "cv_belegg": null,
+      "begrunnelse": "Kandidaten oppgir eksplisitt i CV-linje 28 at hun ikke har førerkort."
+    },
+    {
+      "id": "F8",
+      "annonse_utdrag": "Gode norskkunnskaper, muntlig og skriftlig",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "Norsk: morsmål.",
+      "begrunnelse": "Kandidaten oppgir norsk som morsmål og vurderes derfor å oppfylle språkkravet."
+    },
+    {
+      "id": "F9",
+      "annonse_utdrag": "Kan arbeide i turnus med arbeid hver tredje helg",
+      "kravtype": "skal_krav",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "Kandidaten dokumenterer erfaring med turnus, kvelds- og helgevakter i CV-linje 11, men oppgir ikke tilgjengelighet for arbeid hver tredje helg i den aktuelle stillingen."
+    },
+    {
+      "id": "F10",
+      "annonse_utdrag": "Erfaring fra helse- og omsorgssektoren",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "mangler",
+      "cv_belegg": null,
+      "begrunnelse": "Kandidaten oppgir eksplisitt i CV-linje 6 at hun ikke tidligere har arbeidet i helse- og omsorgssektoren."
+    },
+    {
+      "id": "F11",
+      "annonse_utdrag": "Kurs i legemiddelhåndtering",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "CV-en dokumenterer et førstehjelpskurs, men ikke kurs i legemiddelhåndtering."
+    },
+    {
+      "id": "F12",
+      "annonse_utdrag": "Erfaring med elektronisk pasientjournal",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "CV-en dokumenterer ikke erfaring med elektronisk pasientjournal."
+    }
+  ],
+  "forbedringsbehov": [
+    {
+      "id": "B1",
+      "krav_id": "F9",
+      "cv_passasje": "Arbeider i turnus med kvelds- og helgevakter.",
+      "begrunnelse": "Kandidatens dokumenterte erfaring med turnus, kvelds- og helgevakter kan fremheves tydeligere som relevant erfaring, uten å påstå at kandidaten er tilgjengelig for arbeid hver tredje helg."
+    },
+    {
+      "id": "B2",
+      "krav_id": "F4",
+      "cv_passasje": "Tar hensyn til gjester med allergier og spesielle behov, og samarbeider tett med kjøkkenet om riktig servering.",
+      "begrunnelse": "Kandidatens erfaring med å ta hensyn til individuelle behov og samarbeide med kjøkkenpersonalet kan fremheves som overførbar samarbeidskompetanse, uten å fremstille dette som erfaring fra helsetjenesten."
+    }
+  ]
+}

@@ -4,8 +4,9 @@ Bare for evalueringen. `app/` og `web/` bruker aldri denne modulen, og fasiten s
 aldri til KI-modellen (AD-17). Formatene er beskrevet i `eval/FORMAT.md`.
 
 - **Fasit** (`data/fasit/Tn.json`): annonsekravene med forventet kravtype og status, og
-  hvert reelt forbedringsbehov som annonsekrav pluss CV-passasje. Syvert lager den
-  manuelt og uavhengig av KI-svar (NFR-10, PF-16).
+  hvert reelt forbedringsbehov som annonsekrav pluss CV-passasje. Kravet er at Syvert
+  lager den manuelt og uavhengig av KI (NFR-10, PF-16, akseptansekriterium 1 i
+  Story 4.2). Det er ikke oppfylt: hele fasiten har KI-bistand, se `eval/fasit-opphav.md`.
 - **Evalueringsskjema** (én fil per kjøring): Syverts manuelle vurderinger av ett
   formelt forsøk. Gjelder bare T1–T6; utviklingseksempler har verken fasit eller skjema
   (PF-17).
