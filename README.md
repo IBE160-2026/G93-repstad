@@ -2,26 +2,57 @@
 
 Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten 2026 (15 studiepoeng).
 
-Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og kvalitetssikring med KI.
-
 ## Medlemmer
 
 - Syvert Moltu Repstad
 
 ## AI CV & Job Application Assistant
 
-En lokal webapp som skal sammenligne en CV med en stillingsannonse ved hjelp av KI og hjelpe brukeren med et søknadsutkast. Appen kjører bare på din egen maskin, på `http://127.0.0.1:8000`.
+En lokal webapp som sammenligner en CV med en stillingsannonse ved hjelp av KI. Appen viser hvilke krav i annonsen CV-en dekker, foreslår forbedringer i CV-en og lager et søknadsutkast basert på det som faktisk står i CV-en. Appen kjører bare på din egen maskin, på `http://127.0.0.1:8000`.
 
-> **Status:** Prosjektet er under utvikling. Appen starter, rapporterer modus via `GET /api/status`, og én analyse kan kjøres ende til ende **bare mot en mock-port** i tester og i utviklingsserveren (se under). Seksjon 1 har tegnteller, lengdekontroll (i nettleseren og på serveren) og personvernbekreftelse. Bekreftelsen er ikke et juridisk samtykke og lagres bare i minnet. Kildekontrollen (AD-8) er implementert: et krav vises bare som dekket når sitatet står i CV-teksten. Det bekrefter bare at teksten står der, ikke at den er faglig relevant eller sann. Kravanalysen vises i to tabeller (skal-krav og ønskede kvalifikasjoner) med statusforklaring, statusmerker, lastetilstand og fokus etter første analyse. CV-forbedringsforslagene vises som kort i modellens rekkefølge (type, forslag, begrunnelse og hvilke annonsekrav de gjelder), med en fast tekst når det ikke er noen forslag. Prompten ber om forslag bare ved reelt behov og bare basert på CV-teksten, men om modellen følger dette, er ikke kontrollert i appen; det skal måles i evalueringen (Epic 4). Utdraget fra CV-en som forslaget bygger på (`cv_grunnlag`), sendes ikke til nettleseren. Anthropic-adapteren (`app/ki/anthropic_kilde.py`) og promptene (`app/ki/prompts.py`) er implementert og testet med falsk klient, og analysekallet (kravanalyse, forslag og første søknadsutkast) er kjørt med ekte API-nøkkel gjennom evalueringsskriptene: utviklingstestene U1 og U2 og den formelle evalueringen E1 (åtte kall). Nytt søknadsutkast og flyten i nettleseren i vanlig modus er **ennå ikke prøvd med ekte API-kall**. Feil ved analyse vises i en varselboks med «Prøv igjen» og «Lukk»; teksten og resultatene beholdes, og uventede feil i API-et gir et sanert feilsvar uten logging av unntaket. Ved ugyldig API-nøkkel vises foreløpig bare «Lukk» (overgang til demomodus kommer i Story 3.6). Serveren er begrenset til egen maskin og egen side, og appen er laget for ikke å lagre eller logge innholdet ditt. Tiltakene reduserer risiko, men er ingen garanti (se Personvern). Søknadsutkastet fra første analyse vises i et redigerbart felt med «Kopier søknadsutkast» (skrivebeskyttet mens et KI-kall pågår; kopieringen er testet med stubbet utklippstavle i Chromium). Ved ny analyse erstattes kravanalysen og forslagene, mens søknadsutkastet, også med dine endringer, beholdes og merkes «Basert på forrige analyse». Feiler den nye analysen, vises en feilmelding, mens feltene, resultatene, søknadsutkastet og merket beholdes. Endepunktet for nytt søknadsutkast (`POST /api/soknadsutkast`) er implementert i backend og testet mot mock-porten: det kontrollerer teksten og kravanalysen på nytt (lengder, antall krav og kildehenvisninger) før KI-kallet. Knappen «Generer nytt søknadsutkast» i seksjon 4 lager et nytt utkast fra teksten i siste vellykkede analyse (testet mot mock-porten). Har du endret utkastet, spør appen først om det skal erstattes. Har du endret CV-teksten eller annonseteksten etter analysen, vises en informasjonslinje om at endringene ikke er med. Lasteteksten og meldingen «Nytt søknadsutkast er laget.» vises i seksjon 4. Feiler genereringen, beholdes utkastet uendret. Demomodus viser de faktiske, uredigerte KI-svarene fra den formelle evalueringen E1 for T1–T6 (se «Lagrede svar og integritetskontroll»). README oppdateres når funksjonene kommer.
+- **Målgruppe:** først og fremst nyutdannede som søker sin første relevante jobb i Norge. De har en generell CV og trenger hjelp til å velge hva de bør fremheve for en bestemt stilling (produktbriefen, «Who This Serves»).
+- **Formål i emnet:** vise utvikling, testing og kvalitetssikring av en KI-basert app. Det gjelder særlig at KI-kvaliteten evalueres for seg, mot en fasit, og ikke tas for gitt fordi programvaretestene består.
+
+**Leveransestatus:**
+- Funksjonaliteten som er beskrevet under, er implementert, og den er dekket av automatiske tester med mock-port og lagrede svar. Det betyr ikke at hvert enkelt krav (FR-1–FR-22) er verifisert og oppfylt hver for seg. Den endelige kravkontrollen gjøres i Story 5.5.
+- Demomodus viser de faktiske KI-svarene fra den formelle evalueringen, og appen kan brukes uten API-nøkkel.
+- Den formelle evalueringen ga «ikke bestått» på KI-kvalitet for alle seks testkombinasjonene (se [Evaluering og resultater](#evaluering-og-resultater)).
+- Hva som ikke er oppfylt eller verifisert, står i [Kjente begrensninger](#kjente-begrensninger).
+
+### Implementert funksjonalitet
+
+- **Innliming og kontroll:**
+  - CV-teksten må ha minst 300 tegn og annonseteksten minst 200 tegn, og ingen av dem kan ha mer enn 15 000 tegn.
+  - Feltene har tegnteller, og lengden kontrolleres både i nettleseren og på serveren.
+  - Før analysen må du bekrefte at du har lest informasjonen om at teksten sendes til en ekstern AI-tjeneste. Bekreftelsen er ikke et juridisk samtykke.
+- **Kravanalyse:** annonsekravene vises i to tabeller, skal-krav og ønskede kvalifikasjoner. Hvert krav har en status. Et dekket krav har et sitat fra CV-en som kildehenvisning. Krav med status «Ikke oppgitt» har ikke det.
+- **Kildekontroll:** et krav vises bare som dekket når sitatet står ordrett i CV-teksten. Ellers nedgraderes kravet og merkes med en advarsel. Kontrollen bekrefter at teksten står der, ikke at den er faglig relevant eller riktig.
+- **CV-forbedringsforslag:** vises som kort med type, forslag, begrunnelse og hvilke annonsekrav de gjelder.
+- **Søknadsutkast:** vises i et redigerbart felt med «Kopier søknadsutkast».
+  - «Analyser på nytt» beholder utkastet, også med dine endringer, og merker det «Basert på forrige analyse».
+  - «Generer nytt søknadsutkast» lager et nytt utkast fra siste vellykkede analyse. Har du endret utkastet, spør appen først.
+- **Feilhåndtering:** feil vises i en varselboks, og teksten og resultatene beholdes. Ved ugyldig API-nøkkel kan du selv gå til demomodus.
+- **Demomodus:** lagrede svar for seks fiktive testkombinasjoner (T1–T6), uten nøkkel og uten KI-kall.
+- **Personvern og sikkerhet:** serveren lagrer og logger ikke innhold, tilstanden ligger bare i nettleserens minne, og serveren kan bare nås fra egen maskin (se [Personvern og sikkerhet](#personvern-og-sikkerhet)).
 
 ## Forutsetninger
 
 - [uv](https://docs.astral.sh/uv/) versjon 0.13.10 eller nyere (`uv --version`).
 - Python 3.14. Har du det ikke, laster uv det ned ved `uv sync`.
 - Git.
-- Ingen API-nøkkel eller betalt konto er nødvendig for å installere og starte appen.
+- En oppdatert nettleser på en datamaskin.
+- Ingen API-nøkkel eller betalt konto trengs for å installere, starte og prøve appen i demomodus.
 
-Testet med Python 3.14.7 og uv 0.13.10 på macOS (x86_64).
+**Plattformer:** appen er laget med tanke på macOS, Linux og Windows, men er **bare verifisert på macOS** (x86_64), med Python 3.14.7 og uv 0.13.10. Evalueringsskriptene i `eval/` krever Unix (macOS eller Linux) og virker ikke på Windows. Det gjelder ikke selve appen.
+
+**Teknologi (versjonene er låst i `uv.lock`):**
+
+| Del | Teknologi og versjon |
+|---|---|
+| Backend | FastAPI 0.165.0, Starlette 1.10.0, Uvicorn 0.54.0, Pydantic 2.14.4, pydantic-settings 2.16.3 |
+| KI | Anthropic Python SDK 2.14.0, modell `claude-haiku-5-5` |
+| Frontend | HTML, CSS og JavaScript uten rammeverk og uten eksterne ressurser |
+| Test og kodekontroll | pytest 9.2.0, Playwright 1.65.2 med pytest-playwright 0.10.0 (Chromium), Ruff 0.17.6 |
 
 ## Installasjon
 
@@ -31,56 +62,147 @@ cd G93-repstad
 uv sync --locked
 ```
 
-`uv sync --locked` installerer nøyaktig de versjonene som står i `uv.lock`, også utviklingsverktøyene (pytest, Ruff og Playwright). Nettlesertestene trenger i tillegg Chromium, som lastes ned én gang (krever nett, legges utenfor repoet):
+`uv sync --locked` installerer nøyaktig versjonene i `uv.lock`, også utviklingsverktøyene (pytest, Ruff og Playwright), og selve appen i prosjektmiljøet. Kjør alle kommandoene under med `uv run` fra prosjektroten.
 
-```bash
-uv run playwright install chromium
-```
+## Hurtigstart i demomodus
 
-## Oppstart
+Uten API-nøkkel starter appen i demomodus:
 
 ```bash
 uv run cv-assistent
 ```
 
-Åpne `http://127.0.0.1:8000` i nettleseren. Stopp appen med `Ctrl+C`.
+Åpne `http://127.0.0.1:8000` i nettleseren. Velg en testkombinasjon og klikk «Vis analyse». Stopp appen med `Ctrl+C`.
 
-### Demomodus og vanlig modus
+Har du allerede en `.env` med nøkkel, starter appen i vanlig modus. Vil du likevel se demomodus, kan du starte den med en tom nøkkel i miljøet (macOS/Linux), fordi en miljøvariabel går foran `.env`, også når den er tom:
 
-| Situasjon | Modus |
+```bash
+ANTHROPIC_API_KEY= uv run cv-assistent
+```
+
+**Port 8000 er opptatt:** porten er fast, så appen starter ikke da. Finn prosessen som bruker porten (macOS/Linux: `lsof -i :8000`, Windows: `netstat -ano | findstr :8000`). Avslutt den bare hvis du vet hva den er og at det er trygt, og start appen på nytt.
+
+## Modus
+
+| Situasjon ved oppstart | Modus |
 |---|---|
 | Ingen `ANTHROPIC_API_KEY`, eller verdien er tom eller bare mellomrom | Demomodus |
 | `ANTHROPIC_API_KEY` er satt | Vanlig modus |
 
-Modusen bestemmes ved oppstart. Avviser AI-tjenesten nøkkelen, kan du selv velge demomodus i nettleseren (se «Ugyldig API-nøkkel» under «Kjente begrensninger»).
+Modusen bestemmes ved oppstart, og appen bytter aldri modus av seg selv. Avviser AI-tjenesten nøkkelen, kan du selv velge demomodus i nettleseren.
 
-- **Demomodus** viser lagrede svar for de forhåndsdefinerte testkombinasjonene T1–T6, uten KI-kall og uten API-nøkkel. Appen viser et gult demobanner øverst, listen over T1–T6 og låste felt i seksjon 1. Et valg i listen fyller feltene med den fiktive CV-teksten og annonseteksten. Alle seks har et lagret svar (se «Lagrede svar og integritetskontroll» under). «Vis analyse» henter svaret med `GET /api/demo/{id}` og viser det med en gang i seksjon 2–4, i samme visning som i vanlig modus, med metadatalinjen «Lagret svar, ikke fasit.» og kjøringsnummer, modell, promptversjon og dato. Søknadsutkastet kan redigeres og kopieres, mens «Analyser på nytt» og «Generer nytt søknadsutkast» er deaktivert med forklaringen «Krever vanlig modus med API-nøkkel.». Har du redigert utkastet og velger en annen testkombinasjon, spør appen først om utkastet skal erstattes. «Behold mitt utkast» setter valget tilbake. Kan et lagret svar ikke vises, står en melding i seksjon 1: «Det finnes ikke noe gyldig lagret svar for T{n}.» når svaret mangler, og «Det lagrede svaret for T{n} kan ikke vises …» med «Lukk» når fila ikke består kontrollen. Det som allerede vises, og et redigert utkast, beholdes uendret. Visningen er testet automatisk i API-et og i nettleseren med de seks ekte lagrede svarene, uten nøkkel og med kontroll av at ingen KI-kall gjøres.
-- **Vanlig modus** sender CV og annonse til KI-tjenesten (Anthropic). Integrasjonen med Anthropic er testet med en falsk klient, og analysekallet er kjørt med ekte API-nøkkel i U1, U2 og E1 via evalueringsskriptene. Ikke alle funksjoner i vanlig modus er prøvd med ekte API-kall: nytt søknadsutkast og bruk fra nettleseren er bare testet mot mock-porten. Om nøkkelen er gyldig, vises først ved et ekte kall.
+### Demomodus
+
+Demomodus viser lagrede svar for seks forhåndsdefinerte, fiktive testkombinasjoner (T1–T6), uten KI-kall og uten API-nøkkel. Svarene er de **faktiske KI-svarene** fra den formelle evalueringen E1. Råsvaret er lagret uendret, slik modellen returnerte det. Når svaret vises, går det gjennom den samme valideringen og kildekontrollen som i vanlig modus, så et krav med et sitat som ikke står i CV-en, vises nedgradert. I E1 ble ingen krav nedgradert. De er ikke fasit og ikke manuelt forbedret, og de har de samme svakhetene som evalueringen viser.
+
+**Slik bruker du demomodus:**
+1. Et gult banner øverst viser at appen er i demomodus.
+2. Velg en testkombinasjon i listen. Feltene fylles med den fiktive CV-teksten og annonseteksten, og feltene er låst.
+3. Klikk «Vis analyse». Kravanalysen, forbedringsforslagene og søknadsutkastet vises i samme visning som i vanlig modus, med metadatalinjen «Lagret svar, ikke fasit.» og kjøringsnummer, modell, promptversjon og dato.
+4. Søknadsutkastet kan redigeres og kopieres. «Analyser på nytt» og «Generer nytt søknadsutkast» er deaktivert med forklaringen «Krever vanlig modus med API-nøkkel.».
+5. Har du redigert utkastet og velger en annen testkombinasjon, spør appen først om utkastet skal erstattes.
+
+Kan et lagret svar ikke vises, står en melding i seksjon 1. Det som allerede vises, og et redigert utkast, beholdes.
 
 #### Lagrede svar og integritetskontroll
 
-De seks lagrede svarene i `data/lagrede-svar/T1.json`–`T6.json` er **faktiske, uredigerte KI-svar** fra den formelle evalueringen E1 (14.12.2026, modell `claude-haiku-5-5`, promptversjon `p2`, skjemaversjon `v1`). De er **ikke fasit** og ikke manuelt forbedret.
+- **Hvor:** de seks lagrede svarene ligger i `data/lagrede-svar/T1.json`–`T6.json`. De er fra E1 (14.12.2026, modell `claude-haiku-5-5`, promptversjon `p2`, skjemaversjon `v1`).
+- **Utvalget** er fast og uavhengig av evalueringsresultatene:
+  - `eval/lag_demofiler.py` tar for hver testkombinasjon det **første** forsøket med `utfall: "ok"` i den aktive formelle evalueringen, i den rekkefølgen forsøkene står i `eval/logg/forsok.jsonl`.
+  - Skriptet leser verken fasiten, vurderingene eller resultattabellene.
+  - I E1 var det første forsøket `ok` for alle seks. Ingen svar er laget utenfor evalueringen, og `data/lagrede-svar/mangler.json` finnes ikke, fordi ingen testkombinasjon mangler svar.
+- **Sporbarhet:** hver fil har E1, kjøring, forsøk, tidspunkt, `request_id`, modell, SDK-versjon, promptversjon, skjemaversjon, innstillinger og SHA-256 for råsvaret, CV-fila og annonsefila, uendret fra loggposten. Testene lager filene på nytt fra loggen og sammenligner dem byte for byte. Hashene til de seks filene står i `eval/evalueringsbeslutninger.md`.
+- **Filene redigeres aldri for hånd.** De lages med `uv run --offline --locked --no-sync python eval/lag_demofiler.py`. Skriptet overskriver ingen fil med annet innhold, og når filene er uendret, skriver det bare «Uendret».
+  - Hver fil skrives atomisk, men de seks filene skrives ikke som én samlet transaksjon.
+  - En uventet valideringsfeil i en loggpost, for eksempel et kjøringsnummer utenfor 1–3, gir en Python-feilmelding i stedet for en kort melding fra skriptet. Heller ikke da skrives noen fil.
+- **Før et lagret svar vises,** kontrollerer appen
+  - SHA-256 for råsvaret, CV-fila og annonsefila,
+  - at skjemaversjonen og promptversjonen stemmer med koden, og
+  - at fila gjelder riktig testkombinasjon.
 
-- **Utvalget** er fast og uavhengig av evalueringsresultatene: `eval/lag_demofiler.py` tar for hver testkombinasjon det **første** forsøket med `utfall: "ok"` i den aktive formelle evalueringen, i den rekkefølgen forsøkene står i `eval/logg/forsok.jsonl`. Skriptet leser verken fasiten, vurderingene eller resultattabellene. I E1 var første forsøk i kjøring 1 `ok` for alle seks, så det er disse som vises. Ingen nye svar er laget utenfor evalueringen, og `mangler.json` finnes ikke, fordi ingen testkombinasjon mangler svar.
-- **Opphav og sporbarhet:** hver fil har `evaluering_id`, `kjoring`, `forsok`, `tidspunkt`, `request_id`, modell, SDK-versjon, promptversjon, skjemaversjon, innstillinger og SHA-256 for råsvaret, CV-fila og annonsefila, kopiert uendret fra loggposten. `tests/unit/test_eval_demofiler.py` lager filene på nytt fra loggen og sammenligner dem byte for byte. Råsvaret i fila (`rasvar_tekst`) er etter JSON-dekoding nøyaktig samme tekst som i loggen. Hashene til de seks filene står i `eval/evalueringsbeslutninger.md`.
-- Filene lages på nytt med `uv run --offline --locked --no-sync python eval/lag_demofiler.py` og redigeres aldri for hånd. Skriptet overskriver ingen fil med annet innhold. Hver fil skrives atomisk, men de seks filene skrives ikke som én samlet transaksjon. Kjent teknisk begrensning: en uventet valideringsfeil i en loggpost (for eksempel et kjøringsnummer utenfor 1–3) gir en Python-feilmelding i stedet for en kort feilmelding fra skriptet. Heller ikke da skrives noen fil.
-- **FR-15 er oppfylt for T1–T6:** alle seks har et gyldig, ekte lagret svar som vises, kan redigeres og kopieres, og er merket som lagret svar, ikke fasit. Det sier bare at **demomodus virker**. Det sier ingenting om at KI-svarene er gode.
-- **KI-kvalitetsmålene er ikke oppfylt.** Den formelle evalueringen ga «ikke bestått» for alle seks. Ingen av svarene fant alle annonsekravene (SM-3), og ingen av arbeidsoppgavene i annonsene ble tatt med som krav. T3 og T6 har én oppdiktet påstand hver (SM-1). Forbedringsforslagene dekker ikke alle behov i T2, T3, T4 og T6 (SM-6), og T3 har feil status på to av åtte krav (SM-4). Demosvarene har derfor de samme svakhetene. Se `eval/resultattabell-E1.md` og det metodiske tillegget `eval/resultattabell-E1-tillegg.md`, som beskriver at ChatGPT har utarbeidet vurderingsforslagene og begrunnelsene, og hvilke tolkninger som er brukt.
-- **Observasjoner fra utviklingstestene U1 og U2** (ikke demosvarene, men samme modell og prompt): søknadsutkastene kan bli korte, et norsk utkast kan komme til en engelsk annonse, forbedringsforslag kan forutsette erfaring kandidaten ikke har oppgitt, og et ordrett sitat fra CV-en er ikke bevis på at kravet faglig sett er dekket.
+  Deretter går svaret gjennom samme behandling og kildekontroll som i vanlig modus.
+- **Hva kontrollen beviser:** en bestått kontroll viser bare at filene ikke er endret mot de registrerte referanseverdiene. Heller ikke hashkontrollen og sporingen mot forsøksloggen til sammen er et kryptografisk bevis på opphav. Loggen er ikke signert, og sporingen viser bare at demofilene stemmer med loggen slik den ligger i repoet.
+- **Svarene fra `GET /api/demo/{id}`:**
+  - 200 med analyseresultatet, merket `metadata.kilde = "lagret"`, likt med og uten API-nøkkel
+  - 404 `lagret_svar_mangler` for en ukjent id, en testkombinasjon i `mangler.json`, eller når det ikke finnes noen tillatt fil
+  - 500 `lagret_svar_ugyldig` når fila ikke består kontrollen, eller når `mangler.json` er ugyldig
+  - 500 `intern_feil` når testdataene selv er ødelagt
 
-Før et lagret svar vises, kontrollerer appen SHA-256 for råsvaret, CV-fila og annonsefila, at skjemaversjonen og promptversjonen stemmer med koden, og at fila gjelder riktig testkombinasjon. Deretter går svaret gjennom samme behandling som i vanlig modus, så et sitat som ikke står i CV-teksten, nedgraderes på samme måte. Hashmetoden står i `app/core/integritet.py`.
+  Feilsvarene inneholder ingen stier, hasher eller filinnhold. Står det at en fil ikke består kontrollen, henter du `data/` på nytt fra repoet, for eksempel med `git checkout -- data/`.
+- **«Tilgjengelig» i listen** betyr at en vanlig fil `T{n}.json` finnes og at testkombinasjonen ikke står i `mangler.json`. Integriteten kontrolleres først når svaret hentes.
 
-- En bestått kontroll betyr bare at filene ikke er endret mot de registrerte referanseverdiene. Den er ikke alene bevis på at svaret kommer fra en ekte KI-kjøring. Opphavet kontrolleres mot evalueringsloggen av testene (se over). Heller ikke hashkontrollen og sporingen mot forsøksloggen til sammen er et kryptografisk bevis på opphav: loggen er ikke signert, og sporingen viser bare at demofilene stemmer med loggen slik den ligger i repoet.
-- «Tilgjengelig» i listen betyr foreløpig bare at en vanlig fil `T{n}.json` finnes i `data/lagrede-svar/` og at testkombinasjonen ikke står i `mangler.json`. Integriteten kontrolleres først når svaret hentes.
-- `GET /api/demo/{id}` svarer:
-  - 200 med analyseresultatet, merket `metadata.kilde = "lagret"`, likt med og uten API-nøkkel.
-  - 404 `lagret_svar_mangler` for en ukjent id, en testkombinasjon i `mangler.json`, eller når det ikke finnes noen tillatt fil (ingen fil, en mappe, en lenke som ikke virker eller en lenke ut av mappen).
-  - 500 `lagret_svar_ugyldig` når fila finnes, men innholdet eller integriteten ikke består kontrollen, og når `mangler.json` er ugyldig.
-  - 500 `intern_feil` når selve testdataene i `data/testdata/` er ødelagt.
-  Feilsvarene inneholder ingen stier, hasher eller filinnhold.
-- En ugyldig `mangler.json` stopper hele listen med `intern_feil` (`GET /api/demo`).
-- Fillesingen godtar bare filer innenfor `data/testdata/` og `data/lagrede-svar/`, og mappene selv må ligge i datamappen. Kontrollen gjelder stien når den løses opp, og er et vern mot feil i dataene, ikke mot noen som kan endre filsystemet samtidig.
-- I tillegg til de ekte svarene bruker de automatiske testene konstruerte demofiler i `tests/mockdata/demofiler/` til feiltilfeller. Det er testfixtures, ikke KI-svar, og de ligger aldri i `data/lagrede-svar/`.
+### Vanlig modus
+
+I vanlig modus analyserer appen din egen tekst med Anthropics modell `claude-haiku-5-5`. Bare Anthropic støttes, og du trenger en egen API-nøkkel.
+
+**Slik aktiverer du vanlig modus:**
+1. Lag en konto og en API-nøkkel i [Anthropic Console](https://console.anthropic.com/). Kall med nøkkelen belastes kontoen som eier den (se [Kostnader og ansvar](#kostnader-og-ansvar)).
+2. Kopier eksempelfila `.env.example` til `.env` i prosjektroten, uten å overskrive en eksisterende `.env`:
+   - macOS/Linux:
+     ```bash
+     cp -n .env.example .env
+     ```
+   - Windows (PowerShell):
+     ```powershell
+     if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+     ```
+
+   Begge kommandoene kopierer bare hvis `.env` ikke finnes. Har du allerede en `.env`, legger du heller inn linjen under i den.
+3. Legg inn nøkkelen i `.env`. Verdien under er bare en plassholder:
+   ```
+   ANTHROPIC_API_KEY=din-nøkkel-her
+   ```
+4. Start appen på nytt med `uv run cv-assistent`.
+
+`.env` står i `.gitignore` og skal aldri committes. Nøkkelen kan også settes som miljøvariabel. En miljøvariabel går foran `.env`, også når den er tom. Mellomrom og linjeskift rundt nøkkelen fjernes.
+
+**Slik bruker du vanlig modus:**
+1. Lim inn CV-teksten og annonseteksten under «Lim inn tekst». Annonsen kan være på norsk eller engelsk. Fjern unødvendige personopplysninger først (se [Personvern og sikkerhet](#personvern-og-sikkerhet)).
+2. Les informasjonen om at teksten sendes til en ekstern AI-tjeneste, kryss av for «Jeg har lest informasjonen», og klikk «Analyser». Analysen kan ta opptil ett minutt.
+3. Under «Kravanalyse» ser du hvert krav med status «Dekket», «Ikke oppgitt» eller «Mangler». Dekkede krav har et sitat fra CV-en som kildehenvisning, men det har ikke alle kravene.
+4. Under «CV-forbedringsforslag» bygger forslagene på CV-teksten. Les dem kritisk, fordi et forslag kan forutsette erfaring du ikke har.
+5. Under «Søknadsutkast» kan du redigere og kopiere utkastet, og bruke «Analyser på nytt» eller «Generer nytt søknadsutkast» ved behov.
+6. Avvises nøkkelen, velger du «Gå til demomodus» eller «Lukk» i varselboksen. «Gå til demomodus» tømmer innlimt tekst, resultater og søknadsutkast.
+
+**Hva som er prøvd med ekte API-kall:** analysekallet (kravanalyse, forslag og første søknadsutkast) er kjørt med ekte API-nøkkel gjennom evalueringsskriptene, i utviklingstestene U1 og U2 og i den formelle evalueringen E1, til sammen åtte kall. Ikke alle funksjonene i vanlig modus er prøvd med ekte API-kall: nytt søknadsutkast og bruk fra nettleseren er bare testet mot en mock-port. En manuell røyktest av vanlig modus med ekte nøkkel er planlagt i Story 5.4.
+
+### Miljøvariabler og API-nøkler
+
+| Navn | Hemmelig | Påkrevd | Hvor | Hvordan den skaffes | Brukes til |
+|---|---|---|---|---|---|
+| `ANTHROPIC_API_KEY` | Ja | Nei, valgfri | `.env` i prosjektroten (kopi av `.env.example`) eller som miljøvariabel | Konto og API-nøkkel i Anthropic Console | Vanlig modus med `claude-haiku-5-5`. Bare Anthropic støttes |
+
+Appen kjører uten nøkler, i demomodus. Andre miljøvariabler trengs ikke. `ANTHROPIC_AUTH_TOKEN` og `ANTHROPIC_BASE_URL` brukes ikke, og er `ANTHROPIC_CUSTOM_HEADERS` satt, starter ikke appen i vanlig modus (se [Kjente begrensninger](#kjente-begrensninger)).
+
+### Kostnader og ansvar
+
+- Kall med egen nøkkel **belastes kontoen som eier nøkkelen**. Gruppen betaler ikke for andres bruk.
+- Kontoen som eier nøkkelen, har også avtalen med Anthropic, og dens vilkår gjelder for dataene som sendes.
+- **Pris:** `claude-haiku-5-5` koster USD 0,10 per million input-tokens og USD 0,50 per million output-tokens, for prompter opp til 100 000 tokens. Prisene ble kontrollert mot Anthropics prisside 14.12.2026.
+- **Erfaring fra E1:** seks analyser brukte til sammen 21 340 input- og 8 569 output-tokens. Det tilsvarer omtrent 0,08 kr, regnet lokalt med 12 kr/USD.
+- **Ingen automatiske nye forsøk:** appen prøver aldri på nytt av seg selv. Etter 60 sekunder avbrytes et kall lokalt, men det betyr ikke nødvendigvis at Anthropic stopper behandlingen eller lar være å fakturere den.
+
+## Testing og kodekontroll
+
+Testene bruker aldri en ekte API-nøkkel og gjør ingen KI-kall. De kan kjøres uten nøkkel og uten nett, bortsett fra den første nedlastingen av Chromium.
+
+```bash
+uv run playwright install chromium   # én gang: laster ned Chromium til nettlesertestene (krever nett)
+uv run pytest                        # alle tester (omtrent 1 800, tar noen minutter)
+uv run pytest -m "not browser"       # uten nettlesertestene
+uv run ruff check
+uv run ruff format --check
+```
+
+- **Testnivåer:**
+  - **Enhetstester** (`tests/unit/`): kjerne, kontroller og evalueringsverktøy.
+  - **API-tester** (`tests/api/`): endepunkter, feilformat og sikkerhet.
+  - **Nettlesertester** (`tests/browser/`): Playwright med Chromium. De starter appen med en mock-port på en ledig port på `127.0.0.1`. Nettleseren får bare kontakte testserveren, og service workers er blokkert. Dette dekker ikke Chromiums egen bakgrunnstrafikk, WebSocket eller lokale `data:`- og `blob:`-URL-er.
+- **De ekte demosvarene** testes også: sporing mot forsøksloggen, integritet, visning, redigering og kopiering uten nøkkel, og at det ikke gjøres noen KI-kall.
+- **Nettverksvakt:** `tests/conftest.py` stopper tilkoblinger og navneoppslag utenfor maskinen gjennom `connect`, `connect_ex`, `create_connection` og `getaddrinfo`. Den reduserer risikoen for utilsiktede kall, men er ingen absolutt garanti, for eksempel ikke for underprosesser eller C-utvidelser.
+- **Advarsler er feil:** advarsler behandles som feil i testene. Unntaket er en kjent advarsel om `opentelemetry._logs`, som FastAPI 0.165.0 utløser ved import.
+- **Nettlesertestene kjøres alltid sist.** Det er en teknisk løsning: Playwrights synkrone API holder en asyncio-løkke i gang resten av testøkten.
+- **Ruff** kontrollerer `app/`, `tests/` og `eval/`. BMAD-verktøyene (`.agents/`, `.claude/`, `_bmad/`) og planleggingsdokumentene i `_bmad-output/` er unntatt.
 
 ### Utviklingsserver med mock-port (bare for utvikling)
 
@@ -88,110 +210,152 @@ Før et lagret svar vises, kontrollerer appen SHA-256 for råsvaret, CV-fila og 
 uv run python tests/utviklingsserver.py
 ```
 
-Starter appen på `http://127.0.0.1:8000` med en mock-port som svarer med fiktive data fra `tests/mockdata/`. Den er tydelig merket i terminalen, bruker en falsk nøkkel, leser verken miljøet eller `.env`, gjør ingen KI-kall og er ikke en modus i appen. Analysen vises i to kravtabeller med statusmerke og sitat, og CV-forbedringsforslagene som kort. Søknadsutkastet vises i et redigerbart felt og kan kopieres (kopieringen er testet med stubbet utklippstavle i Chromium, ikke med systemets utklippstavle). Kildekontrollen kjører også på mock-svarene, så et sitat som ikke står i CV-teksten, vises som «Ikke oppgitt» med advarsel. Mock-svarene er skrevet for hånd til teknisk testing. De er merket `metadata.kilde = "ki"` fordi de går gjennom samme flyt som vanlig modus, med `modell` og `promptversjon` lik `"mock"`. De er ikke KI-genererte svar og skal aldri inngå i evalueringen eller som lagrede demosvar.
+Starter appen på `http://127.0.0.1:8000` med en mock-port som svarer med fiktive data fra `tests/mockdata/`. Utviklingsserveren er tydelig merket i terminalen, bruker en falsk nøkkel, leser verken miljøet eller `.env` og gjør ingen KI-kall. Mock-svarene er skrevet for hånd til teknisk testing. De er merket `metadata.kilde = "ki"`, med `modell` og `promptversjon` lik `"mock"`, men de er ikke KI-svar. De brukes aldri i evalueringen eller som lagrede demosvar.
 
-### Aktivere vanlig modus med egen nøkkel
+### Automatiske tester er ikke en evaluering av KI-kvalitet
 
-1. Lag en API-nøkkel i [Anthropic Console](https://console.anthropic.com/).
-2. Kopier eksempelfila uten å overskrive en eksisterende `.env`:
-   macOS/Linux:
-   ```bash
-   cp -n .env.example .env
-   ```
-   Windows (PowerShell):
-   ```powershell
-   if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-   ```
-   Begge kommandoene kopierer bare hvis `.env` ikke finnes, slik at en eksisterende `.env` aldri overskrives. Har du allerede en `.env`, legger du heller inn linjen under i den.
-3. Legg inn nøkkelen i `.env`:
-   ```
-   ANTHROPIC_API_KEY=din-nøkkel-her
-   ```
-4. Start appen på nytt.
+Beståtte automatiske tester viser at **programvaren** virker: skjema, kildekontroll, grenser, feilhåndtering, visning og sikkerhetstiltak, testet med mock-port og lagrede svar. De dokumenterer **ikke** at KI-svarene er riktige, dekkende eller uten oppdikting. KI-kvaliteten er vurdert separat i den formelle evalueringen (under).
 
-`.env` står i `.gitignore` og skal aldri committes. Nøkkelen kan også settes som miljøvariabel i stedet for i `.env`. En miljøvariabel går foran `.env`, også når den er tom: `ANTHROPIC_API_KEY=` i miljøet gir demomodus selv om `.env` har en nøkkel. Mellomrom og linjeskift rundt nøkkelen fjernes.
+## Evaluering og resultater
 
-### Miljøvariabler og API-nøkler
+Den formelle evalueringen E1 ble kjørt 14.12.2026 med `claude-haiku-5-5`, promptversjon `p2` og skjemaversjon `v1`. Hver av de seks fiktive testkombinasjonene T1–T6 ble analysert, og svarene ble vurdert mot en fasit etter reglene i PRD §8.1.
 
-| Navn | Hemmelig | Påkrevd | Hvor den hentes |
-|---|---|---|---|
-| `ANTHROPIC_API_KEY` | Ja | Nei, valgfri | Anthropic Console |
+**Tre nivåer rapporteres hver for seg:**
 
-Appen kjører uten nøkler, i demomodus.
+| Nivå | Resultat |
+|---|---|
+| Automatiske programvaretester | Består |
+| FR-15, visning av ekte lagrede svar i demomodus | Oppfylt for T1–T6 |
+| KI-kvalitetsmålene i den formelle evalueringen | **Ikke oppfylt: alle seks testkombinasjonene fikk «ikke bestått»** |
 
-## Automatiske tester og kodekontroll
+**Sammendrag av E1:**
+- **Annonsekravene:** ingen av svarene fant alle annonsekravene i fasiten (SM-3). Arbeidsoppgavene i annonsene ble ikke tatt med som krav i noen av dem.
+- **Oppdiktede påstander:** T3 og T6 har én oppdiktet påstand hver (SM-1). Begge funnene bygger på dokumenterte metodiske tolkninger: i T3 er en negativ påstand regnet som oppdiktet, og i T6 er en tvetydig formulering klassifisert konservativt. Se avsnitt 3 og 4 i [`eval/resultattabell-E1-tillegg.md`](eval/resultattabell-E1-tillegg.md).
+- **Forbedringsforslagene** dekker ikke alle forbedringsbehovene i T2, T3, T4 og T6 (SM-6). T3 har feil status på to av åtte krav (SM-4).
+- **Det som var i orden:** det var ingen ugyldige kildehenvisninger (SM-2), og bokmål, stillingstittel og arbeidsgiver var riktige i alle utkastene (SM-7).
+- **Kostnad:** den lokalt beregnede API-kostnaden for hele prosjektet hittil er omtrent 0,10 kr, av et budsjett på 200 kr. Det er ikke et endelig bekreftet fakturert beløp: avstemmingen mot Anthropic Console er foreløpig og delvis.
+
+**Metodiske begrensninger som påvirker hvor mye resultatene kan brukes til:**
+- **Én formell kjøring per testkombinasjon** (reserveplanen i NFR-13, valgt før kjøringen). Variasjonen mellom kjøringer er derfor ikke undersøkt.
+- **Fasiten er KI-assistert.** Den skulle lages manuelt og uavhengig av KI, så NFR-10, PF-16 og akseptansekriteriet om manuelt utarbeidet fasit i Story 4.2 er **ikke oppfylt**.
+  - På grunn av tidsfristen er T1 laget med bistand fra ChatGPT, og T2–T6 er forslag fra ChatGPT. Syvert har gjennomgått og godkjent alt innhold.
+  - Fasiten og appen kan dele tolkningsfeil, og omfanget av det er ikke målt.
+  - Opphavet per krav står i `eval/fasit-opphav.md`.
+- **Vurderingene er også KI-assistert.** ChatGPT har utarbeidet vurderingsforslagene og begrunnelsene, og Syvert har gjennomgått og godkjent dem. Evalueringen er altså **ikke en uavhengig menneskelig evaluering**.
+- **Én vurderer:** det er ingen uavhengig kontroll av samsvar mellom vurderere.
+- **Kildekontroll er ikke faglig korrekthet.** At et sitat står ordrett i CV-en, viser bare at teksten finnes. Det viser ikke at kravet faktisk er dekket, eller at forslaget og utkastet er riktige.
+- **Observasjoner fra utviklingstestene U1 og U2** (samme modell og prompt, men ikke en del av E1):
+  - Søknadsutkastene kan bli korte.
+  - Et norsk utkast kan komme til en engelsk annonse.
+  - Forbedringsforslag kan forutsette erfaring kandidaten ikke har oppgitt.
+  - Et ordrett sitat er ikke bevis på at kravet er dekket.
+
+**Dokumentasjonen:**
+- [`eval/resultattabell-E1.md`](eval/resultattabell-E1.md): resultattabellen, generert fra vurderingsskjemaene og forsøksloggen.
+- [`eval/resultattabell-E1-tillegg.md`](eval/resultattabell-E1-tillegg.md): det metodiske tillegget, om ChatGPT-bistanden i vurderingene, tolkningene av SM-6 og SM-1, en tvetydig formulering i T6 og begrensningene ved SM-2.
+- [`eval/evalueringsbeslutninger.md`](eval/evalueringsbeslutninger.md): modell, innstillinger, priser, budsjett, plan, kontroller, observasjoner og hashene til demofilene.
+
+**Kontroller du kan kjøre selv**, uten nøkkel og uten nett:
 
 ```bash
-uv run pytest                    # alle tester (nettlesertestene krever Chromium)
-uv run pytest -m "not browser"   # uten nettlesertestene
-uv run ruff check
-uv run ruff format --check
+uv run --offline --locked --no-sync python eval/kontroller_vurderinger.py   # skjemaene er bundet til loggen, råsvarene og den låste fasiten
+uv run --offline --locked --no-sync python eval/lag_demofiler.py            # demofilene stemmer med loggen (skriver «Uendret»)
+uv run --offline --locked --no-sync pytest tests/unit/test_fasit.py tests/unit/test_fasitlaas.py tests/unit/test_eval_demofiler.py -q
 ```
 
-- Nettlesertestene (`tests/browser/`) starter appen med mock-port på en ledig port på `127.0.0.1`. Nettleseren får bare kontakte testserverens eksakte adresse; alle andre forespørsler fra siden avbrytes, og testen feiler da med mindre den selv forventer blokkeringen. Service workers er blokkert. Dette dekker ikke Chromiums egen bakgrunnstrafikk utenfor siden, WebSocket eller lokale `data:`- og `blob:`-URL-er.
-- Nettlesertestene kjøres alltid sist. Det er en midlertidig teknisk løsning: Playwrights synkrone API holder en asyncio-løkke i gang resten av testøkten, slik at asynkrone tester etter en nettlesertest ellers feiler.
+Evalueringsskriptene `eval/kjor_evaluering.py` og `eval/kjor_utvikling.py` gjør ekte KI-kall bare med `--ekte-kall`, og det koster penger. De trengs ikke for å vurdere leveransen. Hvordan de brukes, står øverst i skriptene og i `eval/evalueringsbeslutninger.md`.
 
-- Testene bruker aldri en ekte API-nøkkel. En nettverksvakt i `tests/conftest.py` stopper tilkoblinger og navneoppslag utenfor maskinen (loopback) gjennom de fire socket-funksjonene den erstatter (`connect`, `connect_ex`, `create_connection` og `getaddrinfo`). Den blokkerer ikke all mulig nettverkstrafikk, for eksempel fra underprosesser eller C-utvidelser. Den reduserer risikoen for utilsiktede eksterne kall, men er ingen absolutt garanti.
-- Advarsler behandles som feil i testene. Det eneste unntaket er en midlertidig advarsel om det utdaterte `opentelemetry._logs`, som FastAPI 0.165.0 utløser ved import. Unntaket gjelder bare den meldingen og fjernes når feilen er rettet i FastAPI eller OpenTelemetry.
-- Ruff kontrollerer bare prosjektkoden (`app/`, `tests/` og `eval/`). Unntatt er `.agents/`, `.claude/` og `_bmad/`, som er installerte BMAD-verktøy, og `_bmad-output/`, som inneholder prosjektets egne planleggings- og implementeringsdokumenter, ikke applikasjonskode.
-- **Automatiske tester dokumenterer ikke KI-kvalitet.** De kontrollerer teknisk oppførsel. KI-kvaliteten vurderes separat gjennom evalueringen.
+## Personvern og sikkerhet
 
-## Mappestruktur
+Tiltakene under reduserer kjente risikoer, men de er ingen garanti. Appen er et studentprosjekt med fiktive testdata, og gruppen påstår ikke at behandlingen er i samsvar med GDPR. Bruk helst fiktive data.
 
-| Mappe | Innhold |
-|---|---|
-| `app/` | Applikasjonskoden (`core/` faglig kjerne, `api/` HTTP-lag, `ki/` KI-tilkobling, `demo/` demomodus) |
-| `web/` | Forsiden og statiske filer |
-| `data/testdata/` | Fiktive testdata T1–T6: CV1–CV5, A1–A6 (A6 på engelsk) og `testkombinasjoner.json`. Personer, arbeidsgivere og skoler er oppdiktet. Tekstene er KI-utkast (PF-16), kontrollert og godkjent av Syvert før den formelle evalueringen. Endringer krever ny godkjenning. Titlene og beskrivelsene i `testkombinasjoner.json` sier forventet matchgrad og sendes aldri til KI-modellen. Dataene holdes atskilt fra utviklingseksemplene i `tests/mockdata/` |
-| `data/fasit/` | Fasit for evalueringen (Story 4.2). Kravet er at den lages manuelt og uavhengig av KI (NFR-10, PF-16). Det er ikke oppfylt: hele fasiten har KI-bistand fra ChatGPT og er gjennomgått og godkjent av Syvert. Se `eval/fasit-opphav.md` og «Kjente begrensninger». Leses bare av evalueringen og sendes aldri til KI-modellen. Formatet står i `eval/FORMAT.md`. Kontroll: `uv run --offline --locked --no-sync pytest tests/unit/test_fasit.py -q`. Fasiten, testdataene og reglene låses med SHA-256 i `eval/fasit-laas.json` før første formelle kjøring |
-| `data/lagrede-svar/` | Lagrede svar for demomodus (kommer senere) |
-| `eval/` | Formatet for fasit, evalueringsskjema og resultattabell (`FORMAT.md`, `formater.py`, `resultattabell-mal.md`) og beregningene etter PRD §8.1 (`beregning.py`). Beregningene regner bare på manuelle vurderinger. Evalueringsskriptet `kjor_evaluering.py` (Story 4.3) med forsøkslogg (`forsokslogg.py`, loggen `eval/logg/forsok.jsonl`), budsjettkontroll (`budsjett.py`) og låsekontroll (`laaskontroll.py`) gjør ekte KI-kall bare med `--ekte-kall`, og stopper før første post hvis låsen er ugyldig. Bare én kjøring om gangen (eksklusiv `fcntl`-lås). **Evalueringsskriptene krever foreløpig Unix (macOS eller Linux); Windows støttes ikke.** Utviklingskall på de fiktive utviklingseksemplene i `data/utviklingseksempler/` (Story 4.4) gjøres med `eval/kjor_utvikling.py` (egen logg med `formell: false`, høyst 8 forsøk, målinger med `--rapport`). Modell, versjoner, innstillinger, verifiserte priser, budsjett, reserveplan og metodiske begrensninger står i `eval/evalueringsbeslutninger.md`. Kjøres fra prosjektroten: `uv run --offline --locked --no-sync python eval/kjor_evaluering.py --ekte-kall --startforbruk <kr fra konsollen> --planlagte-kjoringer 1 --begrunnelse-kjoringer tid`. Uten plan- og forbruksargumenter gjenopptas den aktive evalueringen. Resultattabellen kommer i Story 4.5 |
-| `tests/` | Automatiske tester |
+**Slik reduserer du risikoen:**
+- Fjern unødvendige personopplysninger før du limer inn, for eksempel navn, telefonnummer, e-postadresse, adresse, fødselsdato og personnummer.
+- Ikke lim inn tekst om andre personer, for eksempel referanser.
+- Bruk demomodus hvis du bare vil se hvordan appen virker. Da sendes ingenting til AI-tjenesten.
 
-## Personvern
+### Appens lokale håndtering
 
-Tiltakene under reduserer kjente risikoer. De er ingen garanti, og appen er et studentprosjekt uten juridiske garantier. Bruk bare fiktive testdata.
-
-**Appens lokale håndtering**
-- **Ingen permanent lagring:** serveren lagrer ikke CV-tekst, annonsetekst, resultater eller søknadsutkast i filer eller database, og husker ingenting mellom forespørsler. All tilstand ligger bare i nettleserens minne. Appen bruker ikke `localStorage`, `sessionStorage`, IndexedDB eller cookies. Når siden lastes på nytt, eller du går tilbake til den, er tekst, resultater og personvernbekreftelse borte. Dette er testet i Chromium ved omlasting og tilbake/fram; reell gjenoppretting fra nettleserens tilbake/fram-cache er ikke observert (se Kjente begrensninger).
+- **Ingen permanent lagring:**
+  - Serveren lagrer ikke CV-tekst, annonsetekst, resultater eller søknadsutkast i filer eller database, og den husker ingenting mellom forespørslene.
+  - All tilstand ligger bare i nettleserens minne. Appen bruker ikke `localStorage`, `sessionStorage`, IndexedDB eller cookies.
+  - Laster du siden på nytt eller går tilbake til den, er teksten, resultatene og bekreftelsen borte.
 - **Ingen logging av innhold:** appen logger verken tekst, unntaksmeldinger eller API-nøkkelen. Uvicorns tilgangslogg er slått av, og SDK- og HTTP-loggerne står på WARNING. Uventede feil gir et kort, sanert feilsvar.
 - **Ingen mellomlagring:** alle svar har `Cache-Control: no-store`, og tekstfeltene har `autocomplete="off"`.
-- **Lukket lokal server:** appen lytter bare på `127.0.0.1` og godtar bare vertsnavnene `127.0.0.1` og `localhost`. Forespørsler med innhold avvises hvis de ikke er JSON, kommer fra et annet opphav eller er større enn 4 MiB (det største gyldige innholdet, et nytt søknadsutkast med full kravanalyse, får plass). Alle svar har en streng Content-Security-Policy, og siden laster ingen eksterne ressurser. Bare mappa `web/` serveres. `.env`, `data/` og konfigurasjon er ikke tilgjengelige.
-- **API-nøkkelen:** leses bare fra miljøet eller `.env` og sendes bare til den faste adressen `https://api.anthropic.com`. Appen viser eller logger den ikke (testet med falsk klient, ikke med et ekte kall). Appen starter ikke i vanlig modus hvis `ANTHROPIC_CUSTOM_HEADERS` er satt, og den ignorerer proxy-variabler som `HTTPS_PROXY`.
-- **Det appen ikke beskytter mot:** skadevare eller andre brukere på maskinen, nettleserutvidelser, skjermdeling, og at du selv kopierer tekst ut av appen.
-- **Stavekontroll i nettleseren:** søknadsutkastet har nettleserens stavekontroll slått på, så det skal være lett å redigere (CV- og annonsefeltet har den slått av). Er en utvidet eller skybasert stavekontroll slått på i nettleseren, kan teksten i utkastfeltet bli sendt til nettleserleverandøren og behandlet der, utenfor appens kontroll.
-- **Utklippstavlen:** «Kopier søknadsutkast» legger teksten på operativsystemets utklippstavle. Historikk eller synkronisering av utklippstavlen (for eksempel i operativsystemet eller i egne utklippsprogrammer) kan lagre teksten eller overføre den til andre enheter, utenfor appens kontroll.
+- **Lukket lokal server:**
+  - Appen lytter bare på `127.0.0.1` og godtar bare vertsnavnene `127.0.0.1` og `localhost`.
+  - Forespørsler med innhold avvises hvis de ikke er JSON, kommer fra et annet opphav eller er større enn 4 MiB.
+  - Alle svar har en streng Content-Security-Policy, og siden laster ingen eksterne ressurser.
+  - Bare mappa `web/` serveres. `.env`, `data/` og konfigurasjonen er ikke tilgjengelige via nettleseren.
+- **API-nøkkelen:** den leses bare fra miljøet eller `.env` og sendes bare til den faste adressen `https://api.anthropic.com`. Appen viser eller logger den ikke. Appen starter ikke i vanlig modus hvis `ANTHROPIC_CUSTOM_HEADERS` er satt, og den ignorerer proxy-variabler som `HTTPS_PROXY`.
+- **Det appen ikke beskytter mot:** skadevare eller andre brukere på maskinen, nettleserutvidelser, skjermdeling og at du selv kopierer tekst ut av appen.
+- **Stavekontroll:** søknadsutkastet har nettleserens stavekontroll slått på. Er en utvidet eller skybasert stavekontroll aktiv, kan teksten bli sendt til nettleserleverandøren.
+- **Utklippstavlen:** «Kopier søknadsutkast» legger teksten på operativsystemets utklippstavle. Historikk eller synkronisering av utklippstavlen kan lagre teksten eller overføre den til andre enheter.
 
-**KI-leverandørens behandling** (kontrollert mot Anthropics offisielle sider 2026-11-27, se «Personvern hos KI-leverandøren» i arkitekturen; ikke kontrollert på nytt siden)
-- **Hva som sendes:** i vanlig modus sendes CV-teksten, annonseteksten, prompten og svarskjemaet til den faste adressen `https://api.anthropic.com`. Appen har ingen kontroll over lagring, logging eller sletting hos Anthropic.
-- **Trening:** ifølge Anthropic brukes API-data ikke til trening som standard.
+### Data som sendes til KI-tjenesten (Anthropic)
+
+Opplysningene under ble kontrollert mot Anthropics offisielle sider **27.11.2026** og er **ikke kontrollert på nytt** siden. Se også «Personvern hos KI-leverandøren» i arkitekturen (`_bmad-output/planning-artifacts/architecture/`).
+
+- **Hva som sendes:** bare i vanlig modus sendes CV-teksten, annonseteksten, prompten og svarskjemaet, og ved nytt søknadsutkast også den validerte kravanalysen. Appen har ingen kontroll over lagring, logging eller sletting hos Anthropic.
+- **Trening:** ifølge Anthropic brukes API-data ikke til modelltrening som standard (privacy.claude.com, «Is my data used for model training», 2026-08-18, og Anthropic Commercial Terms).
 - **Oppbevaringstid: uavklart, fordi kildene er motstridende.**
-  - Anthropics personvernside (artikkel 7996866, 2026-07-01) sier at input og output slettes innen 30 dager.
-  - Plattformdokumentasjonen sier at innhold ikke lagres som standard, og at strukturerte svar behandles med nullagring, der bare JSON-skjemaet bufres i inntil 24 timer.
+  - Anthropics personvernside (privacy.claude.com, artikkel 7996866, 2026-07-01) sier at input og output slettes innen 30 dager.
+  - Plattformdokumentasjonen (platform.claude.com, «API and data retention» og «Structured outputs», udatert) sier at innhold ikke lagres som standard. Strukturerte svar behandles med nullagring, der bare JSON-skjemaet bufres i inntil 24 timer.
   - Innhold som flagges, kan lagres i inntil 2 år, og klassifiseringsscore i inntil 7 år.
-  - Den strengeste tolkningen er at teksten kan lagres hos Anthropic i inntil 30 dager, og lenger hvis den flagges.
-- **Hvor:** global inferens som standard, altså også utenfor EU/EØS.
-- **Hvem vilkårene gjelder for:** avtalen til kontoen som eier API-nøkkelen. Kjører noen appen med sin egen nøkkel, gjelder deres avtale.
-- **Uten nøkkel (demomodus)** lager appen ingen KI-klient og sender ingenting til Anthropic. Visningen av lagrede demosvar kommer i Epic 3.
-- **Demomodus valgt etter avvist nøkkel** gjelder bare nettleseren. Sperren mot KI-kall ligger da i frontend: knappene for analyse og nytt utkast er deaktivert, og appen sender ingen `POST`. Serveren kjører fortsatt i vanlig modus med nøkkelen og godtar fortsatt `POST /api/analyse` og `POST /api/soknadsutkast` fra andre klienter, for eksempel et skript på samme maskin.
-- Appen påstår ikke at behandlingen er i samsvar med GDPR.
+  - **Den strengeste tolkningen**, som legges til grunn her: teksten kan lagres hos Anthropic i inntil 30 dager, og lenger hvis den flagges.
+- **Hvor:** global inferens som standard, altså også utenfor EU/EØS (platform.claude.com, «Data residency»). Ikke noe EU-alternativ er funnet.
+- **Hvem vilkårene gjelder for:** avtalen til kontoen som eier API-nøkkelen.
+- **Demomodus:** uten nøkkel lager appen ingen KI-klient og sender ingenting til Anthropic.
+- **Demomodus valgt etter avvist nøkkel** gjelder bare nettleseren, og sperren mot KI-kall ligger da i frontend. Serveren kjører fortsatt i vanlig modus med nøkkelen og godtar `POST /api/analyse` og `POST /api/soknadsutkast` fra andre klienter på samme maskin.
 
 ## Kjente begrensninger
 
-- Appen er under utvikling. Se status øverst.
-- **KI-adapteren er ikke prøvd mot den ekte tjenesten.** Den er bare testet med falsk klient. Den første prøven med ekte nøkkel krever egen godkjenning og at kreditten er avklart.
-- **Miljøvariabler:** nøkkel og adresse sendes eksplisitt til SDK-en, så `ANTHROPIC_API_KEY` leses bare via appens konfigurasjon, og `ANTHROPIC_AUTH_TOKEN` og `ANTHROPIC_BASE_URL` brukes ikke. Er `ANTHROPIC_CUSTOM_HEADERS` satt, starter ikke appen med nøkkel, fordi headerne derfra kan overstyre autorisasjonen. Proxy-variabler og `.netrc` ignoreres (`trust_env=False`). Den som styrer miljøet eller maskinen, kan likevel påvirke appen.
-- **Logging:** SDK- og HTTP-loggerne settes til WARNING når klienten lages, slik at `ANTHROPIC_LOG=debug` ikke logger forespørsler med CV- eller annonsetekst. Dette er testet med SDK-ens egne loggere, ikke med et ekte kall.
-- **Kredittfeil** (HTTP 400) gjenkjennes på teksten i Anthropics feilmelding («credit balance» eller «billing»). Endrer Anthropic ordlyden, vises feilen som intern feil. Appen gjør aldri automatiske nye forsøk.
-- **Tidsfrist:** etter 60 sekunder avbrytes kallet lokalt. Det betyr ikke nødvendigvis at Anthropic stopper behandlingen eller lar være å fakturere den.
-- **Ugyldig API-nøkkel:** varselboksen har «Gå til demomodus» og «Lukk», ved analyse i seksjon 1 og ved nytt søknadsutkast i seksjon 4. «Lukk» fjerner bare meldingen. Appen bytter aldri modus av seg selv. «Gå til demomodus» tømmer innlimt tekst, bekreftelsen, resultatene og søknadsutkastet, også et redigert utkast, uten egen dialog fordi meldingen allerede sier fra om det. Deretter vises demomodus med banner og listen over testkombinasjoner. Byttet gjelder bare nettleseren: serveren kjører fortsatt i vanlig modus med nøkkelen, og laster du siden på nytt, er appen i vanlig modus igjen. Byttet tømmer ikke operativsystemets utklippstavle. Hvordan appen gjenkjenner en avvist nøkkel, er testet med en falsk klient, ikke med et ekte kall.
-- **Prompt injection:** brukerteksten settes inn mellom tagger og beskrives som data, og avsluttende tagger nøytraliseres. Det reduserer risikoen, men er ingen garanti. Prompten og det strukturerte svaret hindrer heller ikke oppdiktet innhold. Kildekontrollen bekrefter bare at et sitat står i CV-teksten.
-- **Prompten for nytt søknadsutkast evalueres ikke formelt.** Den formelle evalueringen dekker bare analyse med utkast (AD-15). Prompten for nytt utkast har de samme reglene mot oppdiktede opplysninger, men om modellen følger dem, er ikke målt. Det samme gjelder prompten for ny analyse uten utkast.
-- **Fasiten er KI-assistert, og NFR-10, PF-16 og akseptansekriterium 1 i Story 4.2 er ikke oppfylt.** Kravet er at fasiten lages manuelt og uavhengig av KI. På grunn av tidsfristen er T1 laget med bistand fra ChatGPT, og T2–T6 er forslag fra ChatGPT. Syvert har gjennomgått og godkjent alt innhold, men hele fasiten har KI-bistand. Evalueringsresultatene er derfor svakere bevis enn ved en uavhengig fasit. Det er en metodisk usikkerhet at fasiten og appen kan dele tolkningsfeil, og omfanget er ikke målt. Opphavet per krav står i `eval/fasit-opphav.md`.
-- **Én formell kjøring per testkombinasjon (reserveplanen i NFR-13).** Valgt før noen formelle KI-kjøringer. Én kjøring gir ikke grunnlag for å vurdere variasjon mellom gjentatte kjøringer.
-- **Kontroll er ikke det samme som riktig innhold.** Kildekontrollen og valideringen viser at svaret har riktig form og at sitatene står i CV-teksten. De viser ikke at kravanalysen, forslagene eller søknadsutkastet er faktisk riktige eller dekkende.
-- **Tilbake/fram og nettlesere:** bare Chromium er testet. Playwright slår av nettleserens tilbake/fram-cache (bfcache) som standard. Med cachen slått på i en egen test gjenoppretter Chromium ikke siden, og oppgir `Cache-Control: no-store` som grunn. Reell gjenoppretting fra cachen er derfor ikke observert. Appen har en `pageshow`-behandler som laster siden på nytt hvis den likevel gjenopprettes, men den er bare prøvd med en kunstig hendelse. Andre nettlesere kan oppføre seg annerledes.
-- **Samtidige forespørsler:** forespørselsvakten leser inntil 4 MiB per forespørsel inn i minnet før den slipper den videre, og antall samtidige forespørsler er ikke begrenset. Serveren lytter bare på `127.0.0.1`, så bare programmer på samme maskin kan sende slike forespørsler.
-- **Feilformat:** 404 og 405 under `/api` følger ikke AD-10-formatet. Grensesnittet viser dem som at appen ikke svarte, og svarene inneholder ikke brukerdata. Et svar som avbrytes midt i overføringen, er ikke testet i grensesnittet.
-- Porten er fast: 8000. Er den opptatt, starter ikke appen. Finn ut hvilken prosess som bruker porten (macOS/Linux: `lsof -i :8000`; Windows: `netstat -ano | findstr :8000`). Avslutt den bare hvis du vet hva den er og at det er trygt, og start appen på nytt.
-- Foreløpig bare testet på macOS (x86_64).
+**Krav som ikke er oppfylt eller ikke verifisert:**
+- **KI-kvaliteten er ikke god nok:** alle seks testkombinasjonene fikk «ikke bestått» i E1 (se [Evaluering og resultater](#evaluering-og-resultater)).
+- **Fasiten er KI-assistert:** NFR-10, PF-16 og akseptansekriteriet om manuelt utarbeidet fasit i Story 4.2 er ikke oppfylt.
+- **Vurderingene er KI-assistert:** vurderingsforslagene er utarbeidet av ChatGPT og godkjent av én vurderer, Syvert. Det er ingen uavhengig menneskelig evaluering.
+- **Én formell kjøring per testkombinasjon:** variasjonen mellom kjøringer er ikke undersøkt.
+- **Promptene for ny analyse og nytt søknadsutkast er ikke evaluert formelt.** Evalueringen dekker bare den første analysen med utkast.
+- **Vanlig modus er bare delvis prøvd med ekte API-kall:** analysekallet er kjørt via evalueringsskriptene, men nytt søknadsutkast og bruk fra nettleseren er ikke prøvd. Det samme gjelder gjenkjenningen av avvist nøkkel, kredittfeil og loggingen, som er testet med en falsk klient.
+- **FR-15 og `mangler.json`:** FR-15 er ikke oppfylt for en testkombinasjon som står i `data/lagrede-svar/mangler.json`. Fila finnes ikke nå, fordi alle seks har et gyldig lagret svar.
+- **Plattformer og NFR-17:**
+  - Appen er bare verifisert på macOS (x86_64).
+  - NFR-17, verifiseringen fra en ny klone, er ikke gjennomført på et annet operativsystem. Kontrollen fra ny klone gjøres i Story 5.5.
+  - Evalueringsskriptene krever Unix og virker ikke på Windows.
+- **Appen er ikke publisert.** Den kjører bare lokalt, og det er ikke et krav i emnet å publisere den (LF-4).
+
+**Faglige og tekniske begrensninger:**
+- **Kontroll er ikke det samme som riktig innhold.** Kildekontrollen og valideringen viser at svaret har riktig form og at sitatene står i CV-teksten. De viser ikke at kravanalysen, forslagene eller søknadsutkastet er riktige eller relevante.
+- **Kildekontrollen** godtar svært korte sitater og treff midt i ord.
+- **Prompt injection:** brukerteksten settes inn mellom tagger og beskrives som data, og avsluttende tagger nøytraliseres. Det reduserer risikoen, men er ingen garanti. Det strukturerte svaret hindrer heller ikke oppdiktet innhold.
+- **Miljøvariabler:** nøkkel og adresse sendes eksplisitt til SDK-en, så `ANTHROPIC_AUTH_TOKEN` og `ANTHROPIC_BASE_URL` brukes ikke. Er `ANTHROPIC_CUSTOM_HEADERS` satt, starter ikke appen med nøkkel. Proxy-variabler og `.netrc` ignoreres. Den som styrer miljøet eller maskinen, kan likevel påvirke appen.
+- **Kredittfeil** (HTTP 400) gjenkjennes på teksten i Anthropics feilmelding. Endrer Anthropic ordlyden, vises feilen som intern feil.
+- **Tidsfrist:** etter 60 sekunder avbrytes kallet lokalt.
+- **Nettlesere:** bare Chromium er testet automatisk, og kopieringen er testet med en stubbet utklippstavle.
+  - Reell gjenoppretting fra tilbake/fram-cachen (bfcache) er ikke observert, fordi Chromium ikke gjenoppretter siden med `Cache-Control: no-store`.
+  - Appen har en `pageshow`-behandler som laster siden på nytt, men den er bare prøvd med en kunstig hendelse.
+- **Samtidige forespørsler:** forespørselsvakten leser inntil 4 MiB per forespørsel inn i minnet, og antall samtidige forespørsler er ikke begrenset. Bare programmer på samme maskin kan sende slike forespørsler.
+- **Feilformat:** 404 og 405 under `/api` følger ikke det felles feilformatet. Et svar som avbrytes midt i overføringen, er ikke testet i grensesnittet.
+- **Porten er fast (8000).** Er den opptatt, se [Hurtigstart i demomodus](#hurtigstart-i-demomodus).
+
+## Prosjektstruktur og dokumentasjon
+
+| Mappe eller fil | Innhold |
+|---|---|
+| `app/` | Applikasjonskoden: `core/` (faglig kjerne, kildekontroll og integritet), `api/` (HTTP-lag og sikkerhet), `ki/` (Anthropic-adapter og prompter) og `demo/` (demomodus) |
+| `web/` | Forsiden, stilark og JavaScript. Alle faste tekster står i `web/js/tekster.js` |
+| `data/testdata/` | **Testdata:** fiktive testkombinasjoner T1–T6 med CV1–CV5, A1–A6 (A6 på engelsk) og `testkombinasjoner.json`. Personer, arbeidsgivere og skoler er oppdiktet. Tekstene er KI-utkast, kontrollert og godkjent av Syvert. Titlene og beskrivelsene sendes aldri til KI-modellen |
+| `data/fasit/` | **Fasit** for evalueringen (KI-assistert, se over). Formatet står i `eval/FORMAT.md`. Fasiten leses bare av evalueringen og sendes aldri til KI-modellen |
+| `data/lagrede-svar/` | **Lagrede svar** for demomodus: de ekte KI-svarene fra E1 |
+| `data/utviklingseksempler/` | Fiktive eksempler til utviklingstestene U1 og U2, holdt atskilt fra testdataene |
+| `eval/` | Evalueringsverktøyet: format og beregninger etter PRD §8.1, skript for evaluering og utvikling med forsøkslogg og budsjettkontroll, kontroll av vurderingene og generering av resultattabell og demofiler |
+| `eval/fasit-laas.json` | SHA-256-låsen for fasiten, testdataene og reglene (28 filer), satt før den formelle kjøringen |
+| `eval/logg/` | Forsøksloggene `forsok.jsonl` (formell) og `utvikling.jsonl` (U1 og U2), med råsvarene |
+| `eval/vurderinger/E1/` | **Evalueringsskjemaene:** ett per testkombinasjon (`T{n}-k1.json`), med grunnlagsark (`T{n}-k1-grunnlag.md`) |
+| `eval/resultattabell-E1.md`, `eval/resultattabell-E1-tillegg.md` | **Resultattabellen** og det metodiske tillegget |
+| `eval/evalueringsbeslutninger.md`, `eval/fasit-opphav.md` | Beslutninger og kontroller i evalueringen, og opphavet til fasiten |
+| `tests/` | Automatiske tester (`unit/`, `api/`, `browser/`), mockdata og konstruerte testfixtures (`tests/mockdata/demofiler/`, ikke KI-svar) |
+| `_bmad-output/planning-artifacts/` | Planleggingsdokumentene: produktbrief, PRD, UX-design, arkitektur og epics |
+| `_bmad-output/implementation-artifacts/` | Spesifikasjon per story, sprint-status og utsatte punkter |
+| `.logs/` | Sesjonslogger og åpne punkter fra utviklingen med KI |
+| `.env.example` | Eksempelfil uten nøkkel |

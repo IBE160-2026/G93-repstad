@@ -72,8 +72,8 @@ development_status:
   4-6-ekte-lagrede-svar-til-demomodus: done
   epic-4-retrospective: optional
 
-  epic-5: backlog
-  5-1-ferdigstilt-readme: backlog
+  epic-5: in-progress
+  5-1-ferdigstilt-readme: done
   5-2-kontroll-av-kontrast-og-tilgjengelighet-i-den-ferdige-appen: backlog
   5-3-opphavstabell-og-kildemateriale-til-refleksjonsrapporten: backlog
   5-4-manuell-røyktest-med-ekte-api-nøkkel: backlog
