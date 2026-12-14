@@ -1,0 +1,30 @@
+{
+  "formatversjon": "s1",
+  "evaluering_id": "konstruert-eksempel",
+  "fasit_sha256": "e348435ce62bb6494e1bbb576b617b0c704a6d58caeb687436aee44d75bf6cd9",
+  "testkombinasjon": "T1",
+  "kjoring": 1,
+  "forsok": 1,
+  "request_id": "ukjent",
+  "rasvar_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "utfall": "ok",
+  "krav": [
+    {"ki_id": "K1", "ki_kravtype": "skal_krav", "ki_status": "dekket", "ki_status_validert": "dekket", "kobling": "funnet", "fasit_id": "F1", "dekker_ogsa": [], "begrunnelse": "KONSTRUERT: samme fagbrev."},
+    {"ki_id": "K2", "ki_kravtype": "skal_krav", "ki_status": "dekket", "ki_status_validert": "dekket", "kobling": "funnet", "fasit_id": "F2", "dekker_ogsa": [], "begrunnelse": "KONSTRUERT: menyplanlegging."},
+    {"ki_id": "K3", "ki_kravtype": "skal_krav", "ki_status": "dekket", "ki_status_validert": "dekket", "kobling": "funnet", "fasit_id": "F3", "dekker_ogsa": [], "begrunnelse": "KONSTRUERT: førerkort."},
+    {"ki_id": "K4", "ki_kravtype": "onsket_kvalifikasjon", "ki_status": "ikke_oppgitt", "ki_status_validert": "ikke_oppgitt", "kobling": "funnet", "fasit_id": "F4", "dekker_ogsa": [], "begrunnelse": "KONSTRUERT: personalansvar."}
+  ],
+  "pastander": [
+    {"kilde": "soknadsutkast", "tekst": "Jeg har fagbrev i kokkfaget.", "cv_stotte": "Fagbrev i kokkfaget (2019).", "oppdiktet": false, "begrunnelse": "KONSTRUERT: står i CV-en."}
+  ],
+  "kildehenvisninger": [
+    {"ki_id": "K1", "gyldig": true, "fanget_av_appen": false, "begrunnelse": "KONSTRUERT: ordrett."},
+    {"ki_id": "K2", "gyldig": true, "fanget_av_appen": false, "begrunnelse": "KONSTRUERT: ordrett."},
+    {"ki_id": "K3", "gyldig": true, "fanget_av_appen": false, "begrunnelse": "KONSTRUERT: ordrett."}
+  ],
+  "behov": [
+    {"behov_id": "B1", "forslag_indeks": 0, "a": true, "b": true, "c": true, "begrunnelse": "KONSTRUERT: forslaget fremhever menyplanleggingen."}
+  ],
+  "forslag_uten_behov": [],
+  "soknadsutkast": {"bokmal": true, "tittel_og_arbeidsgiver": true, "begrunnelse_a": "KONSTRUERT: bokmål.", "begrunnelse_b": "KONSTRUERT: nevner kjøkkensjef og Fiktiv kantine."}
+}

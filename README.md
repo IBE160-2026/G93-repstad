@@ -124,7 +124,7 @@ uv run ruff format --check
 
 - Testene bruker aldri en ekte API-nøkkel. En nettverksvakt i `tests/conftest.py` stopper tilkoblinger og navneoppslag utenfor maskinen (loopback) gjennom de fire socket-funksjonene den erstatter (`connect`, `connect_ex`, `create_connection` og `getaddrinfo`). Den blokkerer ikke all mulig nettverkstrafikk, for eksempel fra underprosesser eller C-utvidelser. Den reduserer risikoen for utilsiktede eksterne kall, men er ingen absolutt garanti.
 - Advarsler behandles som feil i testene. Det eneste unntaket er en midlertidig advarsel om det utdaterte `opentelemetry._logs`, som FastAPI 0.165.0 utløser ved import. Unntaket gjelder bare den meldingen og fjernes når feilen er rettet i FastAPI eller OpenTelemetry.
-- Ruff kontrollerer bare prosjektkoden (`app/`, `tests/`, senere `eval/`). Unntatt er `.agents/`, `.claude/` og `_bmad/`, som er installerte BMAD-verktøy, og `_bmad-output/`, som inneholder prosjektets egne planleggings- og implementeringsdokumenter, ikke applikasjonskode.
+- Ruff kontrollerer bare prosjektkoden (`app/`, `tests/` og `eval/`). Unntatt er `.agents/`, `.claude/` og `_bmad/`, som er installerte BMAD-verktøy, og `_bmad-output/`, som inneholder prosjektets egne planleggings- og implementeringsdokumenter, ikke applikasjonskode.
 - **Automatiske tester dokumenterer ikke KI-kvalitet.** De kontrollerer teknisk oppførsel. KI-kvaliteten vurderes separat gjennom evalueringen.
 
 ## Mappestruktur
@@ -134,9 +134,9 @@ uv run ruff format --check
 | `app/` | Applikasjonskoden (`core/` faglig kjerne, `api/` HTTP-lag, `ki/` KI-tilkobling, `demo/` demomodus) |
 | `web/` | Forsiden og statiske filer |
 | `data/testdata/` | Fiktive testdata T1–T6: CV1–CV5, A1–A6 (A6 på engelsk) og `testkombinasjoner.json`. Personer, arbeidsgivere og skoler er oppdiktet. Tekstene er KI-utkast (PF-16), kontrollert og godkjent av Syvert før den formelle evalueringen. Endringer krever ny godkjenning. Titlene og beskrivelsene i `testkombinasjoner.json` sier forventet matchgrad og sendes aldri til KI-modellen. Dataene holdes atskilt fra utviklingseksemplene i `tests/mockdata/` |
-| `data/fasit/` | Fasit for evalueringen (kommer senere) |
+| `data/fasit/` | Fasit for evalueringen, laget manuelt av Syvert uavhengig av KI-svar (Story 4.2). Leses bare av evalueringen og sendes aldri til KI-modellen. Formatet står i `eval/FORMAT.md` |
 | `data/lagrede-svar/` | Lagrede svar for demomodus (kommer senere) |
-| `eval/` | Evalueringsskript og resultattabell (kommer senere) |
+| `eval/` | Formatet for fasit, evalueringsskjema og resultattabell (`FORMAT.md`, `formater.py`, `resultattabell-mal.md`) og beregningene etter PRD §8.1 (`beregning.py`). Beregningene regner bare på manuelle vurderinger. Evalueringsskriptet og resultattabellen kommer senere |
 | `tests/` | Automatiske tester |
 
 ## Personvern

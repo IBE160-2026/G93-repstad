@@ -200,3 +200,26 @@ Står igjen:
 
 - **FR-15 er fortsatt ikke oppfylt:** demovisningen etter byttet er bare testet med den konstruerte testfixturen T1, ikke med ekte lagrede svar. Det kontrolleres i Epic 4.
 - **Ekte avvist nøkkel:** at Anthropic svarer 401 og at det blir `ugyldig_nokkel`, er testet med en falsk SDK-klient. En prøve med ekte nøkkel krever egen godkjenning (PF-7).
+
+## Fra Story 4.1 (steg 3, 2026-12-13)
+
+- **Formatet er låst når fasiten er påbegynt:** formatene `f1` (fasit) og `s1` (evalueringsskjema), malen for resultattabellen og reglene i `eval/beregning.py` endres etter det bare med Syverts godkjenning og en dokumentert grunn (U-4, NFR-10). En endring gir ny formatversjon.
+- **Koblingen til forsøksloggen (Story 4.3):** `evaluering_id`, `request_id`, `rasvar_sha256` og at forsøket har `formell: true`, kontrolleres mot `eval/logg/forsok.jsonl` når loggen finnes. Formatet kontrollerer bare formen i dag.
+- **Generering av resultattabellen (Story 4.5):** malen er fastsatt, men skriptet som fyller den ut fra skjemaene og loggen, lages når det finnes ekte data. Tekniske feil, kostnad og variasjon mellom kjøringene hentes da fra loggen.
+- **Kjente begrensninger i formatet:** valideringen viser at utdragene står ordrett i CV- og annonseteksten, ikke at de faglige vurderingene er riktige. Alle vurderinger gjøres av én person.
+
+## Fra Story 4.1 (steg 4, 2026-12-13)
+
+- **D1 Kjøring av `eval/` utenfor testene (Story 4.3):** `beregning.py` importerer `formater` med modulnavn og virker i dag bare når `eval/` står på `sys.path` (testene laster modulene med `importlib`). Evalueringsskriptet i 4.3 bestemmer hvordan skriptene startes, uten å legge `eval` inn i `app/` eller endre `pyproject.toml` uten godkjenning.
+- **D2 Plan og forsøk (Story 4.3):**
+  - Det planlagte antallet kjøringer (`planlagte` i `vurder_testkombinasjon`) skal hentes fra plan-posten i forsøksloggen, ikke angis fritt.
+  - Sammenhengen mellom `forsok` og `utfall` skal kontrolleres mot loggen, og om `ikke_gjennomfort` kan ha `rasvar_sha256`. Det samme gjelder at `ikke_gjennomfort` skyldes tre tekniske feil eller budsjettstopp.
+- **D3 Fullstendighet mot råsvaret (Story 4.3–4.5):** kontrollene i `eval/FORMAT.md` under «Fullstendighet mot råsvaret» skal gjøres maskinelt, også den øvre grensen for `forslag_indeks`.
+- **D4 Tall per testkombinasjon (Story 4.5):** antall forsøk, tekniske feil og kostnad per kjøring og per testkombinasjon hentes fra forsøksloggen. `Kjoringsresultat` har dem ikke.
+- **D5 Rapportering i resultattabellen (Story 4.5):**
+  - fremheving av brudd på SM-1 og SM-2 i T6
+  - om den planlagte evalueringen er fullført
+  - skillet mellom budsjettstopp og ikke bestått
+  - kontroll av at fasitfila er uendret siden den låste commiten, og at commiten oppgis i tabellen
+
+  `samlet()` gir bare bestått for T1–T5 og `t6_bestatt`.

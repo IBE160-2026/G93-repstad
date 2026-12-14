@@ -1,0 +1,46 @@
+{
+  "formatversjon": "f1",
+  "testkombinasjon": "T1",
+  "krav": [
+    {
+      "id": "F1",
+      "annonse_utdrag": "Fagbrev i kokkfaget",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "Fagbrev i kokkfaget (2019).",
+      "begrunnelse": "KONSTRUERT: står under «Krav», og fagbrevet står i CV-en."
+    },
+    {
+      "id": "F2",
+      "annonse_utdrag": "Erfaring med menyplanlegging",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "Planla menyer",
+      "begrunnelse": "KONSTRUERT: CV-en sier at hun planla menyer."
+    },
+    {
+      "id": "F3",
+      "annonse_utdrag": "Førerkort klasse B",
+      "kravtype": "skal_krav",
+      "status": "dekket",
+      "cv_belegg": "Førerkort klasse B.",
+      "begrunnelse": "KONSTRUERT: står ordrett i CV-en."
+    },
+    {
+      "id": "F4",
+      "annonse_utdrag": "Erfaring med personalansvar",
+      "kravtype": "onsket_kvalifikasjon",
+      "status": "ikke_oppgitt",
+      "cv_belegg": null,
+      "begrunnelse": "KONSTRUERT: står under «Ønskelig», og CV-en sier ingenting om det."
+    }
+  ],
+  "forbedringsbehov": [
+    {
+      "id": "B1",
+      "krav_id": "F2",
+      "cv_passasje": "Planla menyer og bestilte varer.",
+      "begrunnelse": "KONSTRUERT: menyplanleggingen står inne i en setning og kan fremheves."
+    }
+  ]
+}
