@@ -122,16 +122,12 @@ def kontroller_t1_t6(datamappe: Path) -> None:
 
 
 def test_hver_testkombinasjon_har_demofil_eller_mangelpost():
-    """Hoppes over fram til Epic 4. Når `data/lagrede-svar/` har en demofil eller
-    `mangler.json`, kjøres testen og er obligatorisk i NFR-17-kontrollen: hver av T1–T6
-    må da ha en gyldig demofil eller en post i `mangler.json`. En dokumentert mangel gir
-    en advarsel; mangler begge, feiler testen. Den kan derfor ikke skjule en manglende
-    leveranse ved sluttkontrollen."""
-    if not _har_lagrede_svar(DATA_MAPPE):
-        pytest.skip(
-            "data/lagrede-svar/ har verken demofiler eller mangler.json ennå. De lages av "
-            "eval/lag_demofiler.py i Epic 4; da er denne testen obligatorisk (AD-16, NFR-17)."
-        )
+    """Obligatorisk i NFR-17-kontrollen, og hoppes ikke over (Story 4.6): de ekte
+    lagrede svarene er laget av `eval/lag_demofiler.py`. Hver av T1–T6 må ha en gyldig
+    demofil eller en post i `mangler.json`. En dokumentert mangel gir en advarsel; mangler
+    begge, feiler testen. Den kan derfor ikke skjule en manglende leveranse ved
+    sluttkontrollen. At alle seks har en ekte demofil, testes i `test_eval_demofiler.py`."""
+    assert _har_lagrede_svar(DATA_MAPPE), "data/lagrede-svar/ er tom (AD-16, NFR-17)"
     kontroller_t1_t6(DATA_MAPPE)
 
 

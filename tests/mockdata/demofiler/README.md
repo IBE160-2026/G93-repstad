@@ -26,4 +26,5 @@ Hashene følger metoden i `app/core/integritet.py`. For `T1.json` ble de beregne
 `tests/unit/test_innlaster.py` beregner alle tre på nytt og feiler hvis de ikke stemmer.
 Endres CV1, A1 eller råsvaret, må hashene beregnes på nytt på samme måte.
 
-Ekte demofiler lages av `eval/lag_demofiler.py` fra evalueringsloggen i Epic 4 (AD-16).
+Ekte demofiler ligger i `data/lagrede-svar/` og lages av `eval/lag_demofiler.py` fra evalueringsloggen
+(Story 4.6, AD-16). De er faktiske KI-svar fra den formelle evalueringen E1, ikke disse fixturene.

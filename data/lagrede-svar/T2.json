@@ -1,0 +1,24 @@
+{
+  "evaluering_id": "E1",
+  "testkombinasjon": "T2",
+  "kjoring": 1,
+  "forsok": 1,
+  "tidspunkt": "2026-12-14T19:27:30+00:00",
+  "modell": "claude-haiku-5-5",
+  "sdk_versjon": "2.14.0",
+  "promptversjon": "p2",
+  "skjemaversjon": "v1",
+  "innstillinger": {
+    "max_tokens": 8000,
+    "thinking": "disabled",
+    "frist_s": 60.0
+  },
+  "stop_reason": "end_turn",
+  "request_id": "req_011Ci2AmFRUqaHnoMwST7nSr",
+  "input_tokens": 3568,
+  "output_tokens": 1112,
+  "rasvar_tekst": "{\"krav\":[{\"id\":\"K1\",\"tekst\":\"Erfaring fra lagerarbeid eller tilsvarende praktisk arbeid\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Butikkmedarbeider med ansvar for varemottak – Tindvik Nærmat, 2022–i dag\"},{\"id\":\"K2\",\"tekst\":\"Truckførerbevis for klasse T1 og T4\",\"kravtype\":\"skal_krav\",\"status\":\"ikke_oppgitt\",\"kildehenvisning\":null},{\"id\":\"K3\",\"tekst\":\"Kan arbeide skift, også kveld og helg\",\"kravtype\":\"skal_krav\",\"status\":\"ikke_oppgitt\",\"kildehenvisning\":null},{\"id\":\"K4\",\"tekst\":\"Kan kommunisere på norsk eller engelsk\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Norsk: morsmål.\\nEngelsk: grunnleggende.\"},{\"id\":\"K5\",\"tekst\":\"Erfaring med håndterminal eller lagerstyringssystem\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"dekket\",\"kildehenvisning\":\"Registrerer varer og avvik med håndterminal.\"},{\"id\":\"K6\",\"tekst\":\"Førerkort klasse B\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"ikke_oppgitt\",\"kildehenvisning\":null},{\"id\":\"K7\",\"tekst\":\"Erfaring med varemottak\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"dekket\",\"kildehenvisning\":\"Tar imot leveranser og kontrollerer varene mot følgeseddelen.\"}],\"forslag\":[{\"type\":\"fremhev\",\"krav_ider\":[\"K1\"],\"forslag\":\"Fremhev varemottaksansvaret og lagerrelevant arbeid tydelig øverst i erfaringsdelen.\",\"begrunnelse\":\"Det er den mest relevante dokumenterte erfaringen for lagerstillingen.\",\"cv_grunnlag\":\"Butikkmedarbeider med ansvar for varemottak – Tindvik Nærmat, 2022–i dag\"},{\"type\":\"fremhev\",\"krav_ider\":[\"K5\",\"K7\"],\"forslag\":\"Løft frem bruk av håndterminal og kontroll av leveranser i punktene om varemottak.\",\"begrunnelse\":\"Dette dekker ønskede kvalifikasjoner i annonsen direkte.\",\"cv_grunnlag\":\"Registrerer varer og avvik med håndterminal.\"}],\"soknadsutkast\":\"Med henvisning til stillingen som lagermedarbeider i Strandheim Logistikk AS søker jeg med interesse. Jeg har erfaring fra dagligvarehandel, der jeg har hatt ansvar for varemottak ved Tindvik Nærmat siden 2022. Her tar jeg imot leveranser, kontrollerer varene mot følgeseddelen, registrerer varer og avvik med håndterminal og holder orden på lageret. Jeg er praktisk anlagt, trives med fysisk arbeid og har norsk som morsmål og grunnleggende engelsk. Jeg ser frem til å høre fra dere.\"}",
+  "sha256_rasvar": "af12a264901457eb13b33d6a6814f89e8ac9b2977e927a60d4b943dc889020d6",
+  "sha256_cv": "658abcae32021d61bc0422c691aaf09248f57d5aab434a1f1e0a22b3f864bc54",
+  "sha256_annonse": "465d71278ef2c0018c972b354b25db2634b2150f510a92cd621188e247761290"
+}

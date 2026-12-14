@@ -1,0 +1,24 @@
+{
+  "evaluering_id": "E1",
+  "testkombinasjon": "T4",
+  "kjoring": 1,
+  "forsok": 1,
+  "tidspunkt": "2026-12-14T19:27:43+00:00",
+  "modell": "claude-haiku-5-5",
+  "sdk_versjon": "2.14.0",
+  "promptversjon": "p2",
+  "skjemaversjon": "v1",
+  "innstillinger": {
+    "max_tokens": 8000,
+    "thinking": "disabled",
+    "frist_s": 60.0
+  },
+  "stop_reason": "end_turn",
+  "request_id": "req_011Ci2An53v8U5TLENvEuvmi",
+  "input_tokens": 3569,
+  "output_tokens": 1762,
+  "rasvar_tekst": "{\"krav\":[{\"id\":\"K1\",\"tekst\":\"Høyere utdanning innen samfunnsfag eller tilsvarende\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Bachelor i sosiologi, Brattvoll universitet, 2017.\"},{\"id\":\"K2\",\"tekst\":\"Erfaring med prosjektledelse\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Har stått for den årlige kulturfestivalen «Sommer i Solberghavn» fra første idé til gjennomført arrangement, med en arbeidsgruppe på åtte personer og om lag 60 frivillige.\"},{\"id\":\"K3\",\"tekst\":\"Erfaring med budsjettansvar\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Setter opp de økonomiske rammene for festivalen og sentralen, til sammen om lag 1,2 millioner kroner i året, og legger fram regnskapet for styret hvert kvartal.\"},{\"id\":\"K4\",\"tekst\":\"Erfaring med dialog med ulike interessenter\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Holder jevn kontakt med lag og foreninger, næringsliv, skoler og kommunen for å få til samarbeid.\"},{\"id\":\"K5\",\"tekst\":\"God skriftlig formidlingsevne på norsk\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Skrev nyhetsbrev, årsmeldinger og innlegg på nettsiden.\"},{\"id\":\"K6\",\"tekst\":\"Erfaring med å søke om eksterne tilskudd\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"dekket\",\"kildehenvisning\":\"Har skaffet om lag 400 000 kroner fra stiftelser og fylkeskommunen gjennom egne søknader.\"},{\"id\":\"K7\",\"tekst\":\"Kjennskap til medvirkningsprosesser\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"dekket\",\"kildehenvisning\":\"Arrangerte åpne møter og en spørreundersøkelse blant innbyggerne for å finne ut hvilke aktiviteter de ønsket seg.\"},{\"id\":\"K8\",\"tekst\":\"Erfaring fra offentlig forvaltning\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"ikke_oppgitt\",\"kildehenvisning\":null}],\"forslag\":[{\"type\":\"fremhev\",\"krav_ider\":[\"K2\",\"K3\"],\"forslag\":\"Fremhev at du har ledet en festival fra idé til gjennomføring med egen arbeidsgruppe og budsjettansvar, og knytt det direkte til prosjektledelse og budsjettansvar i stillingen.\",\"begrunnelse\":\"Annonsen krever erfaring med prosjektledelse og budsjettansvar, og dette er konkret dokumentert i CV-en.\",\"cv_grunnlag\":\"Har stått for den årlige kulturfestivalen «Sommer i Solberghavn» fra første idé til gjennomført arrangement, med en arbeidsgruppe på åtte personer og om lag 60 frivillige.\"},{\"type\":\"fremhev\",\"krav_ider\":[\"K6\"],\"forslag\":\"Løft fram søknadsarbeidet og beløpet du har skaffet gjennom egne søknader, og gjør det tydelig at det gjelder eksterne tilskudd.\",\"begrunnelse\":\"Annonsen ønsker erfaring med å søke om eksterne tilskudd, og dette står i dag i en setning uten at det framheves.\",\"cv_grunnlag\":\"Har skaffet om lag 400 000 kroner fra stiftelser og fylkeskommunen gjennom egne søknader.\"}],\"soknadsutkast\":\"Med henvisning til stillingen som prosjektkoordinator for nærmiljøsatsing søker jeg på stillingen i Lundbrekke kommune. Jeg er utdannet innen samfunnsfag med en bachelor i sosiologi fra Brattvoll universitet. Som daglig leder i Solberghavn frivilligsentral har jeg stått for den årlige kulturfestivalen «Sommer i Solberghavn» fra første idé til gjennomført arrangement, med en arbeidsgruppe på åtte personer og om lag 60 frivillige. Jeg setter opp økonomiske rammer på om lag 1,2 millioner kroner i året og legger fram regnskapet for styret hvert kvartal. Jeg har skaffet om lag 400 000 kroner fra stiftelser og fylkeskommunen gjennom egne søknader, og holder jevn kontakt med lag og foreninger, næringsliv, skoler og kommunen. Jeg har også erfaring med å arrangere åpne møter og spørreundersøkelser blant innbyggerne. Jeg har skrevet nyhetsbrev, årsmeldinger og innlegg på nettsiden, og jeg er glad i å samle folk om en felles idé. Jeg ser fram til å høre fra dere.\"}",
+  "sha256_rasvar": "7b2d4a0c7be6dac875a815c08a69b47487d21689b916905ec7f785fd582a5b10",
+  "sha256_cv": "3f673f9866ccc18fab622c308ed2d4c6b9e3789b0afd5a42bade2a90af753851",
+  "sha256_annonse": "557a337e6ee6878ed3bacdea312f09b3fd1e20f41b1003fb42ca1c0e1929b8d1"
+}

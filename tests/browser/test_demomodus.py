@@ -6,6 +6,7 @@ mock-port. Fixturen feiler hvis porten blir kalt. Ingen KI-kall og ingen nøkkel
 """
 
 import pytest
+from demodata import lag_datamappe
 from playwright.sync_api import expect
 
 pytestmark = pytest.mark.browser
@@ -255,10 +256,25 @@ def test_uten_status_vises_ikke_banneret(demoside, demoserver):
     assert demoside.evaluate(HENT_TILSTAND)["modus"] is None
 
 
+@pytest.fixture
+def demodatamappe(request, tmp_path):
+    """Repoets egne data (`None`), eller med `indirect` en datamappe der alle seks står i
+    `mangler.json`."""
+    if getattr(request, "param", None) != "alle_mangler":
+        return None
+    poster = [
+        {"testkombinasjon": f"T{n}", "evaluering_id": "TESTFIXTURE", "antall_forsok": 3}
+        for n in range(1, 7)
+    ]
+    return lag_datamappe(tmp_path, mangler=poster)
+
+
+@pytest.mark.parametrize("demodatamappe", ["alle_mangler"], indirect=True)
 def test_informasjonslinjen_bytter_mellom_utilgjengelige(demoside, demoserver):
-    """P5 (Story 3.3, steg 4): repoets data har ingen lagrede svar, så alle seks er
-    utilgjengelige. Meldingen oppdateres til riktig T{n} ved hvert bytte. Kontrollerer
-    DOM og ARIA, ikke faktisk opplesning i en skjermleser."""
+    """P5 (Story 3.3, steg 4): alle seks er utilgjengelige (konstruert datamappe med alle i
+    `mangler.json`; repoets egne data har ekte svar fra Story 4.6). Meldingen oppdateres til
+    riktig T{n} ved hvert bytte. Kontrollerer DOM og ARIA, ikke faktisk opplesning i en
+    skjermleser."""
     apne(demoside, demoserver)
     melding = demoside.locator("#ingen-lagret")
     knapp = demoside.get_by_role("button", name="Vis analyse", exact=True)

@@ -1,0 +1,24 @@
+{
+  "evaluering_id": "E1",
+  "testkombinasjon": "T3",
+  "kjoring": 1,
+  "forsok": 1,
+  "tidspunkt": "2026-12-14T19:27:36+00:00",
+  "modell": "claude-haiku-5-5",
+  "sdk_versjon": "2.14.0",
+  "promptversjon": "p2",
+  "skjemaversjon": "v1",
+  "innstillinger": {
+    "max_tokens": 8000,
+    "thinking": "disabled",
+    "frist_s": 60.0
+  },
+  "stop_reason": "end_turn",
+  "request_id": "req_011Ci2AmcENjozkWaSkFARTj",
+  "input_tokens": 3571,
+  "output_tokens": 1343,
+  "rasvar_tekst": "{\"krav\":[{\"id\":\"K1\",\"tekst\":\"Fagbrev som helsefagarbeider\",\"kravtype\":\"skal_krav\",\"status\":\"mangler\",\"kildehenvisning\":null},{\"id\":\"K2\",\"tekst\":\"Autorisasjon som helsefagarbeider\",\"kravtype\":\"skal_krav\",\"status\":\"mangler\",\"kildehenvisning\":null},{\"id\":\"K3\",\"tekst\":\"Førerkort klasse B\",\"kravtype\":\"skal_krav\",\"status\":\"mangler\",\"kildehenvisning\":null},{\"id\":\"K4\",\"tekst\":\"Gode norskkunnskaper, muntlig og skriftlig\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Norsk: morsmål.\"},{\"id\":\"K5\",\"tekst\":\"Kan arbeide i turnus med arbeid hver tredje helg\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Arbeider i turnus med kvelds- og helgevakter.\"},{\"id\":\"K6\",\"tekst\":\"Erfaring fra helse- og omsorgssektoren\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"mangler\",\"kildehenvisning\":null},{\"id\":\"K7\",\"tekst\":\"Kurs i legemiddelhåndtering\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"ikke_oppgitt\",\"kildehenvisning\":null},{\"id\":\"K8\",\"tekst\":\"Erfaring med elektronisk pasientjournal\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"ikke_oppgitt\",\"kildehenvisning\":null}],\"forslag\":[{\"type\":\"fremhev\",\"krav_ider\":[\"K4\"],\"forslag\":\"Fremhev at norsk er ditt morsmål og at du har god muntlig kommunikasjon.\",\"begrunnelse\":\"Språkkravet er et skal-krav, og CV-en dokumenterer det allerede; det bør være lett å se.\",\"cv_grunnlag\":\"Norsk: morsmål.\"},{\"type\":\"fremhev\",\"krav_ider\":[\"K5\"],\"forslag\":\"Løft fram at du allerede jobber i turnus med kvelds- og helgevakter.\",\"begrunnelse\":\"Turnus- og helgearbeid er et krav i annonsen, og CV-en viser erfaring med dette.\",\"cv_grunnlag\":\"Arbeider i turnus med kvelds- og helgevakter.\"},{\"type\":\"omformuler\",\"krav_ider\":[\"K6\"],\"forslag\":\"Presenter erfaring fra omsorgsnære situasjoner, som å ta hensyn til gjester med allergier og spesielle behov, og vær tydelig på at dette ikke er fra helse- og omsorgssektoren.\",\"begrunnelse\":\"Den CV-en viser ikke erfaring fra helse- og omsorgssektoren direkte, men noen relevante erfaringer kan trekkes frem ærlig.\",\"cv_grunnlag\":\"Tar hensyn til gjester med allergier og spesielle behov, og samarbeider tett med kjøkkenet om riktig servering.\"}],\"soknadsutkast\":\"Jeg søker stillingen som helsefagarbeider i hjemmetjenesten i Havlia kommune. Jeg har bakgrunn fra serveringsbransjen, hvor jeg er vant til å arbeide i turnus med kvelds- og helgevakter, ta hensyn til gjester med spesielle behov og samarbeide tett med andre. Norsk er mitt morsmål. Jeg har ikke fagbrev eller autorisasjon som helsefagarbeider og har ikke arbeidet i helse- og omsorgssektoren tidligere, men jeg er omsorgsfull, rolig i travle situasjoner og motivert for å bytte bransje til helse og omsorg. Jeg har også kurs i førstehjelp fra 2023. Takk for at dere vurderer søknaden min.\"}",
+  "sha256_rasvar": "9fc56d61ddf2f34573279107890b0e3803f9e41e78a050a68f5ec777d5b36545",
+  "sha256_cv": "2cf23455c37a6c26b544ed44195b9abe55b9ad30c7372bd4a47c098309fb6efc",
+  "sha256_annonse": "1b75dcdebe22f2e6ddd35961356b47e5e3e5806811ab51e6d5930d6a0cb29c8f"
+}

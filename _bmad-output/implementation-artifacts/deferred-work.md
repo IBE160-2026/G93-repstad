@@ -277,3 +277,17 @@ Står igjen:
 - **Utviklingskall er bare tillatt før første formelle evaluering.** Da inngår alle utviklingskostnader i budsjettgrunnlaget for den formelle evalueringen, uten dobbelttelling.
 - **Utvidelse av fasitlåsen:** den konkrete endringen legges fram etter utviklingskallene og gjøres bare med Syverts godkjenning. De 21 opprinnelige låste filene står urørt.
 - **D3 (fullstendighet mot råsvaret)** er fortsatt åpent for Story 4.5.
+
+## Fra Story 4.6 (2026-12-14)
+
+- **Løst: punktene fra Story 3.4 om Epic 4.**
+  - **Formatet:** `eval/lag_demofiler.py` skriver `Tn.json` som `Demofil`, og ved behov `mangler.json` som `Manglerpost`-liste, med hashmetoden i `app/core/integritet.py`.
+  - **T1–T6-testen:** testen er ubetinget og hoppes ikke over. `test_ekte_t1_t6_kontrollen_uten_advarsler` gjør advarsler om til feil for repoets egne data, så en framtidig mangelpost kan ikke passere sluttkontrollen ubemerket. Den viser da at FR-15 ikke er oppfylt for den testkombinasjonen.
+  - **Opphavet:** `test_ekte_demofiler_er_identiske_med_det_loggen_gir` lager demofilene på nytt fra `eval/logg/forsok.jsonl` og sammenligner dem byte for byte. `forsok`, `evaluering_id`, `request_id` og `sdk_versjon` kontrolleres mot loggposten og planen.
+- **Løst: FR-15 er oppfylt for T1–T6** (punktene fra Story 3.5 og 3.6). Alle seks har en gyldig, ekte demofil fra E1, og visningen er testet i API-et og nettleseren med de ekte filene. Det gjelder bare demomodus. KI-kvalitetsmålene i `eval/resultattabell-E1.md` er uendret: alle seks er «ikke bestått».
+- **Metodisk begrensning (akseptert):** hashkontrollen og sporingen mot forsøksloggen er ikke et kryptografisk bevis på opphav. Loggen er ikke signert. Sporingen viser bare at demofilene stemmer med loggen slik den ligger i repoet.
+- **Teknisk begrensning (akseptert):** en uventet valideringsfeil når `Demofil` bygges, for eksempel et kjøringsnummer utenfor 1–3, gir en Python-feilmelding i stedet for en kort feilmelding fra skriptet. Ingen fil skrives.
+- **Akseptert:**
+  - `FRIST_S` og flock-låsen er kopiert inn i skriptet, slik at det ikke importerer adapteren eller SDK-en. En test holder innstillingene lik `kjor_evaluering.INNSTILLINGER`.
+  - Alle andre filer i `data/lagrede-svar/` enn `.gitkeep`, også `.DS_Store`, regnes som konflikt.
+- **Fortsatt åpent:** P4 fra Story 3.4 (forsvaret uten egen test).

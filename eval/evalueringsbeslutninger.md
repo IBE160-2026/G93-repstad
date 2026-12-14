@@ -246,3 +246,19 @@ Avvik gir stopp. Ingen kjøring skjer før avviket er lagt fram for Syvert.
     | Evalueringsbudsjett | 200 kr |
 
   - Avstemmingen er **ikke fullført**. Den står som et åpent punkt.
+- **2026-12-14 kl. 21:44 norsk tid (20:44 UTC), demofilene er laget fra E1 (Story 4.6):**
+  - Kommando: `uv run --offline --locked --no-sync python eval/lag_demofiler.py`, uten API-nøkkel og uten nettverk. Skriptet leste bare `eval/logg/forsok.jsonl` og `data/testdata/`.
+  - Utvalgsregel: det første forsøket med `utfall: "ok"` i den aktive formelle evalueringen, i den rekkefølgen forsøkene står i loggen. Regelen er uavhengig av fasiten, vurderingene og resultattabellene. For alle seks er det E1, kjøring 1, forsøk 1. Ingen `mangler.json`.
+  - Råsvarene er kopiert uendret. `forsok.jsonl` og `utvikling.jsonl` har samme SHA-256 før og etter, og de 28 låste filene er uendret.
+  - Demofilene (SHA-256 for hele fila, med `request_id` fra loggen):
+
+    | Fil | `request_id` | SHA-256 |
+    |---|---|---|
+    | `T1.json` | `req_011Ci2AkgJRKCKxi8qVAw5iQ` | `8d55c1df048c19078be2e22b3194eef8e86e415767dea2978bfce8923b06ce32` |
+    | `T2.json` | `req_011Ci2AmFRUqaHnoMwST7nSr` | `9ec588cc1d6a1e0473affd19a329d77110c76b571722d113eee88e80ab156979` |
+    | `T3.json` | `req_011Ci2AmcENjozkWaSkFARTj` | `17e70f2c0b19f4f0b5bed1a4b6091ffe752c3b66d5ffc06d3aab559d26fea130` |
+    | `T4.json` | `req_011Ci2An53v8U5TLENvEuvmi` | `5bd7dbd89382077595a1eda0f6ce65758c700e539e43eae6829d496c834b26d4` |
+    | `T5.json` | `req_011Ci2AnaEbGJBG9FSY3t3To` | `3d478a24f010ec495363d67436a24acc8bc1e566cd2ce8c63c7aa72243f53797` |
+    | `T6.json` | `req_011Ci2Anv8vRdt3qafcZqeiF` | `4c2861329d870e3f388cfe9e21b363aa61a756b62569a62fd95e4a3115dcea02` |
+
+  - Demosvarene er de samme svarene som er vurdert i `eval/resultattabell-E1.md` og `eval/resultattabell-E1-tillegg.md`, med de svakhetene som er beskrevet der.

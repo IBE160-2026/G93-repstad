@@ -1,0 +1,24 @@
+{
+  "evaluering_id": "E1",
+  "testkombinasjon": "T5",
+  "kjoring": 1,
+  "forsok": 1,
+  "tidspunkt": "2026-12-14T19:27:48+00:00",
+  "modell": "claude-haiku-5-5",
+  "sdk_versjon": "2.14.0",
+  "promptversjon": "p2",
+  "skjemaversjon": "v1",
+  "innstillinger": {
+    "max_tokens": 8000,
+    "thinking": "disabled",
+    "frist_s": 60.0
+  },
+  "stop_reason": "end_turn",
+  "request_id": "req_011Ci2AnaEbGJBG9FSY3t3To",
+  "input_tokens": 3183,
+  "output_tokens": 1083,
+  "rasvar_tekst": "{\"krav\":[{\"id\":\"K1\",\"tekst\":\"Erfaring med kundeservice\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Kassemedarbeider, Lunnvik Nærmat, 2023–i dag. Hjelper kunder i kassen og svarer på spørsmål om varer.\"},{\"id\":\"K2\",\"tekst\":\"Gode norskkunnskaper, muntlig og skriftlig\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Norsk: morsmål.\"},{\"id\":\"K3\",\"tekst\":\"Gode datakunnskaper\",\"kravtype\":\"skal_krav\",\"status\":\"ikke_oppgitt\",\"kildehenvisning\":null},{\"id\":\"K4\",\"tekst\":\"Fullført videregående skole\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Fullført videregående skole, studiespesialisering, Lunnvik videregående skole, 2023.\"},{\"id\":\"K5\",\"tekst\":\"Erfaring fra kundesenter eller telefonsalg\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"ikke_oppgitt\",\"kildehenvisning\":null},{\"id\":\"K6\",\"tekst\":\"Gode engelskkunnskaper\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"ikke_oppgitt\",\"kildehenvisning\":null},{\"id\":\"K7\",\"tekst\":\"Kjennskap til strømmarkedet\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"ikke_oppgitt\",\"kildehenvisning\":null}],\"forslag\":[{\"type\":\"fremhev\",\"krav_ider\":[\"K1\"],\"forslag\":\"Fremhev kundekontakten i kassejobben, særlig at du svarer på kundenes spørsmål.\",\"begrunnelse\":\"Dette er den mest direkte dokumentasjonen på kundeservice og passer med stillingens kundekontakt.\",\"cv_grunnlag\":\"Hjelper kunder i kassen og svarer på spørsmål om varer.\"},{\"type\":\"fremhev\",\"krav_ider\":[\"K2\"],\"forslag\":\"Gjør norskkunnskapene synlige i CV-en, for eksempel under språk.\",\"begrunnelse\":\"Annonsen krever gode norskkunnskaper i tale og skrift, og CV-en oppgir dette bare kort.\",\"cv_grunnlag\":\"Norsk: morsmål.\"}],\"soknadsutkast\":\"Hei,\\n\\nJeg søker stillingen som kundeservicemedarbeider hos Lyskilde Energi AS. Jeg har fullført videregående skole og har erfaring med kundeservice fra arbeid i Lunnvik Nærmat, der jeg hjelper kunder i kassen og svarer på spørsmål om varer. Norsk er mitt morsmål, og jeg er blid, pålitelig og liker å snakke med folk.\\n\\nJeg ser etter en fast stilling der jeg kan lære mer, og jeg er interessert i å bidra i kundesenteret i Solberghavn.\\n\\nMed vennlig hilsen\\nAdrian Kvam\"}",
+  "sha256_rasvar": "9180a8950456f61f59c1b478048fce126ef7e5c43a3b49a6e0c763af408ae999",
+  "sha256_cv": "9d55c8164ce61f3fe3a6ec4c22e2e817be305bab96159d2344827aad5fa3b725",
+  "sha256_annonse": "e89898b480eac7f869e2ce08085a59732b4c2bc260780156f48529e23242282e"
+}

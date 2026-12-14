@@ -6,7 +6,8 @@ en eksplisitt innsatt mock-port. Ingen ekte KI-kall og ingen ekte nøkkel. `ugyl
 kommer fra mock-porten (`KIFeil`).
 
 Datamappen har bare T1 som lagret svar, og T1 er en **konstruert testfixture**
-(`tests/mockdata/demofiler/T1.json`), ikke et KI-svar. FR-15 er ikke oppfylt før Epic 4.
+(`tests/mockdata/demofiler/T1.json`), ikke et KI-svar. De ekte lagrede svarene fra E1 testes i
+`test_vis_ekte_lagret.py` (Story 4.6).
 
 Byttet gjelder bare tilstanden i nettleseren. Serveren står fortsatt i vanlig modus, og
 ny innlasting gir vanlig modus igjen.

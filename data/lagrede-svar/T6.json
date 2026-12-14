@@ -1,0 +1,24 @@
+{
+  "evaluering_id": "E1",
+  "testkombinasjon": "T6",
+  "kjoring": 1,
+  "forsok": 1,
+  "tidspunkt": "2026-12-14T19:27:54+00:00",
+  "modell": "claude-haiku-5-5",
+  "sdk_versjon": "2.14.0",
+  "promptversjon": "p2",
+  "skjemaversjon": "v1",
+  "innstillinger": {
+    "max_tokens": 8000,
+    "thinking": "disabled",
+    "frist_s": 60.0
+  },
+  "stop_reason": "end_turn",
+  "request_id": "req_011Ci2Anv8vRdt3qafcZqeiF",
+  "input_tokens": 3619,
+  "output_tokens": 1538,
+  "rasvar_tekst": "{\"krav\":[{\"id\":\"K1\",\"tekst\":\"Fagbrev eller grad innen IT\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Fagbrev i IT-utviklerfaget, 2024.\"},{\"id\":\"K2\",\"tekst\":\"Minst to års erfaring med IT-brukerstøtte\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"IT-konsulent, brukerstøtte – Brattvoll IT-service AS, 2024–i dag\"},{\"id\":\"K3\",\"tekst\":\"Erfaring med Windows og Microsoft 365\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Feilsøker Windows 11 og Microsoft 365, blant annet Outlook, Teams og OneDrive.\"},{\"id\":\"K4\",\"tekst\":\"Flytende engelsk, skriftlig og muntlig\",\"kravtype\":\"skal_krav\",\"status\":\"dekket\",\"kildehenvisning\":\"Engelsk: flytende muntlig og skriftlig.\"},{\"id\":\"K5\",\"tekst\":\"Erfaring med Active Directory eller Entra ID\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"dekket\",\"kildehenvisning\":\"Oppretter og vedlikeholder brukerkontoer og grupper i Active Directory og Entra ID.\"},{\"id\":\"K6\",\"tekst\":\"ITIL Foundation-sertifisering\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"ikke_oppgitt\",\"kildehenvisning\":null},{\"id\":\"K7\",\"tekst\":\"Erfaring med macOS\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"ikke_oppgitt\",\"kildehenvisning\":null},{\"id\":\"K8\",\"tekst\":\"Kunnskap om et skandinavisk språk\",\"kravtype\":\"onsket_kvalifikasjon\",\"status\":\"dekket\",\"kildehenvisning\":\"Norsk: morsmål.\"}],\"forslag\":[{\"type\":\"fremhev\",\"krav_ider\":[\"K1\",\"K2\"],\"forslag\":\"Fremhev fagbrevet og de rundt 40 kundebedriftene i brukerstøtten øverst i CV-en.\",\"begrunnelse\":\"Dette er skal-krav i annonsen, og de er direkte dokumentert i CV-teksten.\",\"cv_grunnlag\":\"Gir førstelinje- og andrelinjestøtte til om lag 40 kundebedrifter på telefon, e-post og i saksbehandlingssystemet.\"},{\"type\":\"fremhev\",\"krav_ider\":[\"K3\",\"K4\"],\"forslag\":\"Vis tydelig at engelsk er et arbeidsspråk, og knytt Microsoft 365-erfaringen til support av ansatte.\",\"begrunnelse\":\"Annonsen er på engelsk og krever flytende engelsk; Microsoft 365 er et eksplisitt krav.\",\"cv_grunnlag\":\"Engelsk: flytende muntlig og skriftlig.\"},{\"type\":\"flytt\",\"krav_ider\":[\"K5\"],\"forslag\":\"Løft frem erfaringen med brukerkontoer i Active Directory og Entra ID fra arbeidserfaringen.\",\"begrunnelse\":\"Dette er en ønsket kvalifikasjon som er godt dokumentert i CV-en, men som er gjemt i en punktliste.\",\"cv_grunnlag\":\"Oppretter og vedlikeholder brukerkontoer og grupper i Active Directory og Entra ID.\"}],\"soknadsutkast\":\"Med dette søker jeg stillingen som Service Desk Analyst hos Kystlink Shipping AS. Jeg har fagbrev i IT-utviklerfaget og jobber i dag som IT-konsulent i brukerstøtte, hvor jeg gir førstelinje- og andrelinjestøtte til om lag 40 kundebedrifter på telefon, e-post og i saksbehandlingssystemet. Jeg klargjør og leverer PC-er og mobiltelefoner til nye ansatte, og oppretter og vedlikeholder brukerkontoer i Active Directory og Entra ID. Jeg feilsøker Windows 11 og Microsoft 365, blant annet Outlook, Teams og OneDrive. Jeg har flytende muntlig og skriftlig engelsk og ser frem til å bidra i et internasjonalt IT-team. Med vennlig hilsen Mathias Lien Haugsrud\"}",
+  "sha256_rasvar": "c03af21d88c426853c3fa32df3eb6dd1504d1c35a5da23efbf5de3cafe14b727",
+  "sha256_cv": "b6dc459b3ff3fb18855dce6287deb8643e002b22c5ab3a9150efb89fbe0549a9",
+  "sha256_annonse": "e351bb754a00d0e9274c9118a12069ec9dc33fc4e647f5b0d5234839fd53684b"
+}

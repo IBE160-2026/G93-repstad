@@ -6,7 +6,8 @@ mock-port som feiler testen hvis den kalles. Ingen KI-kall og ingen nøkkel.
 
 Alle lagrede svar her er **konstruerte testfixtures** (`tests/mockdata/demofiler/T1.json`
 og varianter laget i `tmp_path`), ikke KI-svar. At visningen virker med dem, viser at
-demomodus fungerer teknisk; FR-15 er ikke oppfylt før Epic 4 har laget ekte lagrede svar.
+demomodus fungerer teknisk. De ekte lagrede svarene fra E1 testes i
+`test_vis_ekte_lagret.py` (Story 4.6).
 
 Datamappen: T1 er fixturen, T2 og T5 er konstruerte varianter, T3 er en tom plassholder
 (står som tilgjengelig, men består ikke kontrollen), og T4 og T6 er utilgjengelige.

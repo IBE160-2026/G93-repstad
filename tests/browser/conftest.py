@@ -122,8 +122,8 @@ def testserver(vanlig_datamappe):
 
 @pytest.fixture
 def demodatamappe() -> Path | None:
-    """Datamappen for `demoserver`. `None` gir repoets egne data, der ingen testkombinasjon
-    har lagret svar ennå. En testmodul kan overstyre fixturen (Story 3.3)."""
+    """Datamappen for `demoserver`. `None` gir repoets egne data, med de ekte
+    lagrede svarene fra E1 (Story 4.6). En testmodul kan overstyre fixturen (Story 3.3)."""
     return None
 
 

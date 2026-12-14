@@ -63,13 +63,13 @@ development_status:
   3-6-ugyldig-api-nøkkel-brukeren-velger-demomodus-selv: done
   epic-3-retrospective: optional
 
-  epic-4: in-progress
+  epic-4: done
   4-1-format-for-fasit-evalueringsskjema-og-resultattabell: done
   4-2-fasit-t1-t6-manuelt-arbeid-syvert: done
   4-3-evalueringsskript-med-forsøkslogg-og-budsjettkontroll: done
   4-4-klargjøring-for-formell-evaluering-med-separate-utviklingsek: done
   4-5-formell-evaluering-og-ærlig-resultattabell: done
-  4-6-ekte-lagrede-svar-til-demomodus: backlog
+  4-6-ekte-lagrede-svar-til-demomodus: done
   epic-4-retrospective: optional
 
   epic-5: backlog

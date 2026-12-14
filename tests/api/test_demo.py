@@ -57,9 +57,11 @@ def test_ingen_filstier_filnavn_eller_hasher_i_svaret(klient):
         assert forbudt not in tekst
 
 
-def test_uten_lagrede_svar_er_ingen_tilgjengelige(klient):
-    # Repoet har ingen demofiler før Epic 4 (beslutningspunkt 2).
-    liste = klient.get("/api/demo").json()["testkombinasjoner"]
+def test_uten_lagrede_svar_er_ingen_tilgjengelige(lag_klient, tmp_path: Path):
+    # En datamappe uten demofiler (beslutningspunkt 2). Repoets egne, ekte demofiler fra E1
+    # testes i `test_demo_ekte.py` (Story 4.6).
+    datamappe = lag_datamappe(tmp_path)
+    liste = lag_klient(datamappe=datamappe).get("/api/demo").json()["testkombinasjoner"]
     assert [k["tilgjengelig"] for k in liste] == [False] * 6
 
 
