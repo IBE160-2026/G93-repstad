@@ -259,3 +259,13 @@ Står igjen:
 - **Story 4.3–4.4:** evalueringsskriptet må selv kontrollere `eval/fasit-laas.json` og avvise formelle kjøringer ved manglende eller ugyldig lås, som en hard feil og ikke en skip. Låsetesten i `tests/unit/test_fasitlaas.py` feiler fra steg 5 i Story 4.2 når låsefila mangler. Den er likevel ikke en sperre i selve kjøringen.
 - **Story 4.3:** utvidelser av låsens regelfiler, for eksempel et nytt vurderingsskript i `eval/`, må godkjennes av Syvert og dokumenteres før første formelle kjøring.
 - **Story 4.5:** med reserveplanen (én kjøring) rapporteres «Variasjon mellom kjøringene» som «ikke vurderbar (én kjøring)».
+
+## Fra Story 4.3 (steg 3, 2026-12-14)
+
+- **Story 4.4, før første ekte kall:** kontroller prisene i `eval/budsjett.py` (USD 0,10 og 0,50 per million tokens, fra arkitekturen) mot Anthropics gjeldende prisliste for `claude-haiku-5-5`. Prisene er merket «ikke verifisert». En endring krever Syverts godkjenning.
+- **Story 4.4:** foreslå at `eval/kjor_evaluering.py`, `eval/forsokslogg.py`, `eval/budsjett.py` og `eval/laaskontroll.py` legges inn under `regler` i `eval/fasit-laas.json` før første formelle kjøring. Det krever Syverts godkjenning og en synlig oppdatering av låsefila og av `REGLER` i låsetesten og låsekontrollen.
+- **Anslaget for verste tilfelle er ikke en garantert øvre grense.** Input-tokens anslås som antall tegn i systemprompt, brukerprompt og svarskjema. Ukjent tokenforbruk registreres som kostnaden i verste tilfelle, aldri som 0.
+- **Avbrutte forsøk:** et forsøk som bare har posten `fase: "startet"` (skriptet stoppet midt i kallet), regnes som brukt, med kostnaden i verste tilfelle. Det teller mot grensen på tre forsøk og gir et nytt forsøk ved gjenopptakelse.
+- **Budsjettgulv ved ny evaluering:** budsjettgrunnlaget er det høyeste av oppgitt `startforbruk` og det loggen allerede viser (tidligere grunnlag pluss registrerte kostnader), slik at budsjettet aldri nullstilles.
+- **D3 (fullstendighet mot råsvaret)** er flyttet til Story 4.5, der skjemaene kontrolleres mot loggen.
+- **Plattform:** låsen mot samtidige kjøringer bruker `fcntl.flock`, som bare finnes på Unix (macOS og Linux). Windows-støtte for evalueringsskriptet er ikke verifisert og implementeres ikke i 4.3.
