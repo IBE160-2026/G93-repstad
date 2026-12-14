@@ -9,17 +9,20 @@ Verste tilfelle før hvert forsøk er et **anslag, ikke en garantert øvre grens
 tegn i hele forespørselen (systemprompt, brukerprompt og svarskjema) regnes som
 input-tokens, og `max_tokens` som output-tokens.
 
-PRISENE ER IKKE VERIFISERT. De er hentet fra arkitekturen (ARCHITECTURE-SPINE,
-«Kostnad og budsjett») og skal kontrolleres mot Anthropics gjeldende prisliste for
-modellen før første ekte kall (Story 4.4). Endring krever Syverts godkjenning.
+Prisene er verifisert 2026-12-14 (Story 4.4) mot Anthropics offisielle prisside,
+https://platform.claude.com/docs/en/about-claude/pricing: Claude Haiku 5.5
+(`claude-haiku-5-5`) koster USD 0,10 per million input-tokens og USD 0,50 per million
+output-tokens for prompter opptil 100 000 tokens (over det: 0,50 og 2,50). Prompten i
+evalueringen er langt under grensen. Gjelder Claude API med global ruting (ingen
+`inference_geo`); avgifter og valutakurs er ikke med. Endring krever Syverts godkjenning.
 """
 
 import math
 
 BUDSJETT_KR = 200.0
 KURS_KR_PER_USD = 12.0  # Budsjettantakelse fra arkitekturen, ikke en bekreftet kurs.
-PRIS_INPUT_USD_PER_MTOK = 0.10  # Ikke verifisert (Story 4.4).
-PRIS_OUTPUT_USD_PER_MTOK = 0.50  # Ikke verifisert (Story 4.4).
+PRIS_INPUT_USD_PER_MTOK = 0.10  # Verifisert 2026-12-14 (prompt ≤ 100 000 tokens).
+PRIS_OUTPUT_USD_PER_MTOK = 0.50  # Verifisert 2026-12-14 (prompt ≤ 100 000 tokens).
 
 
 def kostnad_kr(input_tokens: int, output_tokens: int) -> float:

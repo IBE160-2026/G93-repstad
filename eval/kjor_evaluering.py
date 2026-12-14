@@ -24,6 +24,7 @@ import hashlib
 import json
 import os
 import sys
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from importlib import metadata
@@ -48,6 +49,7 @@ from app.ki import prompts  # noqa: E402
 from app.ki.anthropic_kilde import FRIST_S, leverandorskjema  # noqa: E402
 
 LOGGFIL = "eval/logg/forsok.jsonl"
+UTVIKLINGSLOGG = "eval/logg/utvikling.jsonl"
 INNSTILLINGER = {
     "max_tokens": prompts.MAX_TOKENS,
     "thinking": prompts.THINKING["type"],
@@ -90,9 +92,9 @@ def les_testkombinasjoner(rot: Path) -> list[Testkombinasjon]:
     return [Testkombinasjon(r["id"], r["cv_fil"], r["annonse_fil"]) for r in rader]
 
 
-def les_tekst(rot: Path, filnavn: str) -> tuple[str, str]:
+def les_tekst(rot: Path, filnavn: str, mappe: str = "testdata") -> tuple[str, str]:
     """Teksten uendret (UTF-8, ingen linjeskiftoversettelse) og SHA-256 av bytene."""
-    data = (rot / "data" / "testdata" / filnavn).read_bytes()
+    data = (rot / "data" / mappe / filnavn).read_bytes()
     return data.decode("utf-8", errors="strict"), _sha(data)
 
 
@@ -173,17 +175,26 @@ async def kjor(
     feil = laaskontroll.kontroller_laas(rot)
     if feil:
         raise Evalueringsfeil("Låsekontrollen feilet: " + "; ".join(feil))
-    # Bare én kjøring om gangen: en eksklusiv flock på `eval/` hindrer at to samtidige
-    # kjøringer leser samme logg og sammen går forbi budsjettet eller forsøksgrensen.
-    # Låsen slippes automatisk hvis prosessen stopper. Ingen fil opprettes.
-    # `fcntl` finnes bare på Unix (macOS og Linux); Windows-støtte er ikke verifisert.
+    with eneste_kjoring(rot):
+        return await _kjor(port, rot, startforbruk, planlagte, begrunnelse_kjoringer, ny_evaluering)
+
+
+@contextmanager
+def eneste_kjoring(rot: Path):
+    """Bare én kjøring om gangen, formell eller utvikling (Story 4.3–4.4).
+
+    En eksklusiv flock på `eval/` hindrer at to samtidige kjøringer leser loggene og sammen
+    går forbi budsjettet eller forsøksgrensen. Låsen slippes automatisk hvis prosessen
+    stopper. Ingen fil opprettes. `fcntl` finnes bare på Unix: evalueringsskriptene krever
+    foreløpig macOS eller Linux, og Windows støttes ikke.
+    """
     mappe = os.open(rot / "eval", os.O_RDONLY)
     try:
         try:
             fcntl.flock(mappe, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise Evalueringsfeil("En annen evaluering kjører allerede.") from None
-        return await _kjor(port, rot, startforbruk, planlagte, begrunnelse_kjoringer, ny_evaluering)
+        yield
     finally:
         os.close(mappe)
 
@@ -255,7 +266,10 @@ async def _kjor(
             oppgitt = budsjett.gyldig_startforbruk(startforbruk)
         except ValueError as feil_:
             raise Evalueringsfeil(str(feil_)) from None
-        grunnlag = max(oppgitt, fl.budsjettgulv(poster))
+        # Kumulativt budsjett: det høyeste (aldri summen) av konsollens tall og det loggene
+        # viser, også utviklingsloggen (Story 4.4). Ingen dobbelttelling, ingen tapte kostnader.
+        utvikling = fl.Forsokslogg(rot / UTVIKLINGSLOGG, formell=False).les()
+        grunnlag = max(oppgitt, fl.budsjettgulv(poster), fl.budsjettgulv(utvikling))
         manglende_stopp = None
         eid = fl.neste_evaluering_id(poster)
         skriv(

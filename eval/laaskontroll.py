@@ -13,7 +13,17 @@ from datetime import date
 from pathlib import Path
 
 LAASEFIL = "eval/fasit-laas.json"
-REGLER = ("eval/FORMAT.md", "eval/formater.py", "eval/beregning.py")
+REGLER = (
+    "eval/FORMAT.md",
+    "eval/formater.py",
+    "eval/beregning.py",
+    # Utvidet i Story 4.4 (godkjent av Syvert 2026-12-14): evalueringsskriptene.
+    "eval/kjor_evaluering.py",
+    "eval/forsokslogg.py",
+    "eval/budsjett.py",
+    "eval/laaskontroll.py",
+    "eval/kjor_utvikling.py",
+)
 SEKSJONER = {"laast", "fasit", "testdata", "regler"}
 _LOKALE_FILER = re.compile(r"^(\.DS_Store|.*\.swp|.*~)$")
 _SHA = re.compile(r"[0-9a-f]{64}")

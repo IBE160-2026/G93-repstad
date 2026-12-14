@@ -3,7 +3,9 @@
 `eval/fasit-laas.json` registrerer SHA-256 over bytene i
 - fasiten (`data/fasit/T1.json`–`T6.json`)
 - testdataene (alle filer i `data/testdata/`)
-- reglene (`eval/FORMAT.md`, `eval/formater.py` og `eval/beregning.py`)
+- reglene (`eval/FORMAT.md`, `eval/formater.py` og `eval/beregning.py`), og fra Story 4.4
+  evalueringsskriptene (`kjor_evaluering.py`, `forsokslogg.py`, `budsjett.py`,
+  `laaskontroll.py` og `kjor_utvikling.py` i `eval/`)
 
 Låsefila lages i steg 5 i Story 4.2, etter Syverts godkjenning. Hashene regnes ut med
 `hashlib` direkte, slik at kontrollen ikke avhenger av `eval/formater.py`, som selv er låst.
@@ -26,7 +28,17 @@ PROSJEKTROT = Path(__file__).resolve().parents[2]
 LAAS = PROSJEKTROT / "eval" / "fasit-laas.json"
 FASIT = PROSJEKTROT / "data" / "fasit"
 TESTDATA = PROSJEKTROT / "data" / "testdata"
-REGLER = ("eval/FORMAT.md", "eval/formater.py", "eval/beregning.py")
+REGLER = (
+    "eval/FORMAT.md",
+    "eval/formater.py",
+    "eval/beregning.py",
+    # Utvidet i Story 4.4 (godkjent av Syvert 2026-12-14): evalueringsskriptene.
+    "eval/kjor_evaluering.py",
+    "eval/forsokslogg.py",
+    "eval/budsjett.py",
+    "eval/laaskontroll.py",
+    "eval/kjor_utvikling.py",
+)
 SEKSJONER = {"laast", "fasit", "testdata", "regler"}
 LOKALE_FILER = re.compile(r"^(\.DS_Store|.*\.swp|.*~)$")
 RETTING = "må legges fram for Syvert og dokumenteres før låsefila oppdateres (Story 4.2)"

@@ -25,6 +25,11 @@
   "regler": {
     "eval/FORMAT.md": "892f0c50fe70991acbfb6c88a1a32b593e4b9351f8e7d6065622da030328939e",
     "eval/formater.py": "fab1d3739fc91d485e9c94ab989c545055ddc92b3bb4715f7598b081bc99c7b7",
-    "eval/beregning.py": "75a5787863dc3ef7a828944a9455b3d30c49f8076eca9dc951788ea183496bd3"
+    "eval/beregning.py": "75a5787863dc3ef7a828944a9455b3d30c49f8076eca9dc951788ea183496bd3",
+    "eval/kjor_evaluering.py": "3e24d1cb3bff04e4e68f5ebcbce023ef478fc632af1aa171f510a118c4e020ab",
+    "eval/forsokslogg.py": "f9175fb4dd2483fdcba5a0f72c8fa8789f5ec8866a5f4ae408d3297e0d1dfc0c",
+    "eval/budsjett.py": "dd37d72d04e6653045435e5243bef497c182fdc66fa4d401c73de9097933bc9b",
+    "eval/laaskontroll.py": "06bb20712c26eae7b222548a8b7d86ed97d9207ee6dd8c53b5b2896c3cc34989",
+    "eval/kjor_utvikling.py": "6cd54c41777d7f4d3f752f66e46ae15563db7a4df714c22f72e003d14a425f6b"
   }
 }

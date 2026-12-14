@@ -44,8 +44,9 @@ _Kr = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 class _Post(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
-    evaluering_id: Annotated[str, Field(pattern=r"^E[1-9][0-9]*$")]
-    formell: Literal[True]
+    # E<n>: formell evaluering (formell: true). D<n>: utviklingsøkt (formell: false, Story 4.4).
+    evaluering_id: Annotated[str, Field(pattern=r"^[ED][1-9][0-9]*$")]
+    formell: bool
     tidspunkt: _Tekst
 
 
@@ -111,8 +112,9 @@ class Loggfeil(Exception):
 class Forsokslogg:
     """Logg som bare får nye linjer. Hver linje lagres på disk før neste steg."""
 
-    def __init__(self, sti: Path) -> None:
+    def __init__(self, sti: Path, formell: bool = True) -> None:
         self.sti = sti
+        self.formell = formell
 
     def les(self) -> list[Planpost | Startforbrukpost | Forsokpost | Stopppost]:
         if not self.sti.exists():
@@ -134,7 +136,7 @@ class Forsokslogg:
                 poster.append(_LOGGPOST.validate_json(linje))
             except ValueError as feil:
                 raise Loggfeil(f"{self.sti}, linje {nr}: ugyldig loggpost") from feil
-        kontroller_sammenheng(poster)
+        kontroller_sammenheng(poster, self.formell)
         return poster
 
     def skriv(self, post: Planpost | Startforbrukpost | Forsokpost | Stopppost) -> None:
@@ -146,35 +148,55 @@ class Forsokslogg:
             os.fsync(fil.fileno())
 
 
-def kontroller_sammenheng(poster: list) -> None:
+def kontroller_sammenheng(poster: list, formell: bool = True) -> None:
     """M3: loggen som helhet. Avvik gir `Loggfeil` (hard stopp), aldri en automatisk retting.
 
+    Formell logg (`E<n>`):
     - Planene er nummerert E1, E2, ... og hver annen post hører til den siste planen.
-    - Én `startforbruk` per evaluering, før første forsøk; ingen poster etter `stopp`.
     - Forsøket er innenfor planen (testkombinasjon og kjøring).
+    Utviklingslogg (`D<n>`, Story 4.4):
+    - Ingen `plan`. Hver `startforbruk` starter en ny økt D1, D2, ..., og andre poster hører
+      til den siste økten. Kjøringsnumrene per eksempel er sammenhengende på tvers av øktene.
+    Begge:
+    - Alle poster har riktig `formell`. Én `startforbruk` per evaluering eller økt, før
+      første forsøk; ingen poster etter `stopp`.
     - Per kjøring er forsøksnumrene sammenhengende fra 1, `startet` kommer før
       `fullfort`, og det finnes høyst én `startet` og én `fullfort` per forsøk.
     """
+    prefiks = "E" if formell else "D"
     aktiv: Planpost | None = None
-    antall_planer = 0
+    aktiv_id: str | None = None
+    antall = 0
     med_start: set[str] = set()
     stoppet: set[str] = set()
     faser: dict[tuple, set[str]] = {}
     siste_nr: dict[tuple, int] = {}
+    siste_kjoring: dict[str, int] = {}
     for nr, p in enumerate(poster, start=1):
 
         def feil(melding: str, nr: int = nr) -> Loggfeil:
             return Loggfeil(f"loggen, post {nr}: {melding}")
 
+        if p.formell is not formell:
+            raise feil(f"posten skal ha formell: {str(formell).lower()}")
         if isinstance(p, Planpost):
-            antall_planer += 1
-            if p.evaluering_id != f"E{antall_planer}":
+            if not formell:
+                raise feil("plan i utviklingsloggen")
+            antall += 1
+            if p.evaluering_id != f"E{antall}":
                 raise feil("uventet evaluering_id for planen")
-            aktiv = p
+            aktiv, aktiv_id = p, p.evaluering_id
             continue
-        if aktiv is None or p.evaluering_id != aktiv.evaluering_id:
-            raise feil("posten hører ikke til den aktive planen")
+        if not formell and isinstance(p, Startforbrukpost):
+            antall += 1
+            if p.evaluering_id != f"D{antall}":
+                raise feil("uventet evaluering_id for utviklingsøkten")
+            aktiv_id = p.evaluering_id
+        if aktiv_id is None or p.evaluering_id != aktiv_id:
+            raise feil("posten hører ikke til den aktive planen eller økten")
         eid = p.evaluering_id
+        if not eid.startswith(prefiks):
+            raise feil("feil type evaluering_id for loggen")
         if eid in stoppet:
             raise feil("post etter stopp")
         if isinstance(p, Startforbrukpost):
@@ -186,12 +208,16 @@ def kontroller_sammenheng(poster: list) -> None:
         else:
             if eid not in med_start:
                 raise feil("forsøk før startforbruk")
-            if (
+            if formell and (
                 p.testkombinasjon not in aktiv.testkombinasjoner
                 or p.kjoring > aktiv.planlagte_kjoringer
             ):
                 raise feil("forsøket er utenfor planen")
             kjoring = (eid, p.testkombinasjon, p.kjoring)
+            if not formell and kjoring not in siste_nr:
+                if p.kjoring != siste_kjoring.get(p.testkombinasjon, 0) + 1:
+                    raise feil("kjøringsnumrene for eksemplet er ikke sammenhengende")
+                siste_kjoring[p.testkombinasjon] = p.kjoring
             sett = faser.setdefault((*kjoring, p.forsok), set())
             if p.fase in sett:
                 raise feil(f"dobbel {p.fase}-post for samme forsøk")
@@ -282,10 +308,9 @@ def budsjettgulv(poster: list) -> float:
     Sikrer at budsjettet aldri nullstilles, selv om konsollen viser et for lavt tall.
     """
     gulv = 0.0
-    for plan in (p for p in poster if isinstance(p, Planpost)):
-        start = startforbruk(poster, plan.evaluering_id)
-        grunnlag = start.budsjettgrunnlag_kr if start else 0.0
-        gulv = max(gulv, grunnlag + sum(registrerte_kostnader(poster, plan.evaluering_id)))
+    for start in (p for p in poster if isinstance(p, Startforbrukpost)):
+        eid = start.evaluering_id
+        gulv = max(gulv, start.budsjettgrunnlag_kr + sum(registrerte_kostnader(poster, eid)))
     return gulv
 
 

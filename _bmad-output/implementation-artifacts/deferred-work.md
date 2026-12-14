@@ -269,3 +269,11 @@ Står igjen:
 - **Budsjettgulv ved ny evaluering:** budsjettgrunnlaget er det høyeste av oppgitt `startforbruk` og det loggen allerede viser (tidligere grunnlag pluss registrerte kostnader), slik at budsjettet aldri nullstilles.
 - **D3 (fullstendighet mot råsvaret)** er flyttet til Story 4.5, der skjemaene kontrolleres mot loggen.
 - **Plattform:** låsen mot samtidige kjøringer bruker `fcntl.flock`, som bare finnes på Unix (macOS og Linux). Windows-støtte for evalueringsskriptet er ikke verifisert og implementeres ikke i 4.3.
+
+## Fra Story 4.4 (steg 3, 2026-12-14)
+
+- **Plattform (presisert):** evalueringsskriptene (`eval/kjor_evaluering.py` og `eval/kjor_utvikling.py`) krever foreløpig Unix (macOS eller Linux) fordi de bruker `fcntl`. Windows støttes ikke, og Windows-støtte implementeres ikke i Story 4.4.
+- **Prisene er verifisert** 2026-12-14 mot https://platform.claude.com/docs/en/about-claude/pricing. Punktet fra 4.3 om at prisene må kontrolleres, er løst. Kilden er ført i `eval/budsjett.py` og `eval/evalueringsbeslutninger.md`.
+- **Utviklingskall er bare tillatt før første formelle evaluering.** Da inngår alle utviklingskostnader i budsjettgrunnlaget for den formelle evalueringen, uten dobbelttelling.
+- **Utvidelse av fasitlåsen:** den konkrete endringen legges fram etter utviklingskallene og gjøres bare med Syverts godkjenning. De 21 opprinnelige låste filene står urørt.
+- **D3 (fullstendighet mot råsvaret)** er fortsatt åpent for Story 4.5.
