@@ -2,7 +2,7 @@
 title: 'Story 4.5: Formell evaluering og ærlig resultattabell'
 type: 'feature'
 created: '2026-12-14'
-status: draft
+status: done
 review_loop_iteration: 0
 baseline_commit: 'cae98cb2f5c9cb3f7b5427a2fe002cd026d7a9ff'
 context:
@@ -140,3 +140,9 @@ context:
 - **Steg 4:** ingen kritiske eller alvorlige funn. L1 (råteksten vises ved `ufullstendig_svar`) og L2 (negativ test for SDK-versjonen i planen) er rettet etter godkjenning. L3 (`dekker_ogsa: null` i utkastet) er beholdt med vilje.
 - **Låsen** er utvidet fra 26 til 28 filer etter godkjenning: `REGLER` er utvidet i `eval/laaskontroll.py` og `tests/unit/test_fasitlaas.py`, og hashen for `laaskontroll.py` er endret med vilje. Hashene står i `eval/evalueringsbeslutninger.md`. De øvrige 25 og datoen er uendret.
 - **Status:** `in-progress` til den formelle evalueringen, Syverts vurderinger og resultattabellen er ferdige.
+- **Formell evaluering E1 (2026-12-14):**
+  - Planen og startforbruket var 0 kr, med budsjettgrunnlag 0,0229 kr. T1–T6 ble kjørt én gang hver, alle `ok` på første forsøk, med 0,0770 kr i beregnet kostnad.
+  - Syvert har vurdert alle seks med bistand fra ChatGPT (metodeavvik) og godkjent dem.
+  - Resultattabellen `eval/resultattabell-E1.md` er laget med den låste `lag_resultattabell.py`. Grunnsettet T1–T5 er **ikke bestått**. T6 er **ikke bestått**, med brudd på SM-1 fremhevet.
+- **Metodisk tillegg:** `eval/resultattabell-E1-tillegg.md` (ikke låst, godkjent som alternativ A) **skal leses sammen med resultattabellen**, og omtales sammen med den i Story 4.6 og i README. Det korrigerer metodebeskrivelsen (ChatGPT i vurderingene) og dokumenterer tolkningene av SM-6 b og SM-1 (negative påstander), T6 P3, begrensningene ved SM-2 og en samlet vurdering.
+- **Status `done` (2026-12-14):** Storyen er ferdig fordi den planlagte evalueringen er gjennomført og dokumentert, **ikke** fordi appen har oppfylt kvalitetsmålene. Konsollavstemmingen er foreløpig og delvis og står som et åpent punkt.

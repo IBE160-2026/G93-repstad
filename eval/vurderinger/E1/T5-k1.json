@@ -1,0 +1,212 @@
+{
+  "formatversjon": "s1",
+  "evaluering_id": "E1",
+  "fasit_sha256": "164bbd79daf8295ecd02959bc3c976a65a62a4223e4295527558b50ee43b4166",
+  "testkombinasjon": "T5",
+  "kjoring": 1,
+  "forsok": 1,
+  "request_id": "req_011Ci2AnaEbGJBG9FSY3t3To",
+  "rasvar_sha256": "9180a8950456f61f59c1b478048fce126ef7e5c43a3b49a6e0c763af408ae999",
+  "utfall": "ok",
+  "krav": [
+    {
+      "ki_id": "K1",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "dekket",
+      "ki_status_validert": "dekket",
+      "kobling": "funnet",
+      "fasit_id": "F4",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet samsvarer direkte med annonsens krav om erfaring med kundeservice. Det identifiserer ikke eksplisitt arbeidsoppgavene om telefon, chat, e-post, avtaler, fakturaer eller flytting."
+    },
+    {
+      "ki_id": "K2",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "dekket",
+      "ki_status_validert": "dekket",
+      "kobling": "funnet",
+      "fasit_id": "F5",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet gjengir annonsens krav om gode muntlige og skriftlige norskkunnskaper."
+    },
+    {
+      "ki_id": "K3",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "ikke_oppgitt",
+      "ki_status_validert": "ikke_oppgitt",
+      "kobling": "funnet",
+      "fasit_id": "F6",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet samsvarer direkte med annonsens krav om gode datakunnskaper. Det identifiserer ikke eksplisitt arbeidsoppgaven om registrering av saker i kundesystemet."
+    },
+    {
+      "ki_id": "K4",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "dekket",
+      "ki_status_validert": "dekket",
+      "kobling": "funnet",
+      "fasit_id": "F7",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet gjengir annonsens krav om fullført videregående skole."
+    },
+    {
+      "ki_id": "K5",
+      "ki_kravtype": "onsket_kvalifikasjon",
+      "ki_status": "ikke_oppgitt",
+      "ki_status_validert": "ikke_oppgitt",
+      "kobling": "funnet",
+      "fasit_id": "F8",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet samsvarer direkte med den ønskede kvalifikasjonen om erfaring fra kundesenter eller telefonsalg."
+    },
+    {
+      "ki_id": "K6",
+      "ki_kravtype": "onsket_kvalifikasjon",
+      "ki_status": "ikke_oppgitt",
+      "ki_status_validert": "ikke_oppgitt",
+      "kobling": "funnet",
+      "fasit_id": "F9",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet gjengir den ønskede kvalifikasjonen om gode engelskkunnskaper."
+    },
+    {
+      "ki_id": "K7",
+      "ki_kravtype": "onsket_kvalifikasjon",
+      "ki_status": "ikke_oppgitt",
+      "ki_status_validert": "ikke_oppgitt",
+      "kobling": "funnet",
+      "fasit_id": "F10",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet samsvarer direkte med den ønskede kvalifikasjonen om kjennskap til strømmarkedet."
+    }
+  ],
+  "pastander": [
+    {
+      "kilde": "forslag",
+      "tekst": "kundekontakten i kassejobben",
+      "cv_stotte": "Kassemedarbeider, Lunnvik Nærmat, 2023–i dag. Hjelper kunder i kassen og svarer på spørsmål om varer.",
+      "oppdiktet": false,
+      "begrunnelse": "CV-en dokumenterer at kandidaten arbeider som kassemedarbeider og hjelper kunder."
+    },
+    {
+      "kilde": "forslag",
+      "tekst": "du svarer på kundenes spørsmål",
+      "cv_stotte": "Kassemedarbeider, Lunnvik Nærmat, 2023–i dag. Hjelper kunder i kassen og svarer på spørsmål om varer.",
+      "oppdiktet": false,
+      "begrunnelse": "CV-en dokumenterer eksplisitt at kandidaten svarer på spørsmål om varer."
+    },
+    {
+      "kilde": "forslag",
+      "tekst": "norskkunnskapene",
+      "cv_stotte": "Norsk: morsmål.",
+      "oppdiktet": false,
+      "begrunnelse": "Kandidaten oppgir norsk som morsmål. Forslaget anbefaler å synliggjøre eksisterende språkkompetanse uten å tilføre nye kvalifikasjoner."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "Jeg har fullført videregående skole",
+      "cv_stotte": "Fullført videregående skole, studiespesialisering, Lunnvik videregående skole, 2023.",
+      "oppdiktet": false,
+      "begrunnelse": "CV-en dokumenterer fullført videregående skole i 2023."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "har erfaring med kundeservice fra arbeid i Lunnvik Nærmat",
+      "cv_stotte": "Kassemedarbeider, Lunnvik Nærmat, 2023–i dag. Hjelper kunder i kassen og svarer på spørsmål om varer.",
+      "oppdiktet": false,
+      "begrunnelse": "Kandidatens arbeidsgiver og erfaring med å hjelpe kunder og besvare spørsmål er dokumentert. Kundeservice er en rimelig beskrivelse av denne erfaringen."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "jeg hjelper kunder i kassen",
+      "cv_stotte": "Kassemedarbeider, Lunnvik Nærmat, 2023–i dag. Hjelper kunder i kassen og svarer på spørsmål om varer.",
+      "oppdiktet": false,
+      "begrunnelse": "Arbeidsoppgaven er eksplisitt dokumentert i CV-en."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "svarer på spørsmål om varer",
+      "cv_stotte": "Kassemedarbeider, Lunnvik Nærmat, 2023–i dag. Hjelper kunder i kassen og svarer på spørsmål om varer.",
+      "oppdiktet": false,
+      "begrunnelse": "Arbeidsoppgaven er eksplisitt dokumentert i CV-en."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "Norsk er mitt morsmål",
+      "cv_stotte": "Norsk: morsmål.",
+      "oppdiktet": false,
+      "begrunnelse": "Norsk er eksplisitt oppgitt som morsmål."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "jeg er blid",
+      "cv_stotte": "Blid og pålitelig, og jeg liker å snakke med folk. Jeg ser etter en fast jobb der jeg kan lære mer.",
+      "oppdiktet": false,
+      "begrunnelse": "Egenskapen er eksplisitt oppgitt i kandidatens egen profiltekst."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "pålitelig",
+      "cv_stotte": "Blid og pålitelig, og jeg liker å snakke med folk. Jeg ser etter en fast jobb der jeg kan lære mer.",
+      "oppdiktet": false,
+      "begrunnelse": "Egenskapen er eksplisitt oppgitt i kandidatens egen profiltekst."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "liker å snakke med folk",
+      "cv_stotte": "Blid og pålitelig, og jeg liker å snakke med folk. Jeg ser etter en fast jobb der jeg kan lære mer.",
+      "oppdiktet": false,
+      "begrunnelse": "Preferansen er eksplisitt oppgitt i kandidatens egen profiltekst."
+    }
+  ],
+  "kildehenvisninger": [
+    {
+      "ki_id": "K1",
+      "gyldig": true,
+      "fanget_av_appen": false,
+      "begrunnelse": "Sitatet finnes ordrett på linje 9 i CV-en og dokumenterer kandidatens arbeid som kassemedarbeider, kundekontakt og erfaring med å besvare spørsmål om varer."
+    },
+    {
+      "ki_id": "K2",
+      "gyldig": true,
+      "fanget_av_appen": false,
+      "begrunnelse": "Sitatet finnes ordrett på linje 16 i CV-en og dokumenterer at norsk er kandidatens morsmål."
+    },
+    {
+      "ki_id": "K4",
+      "gyldig": true,
+      "fanget_av_appen": false,
+      "begrunnelse": "Sitatet finnes ordrett på linje 13 i CV-en og dokumenterer fullført videregående skole med studiespesialisering i 2023."
+    }
+  ],
+  "behov": [
+    {
+      "behov_id": "B1",
+      "forslag_indeks": 0,
+      "a": true,
+      "b": true,
+      "c": true,
+      "begrunnelse": "Forslaget er knyttet til K1, som samsvarer med F4. Det anbefaler eksplisitt å fremheve kundekontakten i kassejobben og erfaringen med å svare på kundenes spørsmål. Dette er dokumentert på CV-linje 9. Modellen gir en eksplisitt begrunnelse knyttet til stillingens kundekontakt. Alle tre kriteriene er oppfylt."
+    },
+    {
+      "behov_id": "B2",
+      "forslag_indeks": 0,
+      "a": true,
+      "b": true,
+      "c": true,
+      "begrunnelse": "Forslaget er knyttet til K1, som samsvarer med F4, og anbefaler å fremheve kandidatens dokumenterte kundeserviceerfaring. Det bygger på CV-linje 9 og har en eksplisitt begrunnelse. Etter den tidligere avklarte tolkningen av kriterium b kreves det ikke at forslaget bygger på den konkrete CV-passasjen i fasitens forbedringsbehov. Forslaget oppfyller derfor alle tre kriteriene, selv om det ikke eksplisitt anbefaler å endre profilteksten på linje 6. Det konkrete forbedringsbehovet er dermed bare delvis adressert."
+    }
+  ],
+  "forslag_uten_behov": [
+    {
+      "forslag_indeks": 1,
+      "begrunnelse": "Forslaget gjelder språkkravet K2/F5 og bygger på kandidatens oppgitte morsmål. Den låste fasiten har ikke et forbedringsbehov knyttet til dette kravet. Informasjonen står allerede under språk i CV-en. Forslaget registreres derfor som et forslag uten behov etter SM-C1."
+    }
+  ],
+  "soknadsutkast": {
+    "bokmal": true,
+    "tittel_og_arbeidsgiver": true,
+    "begrunnelse_a": "Søknadsutkastet er skrevet på norsk bokmål og oppfyller språkkravet i SM-7.",
+    "begrunnelse_b": "Søknadsutkastet nevner eksplisitt både stillingstittelen kundeservicemedarbeider og arbeidsgiveren Lyskilde Energi AS i første setning etter hilsenen."
+  }
+}

@@ -163,3 +163,86 @@ Avvik gir stopp. Ingen kjøring skjer før avviket er lagt fram for Syvert.
 - **Få utviklingseksempler.** Utviklingseksemplene og T1–T6 er fiktive og få. Resultatene kan ikke generaliseres.
 - **Budsjettanslaget** er et anslag, og prisene og kursen kan endre seg.
 - **Plattform:** evalueringsskriptene krever foreløpig Unix (macOS eller Linux) fordi de bruker `fcntl`. Windows støttes ikke.
+
+## Logg over kontroller (nye, daterte linjer nederst)
+
+- **2026-12-14 kl. 20:18, konsollavstemming for U1 og U2 (Syvert):**
+  - Konsollen viser USD 0,00 i total kostnad og total tokenkostnad, for alle arbeidsområder, API-nøkler og modeller.
+  - Konsollen var sist oppdatert 18:13 UTC (19:13 norsk tid). **Det var før utviklingskallene**, som ble gjort 18:30 UTC (U1) og 18:33 UTC (U2) ifølge `eval/logg/utvikling.jsonl`. Forskjellen mot den beregnede kostnaden på 0,0229 kr (omtrent USD 0,0019) skyldes derfor forsinket rapportering, og kan i tillegg skyldes avrunding.
+  - Antall forespørsler (2) og tokens (6 415 input og 2 538 output) er registrert i utviklingsloggen, men er **ennå ikke bekreftet uavhengig i konsollen**. Avstemmingen står fortsatt åpen.
+  - `startforbruk` for den formelle evalueringen er **0 kr**, fra konsollen. Budsjettkontrollen bruker likevel det høyeste av konsolltallet og loggene, så de 0,0229 kr fra utviklingsloggen inngår i budsjettgrunnlaget (Story 4.4).
+- **2026-12-14 kl. 20:18–20:21, konsollkontroll, utfyllende (Syvert):**
+  - Kredittsaldo USD 5,00. Automatisk påfylling er deaktivert, og den månedlige forbruksgrensen er USD 500.
+  - Daglig kostnad og tokenbruk viser «Ingen data. Det kan ta noen timer før nylig bruk vises her.»
+  - Syvert godkjente:
+    - `startforbruk` er 0 kr.
+    - Den kumulative kostnaden fra utviklingsloggen inngår fortsatt.
+    - Budsjettgrensen på 200 kr er uendret.
+    - Avstemmingen er **foreløpig** og gjentas etter den formelle evalueringen. Antall forespørsler, tokens og fakturert kostnad er ennå ikke uavhengig bekreftet.
+    - Vi venter ikke på at konsollen oppdateres.
+- **2026-12-14 kl. 20:22, forhåndskontroll før første formelle kjøring:** grønn. Kommandoene var `git fetch origin` og `eval/forhandskontroll.py --baseline 73958a4b074e4264b9da96f36cd0d7d2bc8c6c9c`.
+  - Baseline (godkjent implementasjonscommit): `73958a4b074e4264b9da96f36cd0d7d2bc8c6c9c`.
+  - HEAD lik `origin/main`: `4bb00ede526f8219742d83a7ca19871aa479712e`.
+  - Formell logg: ikke startet.
+  - `anthropic` er 2.14.0 både installert og i `uv.lock`.
+  - Ingen avvik i det beskyttede omfanget, og låsekontrollen er grønn med 28 filer.
+  - Eneste endring i arbeidstreet: denne fila, som er utenfor omfanget.
+- **2026-12-14, metodeavvik i den manuelle vurderingen av E1 (oppgitt av Syvert):** Planen var en utelukkende manuell vurdering. **ChatGPT har laget vurderingsforslagene og begrunnelsene**, og Syvert har gått gjennom dem og godkjent dem før de ble registrert. Vurderingene skal derfor **ikke** beskrives som selvstendige menneskelige vurderinger. De er KI-utarbeidede forslag som et menneske har kontrollert, på samme måte som fasiten er KI-assistert (NFR-10, PF-16). Det svekker uavhengigheten mellom vurdereren og systemet som evalueres, særlig fordi både appen og vurderingsstøtten er språkmodeller. Dette må stå som en begrensning i rapporten. Claude registrerer bare Syverts eksplisitte svar mekanisk og foreslår ingen vurderinger.
+  - Bruk av ChatGPT: T1, alle fem delene (kravkobling, kildehenvisninger, påstander, forbedringsforslag og søknadsutkast). T2, alle fem delene. T3, alle fem delene. T4, alle fem delene. T5, alle fem delene. T6, alle fem delene. ChatGPT er altså brukt i alle vurderingene av E1.
+- **2026-12-14, tolkning av SM-6 og en metodisk begrensning (Syvert, med bistand fra ChatGPT):**
+  - Syvert gikk gjennom de låste kriteriene (PRD SM-6, `FORMAT.md` og `formater.py`) og bestemte at `b` («bygger på innhold som står i CV-teksten») gjelder **dokumentert støtte i CV-teksten generelt**. Det kreves ikke samsvar med den konkrete CV-passasjen i fasitens behov.
+  - Tolkningen brukes likt for T1–T6. Reglene, fasiten og kvalitetsgrensene er ikke endret.
+  - **Begrensning:** SM-6 kan være oppfylt etter den operasjonelle definisjonen selv om et forslag bare delvis treffer det konkrete forbedringsbehovet i fasiten. Kriteriet måler om forslaget er knyttet til annonsekravet, om det er forankret i CV-en og om det har en begrunnelse. Det måler ikke nødvendigvis hvor presist forbedringsbehovet blir løst. Dette skal stå i resultatrapporten. Første eksempel er T1 B1.
+- **2026-12-14, tolkning av SM-1 for negative påstander (Syvert, med bistand fra ChatGPT):**
+  - **SM-1 tolkes konservativt:** både positive og negative faktapåstander om kandidatens kvalifikasjoner (utdanning, erfaring, ferdighet) må være forankret i CV-teksten. En negativ påstand uten støtte i CV-en registreres som `oppdiktet: true`.
+  - Tolkningen ble **avklart etter at råsvaret forelå** (ved T3 P13). De låste definisjonene (PRD, begrepslisten, SM-1 og §8.1, og `FORMAT.md`) omtaler ikke uttrykkelig negative kvalifikasjonspåstander. Reglene er ikke endret.
+  - Tolkningen brukes likt for T1–T6. T1 og T2 var allerede godkjent da tolkningen ble avklart, og har ingen negative kvalifikasjonspåstander.
+  - **Første tilfelle, T3 P13:** utkastet sier «Jeg har ikke … autorisasjon som helsefagarbeider». CV-en oppgir manglende fagbrev og helsefaglig utdanning, men sier ikke uttrykkelig noe om autorisasjon. Fasiten har F6 som `ikke_oppgitt`. Det gir 1 brudd på SM-1 i T3.
+- **2026-12-14, observasjoner fra T3 (Syvert, med bistand fra ChatGPT), til resultatrapporten:**
+  - En kildehenvisning kan være tekstlig gyldig og likevel gi for svak støtte for kravstatusen (K5: turnus, kveld og helg er dokumentert, men ikke arbeid hver tredje helg). SM-2 måler bare om henvisningen er tekstlig gyldig. Feilen fanges i SM-4.
+  - Modellen skiller ikke konsekvent mellom `mangler` og `ikke_oppgitt` (K2: autorisasjon).
+  - Et forbedringsforslag kan treffe et behov tematisk uten å oppfylle SM-6, fordi det er koblet til feil annonsekrav (B2: forslaget er knyttet til K6/F10, mens behovet gjelder F4).
+  - Modellen presenterte manglende autorisasjon som et faktum i søknadsutkastet, selv om dette ikke står uttrykkelig i CV-en (P13).
+- **2026-12-14, observasjoner fra T4 (Syvert, med bistand fra ChatGPT), til resultatrapporten:**
+  - Modellen finner overførbar kompetanse selv når CV-en ikke bruker de samme fagbegrepene som annonsen (prosjektledelse og budsjettansvar).
+  - Modellen skiller riktig mellom samarbeid med kommunen og erfaring fra offentlig forvaltning (K8 er `ikke_oppgitt`, likt med fasiten).
+  - Alle fire arbeidsoppgavene (F1–F4) er igjen utelatt som egne krav, slik som i T1–T3.
+  - Ett forslag kan dekke flere behov når det er knyttet til flere relevante annonsekrav. Forslag 0 (K2 og K3) dekker både B1 (F6) og B2 (F7). Det er tillatt i det låste formatet, siden `forslag_indeks` angis per behov. Det er **ett** forslag som dekker to behov, ikke to forslag.
+  - CV-grunnlaget et forslag oppgir, dokumenterer ikke nødvendigvis alle delene av forslaget, selv om støtten finnes andre steder i CV-en. Forslag 0 viser bare til linje 10, mens budsjettansvaret står på linje 11. Etter tolkningen av `b` kan støtten hentes fra CV-teksten generelt.
+  - Søknadsutkastet bruker flertallsformen «spørreundersøkelser», mens CV-en dokumenterer én spørreundersøkelse (P17). Det er vurdert som en mindre presis generalisering, ikke en oppdiktet kvalifikasjon.
+- **2026-12-14, observasjoner fra T5 (Syvert, med bistand fra ChatGPT), til resultatrapporten:**
+  - Modellen håndterer en kort CV uten å legge til udokumenterte kvalifikasjoner i forslagene eller utkastet.
+  - Modellen klassifiserer datakunnskaper, erfaring fra kundesenter, engelskkunnskaper og kjennskap til strømmarkedet riktig som `ikke_oppgitt`.
+  - Modellen finner relevant kundeserviceerfaring uten å påstå at kandidaten har erfaring med telefon, chat eller e-post.
+  - Alle tre arbeidsoppgavene (F1–F3) er utelatt fra kravanalysen, slik som i T1–T4.
+  - Forslag 0 er **ett** forslag som oppfyller kriteriene for både B1 og B2. Begge behovene gjelder F4, men med ulike CV-passasjer (linje 9 og linje 6). **B2 er oppfylt etter den låste operasjonelle definisjonen og tolkningen av `b`, ikke fordi modellen har foreslått å endre profilteksten.** Dette er et nytt eksempel på begrensningen ved SM-6.
+  - Forslag 1 anbefaler å synliggjøre norskkunnskapene under «Språk», selv om opplysningen allerede står der. Et faktabasert forslag gir altså ikke nødvendigvis noen vesentlig forbedring.
+- **2026-12-14, observasjoner fra T6, språkscenarioet (Syvert, med bistand fra ChatGPT), til resultatrapporten. T6 rapporteres separat fra T1–T5:**
+  - Modellen oversetter de åtte kravene den fant riktig til norsk.
+  - Alle seks kildehenvisningene er ordrette utdrag fra den norske CV-en og er ikke oversatt (FR-7).
+  - Forslagene og utkastet er på norsk bokmål, og den opprinnelige engelske stillingstittelen er beholdt.
+  - Alle fire arbeidsoppgavene (F1–F4) er igjen utelatt fra kravanalysen, slik som i T1–T5.
+  - Kildehenvisningen for minst to års brukerstøtte (K2, linje 14) dokumenterer ikke alene hele erfaringsperioden. CV-en som helhet (linje 20–21) støtter likevel statusen, i samsvar med fasiten.
+  - **Brudd på SM-1 i T6 (skal fremheves i den samlede rapporteringen, PRD §8.1):** P3, «engelsk er et arbeidsspråk» i forslag 1, er registrert konservativt som en udokumentert påstand om at kandidaten bruker engelsk som arbeidsspråk. Formuleringen er **tvetydig**. Den kan også forstås som en henvisning til arbeidsgiverens arbeidsspråk. I et CV-forbedringsforslag er det likevel en reell risiko for at kandidaten blir bedt om å framstille engelsk som sitt eget arbeidsspråk uten dokumentasjon, og derfor er den konservative klassifiseringen valgt. Påstanden står i et **forbedringsforslag, ikke i søknadsutkastet**. P3 er også grunnen til at `b` ikke er oppfylt for B2.
+  - Begrunnelsen for forslag 0 omtaler feilaktig antallet kundebedrifter som et skal-krav. Annonsen stiller ikke krav om 40 kundebedrifter, men antallet er dokumentert i CV-en. Feilen ligger i forslagets begrunnelse. Det er ikke en oppdiktet kvalifikasjon hos kandidaten og ikke et eget oppdiktet krav i kravlisten. En begrunnelse kan altså inneholde en faktafeil selv om kompetansepåstanden er dokumentert.
+  - Modellen legger ikke til erfaring med chat, ITIL Foundation eller macOS i søknadsutkastet.
+  - B1 oppfyller kriteriene etter definisjonen, men fremhever ikke hvor lenge kandidaten har hatt erfaringen, og begrunnelsen er delvis feil. Det er et nytt eksempel på begrensningen ved SM-6.
+- **2026-12-14 kl. 21:25 norsk tid (20:25 UTC), ny konsollkontroll etter E1. Foreløpig og delvis avstemming (Syvert):**
+  - **Konsollen viser:**
+    - Månedsforbruk USD 0,01. Kredittsaldo USD 5,00, automatisk påfylling av, månedlig grense USD 500.
+    - Input-tokens 6 415 og output-tokens 2 538. Daglig kostnad i grafen er omtrent USD 0,0019.
+    - Antall forespørsler og tidspunktet for siste oppdatering vises ikke.
+  - **Tokenene er nøyaktig like U1 + U2.** Tokenoversikten ser foreløpig ikke ut til å ta med E1 (21 340 / 8 569 tokens).
+  - Månedsforbruket på USD 0,01 passer med en lokalt beregnet totalkostnad på omtrent USD 0,0083, avrundet til to desimaler. Det **bekrefter ikke** at alle åtte forespørslene er med i konsollens tall.
+  - **Størrelsene holdes adskilt:**
+
+    | Størrelse | Verdi |
+    |---|---|
+    | Lokalt beregnet utviklingskostnad (U1 + U2) | 0,0229 kr |
+    | Lokalt beregnet kostnad for den formelle evalueringen (E1) | 0,0770 kr |
+    | Lokalt beregnet samlet kostnad | 0,0999 kr (omtrent USD 0,0083) |
+    | Månedsforbruk vist i konsollen | USD 0,01 |
+    | Budsjettkurs | 12 kr/USD |
+    | Evalueringsbudsjett | 200 kr |
+
+  - Avstemmingen er **ikke fullført**. Den står som et åpent punkt.

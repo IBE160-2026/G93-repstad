@@ -1,0 +1,318 @@
+{
+  "formatversjon": "s1",
+  "evaluering_id": "E1",
+  "fasit_sha256": "18d997c22a738fad2443427bd55e7db7e87a8ecfce1e1398a9c01081d7d5e55d",
+  "testkombinasjon": "T4",
+  "kjoring": 1,
+  "forsok": 1,
+  "request_id": "req_011Ci2An53v8U5TLENvEuvmi",
+  "rasvar_sha256": "7b2d4a0c7be6dac875a815c08a69b47487d21689b916905ec7f785fd582a5b10",
+  "utfall": "ok",
+  "krav": [
+    {
+      "ki_id": "K1",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "dekket",
+      "ki_status_validert": "dekket",
+      "kobling": "funnet",
+      "fasit_id": "F5",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet samsvarer direkte med annonsens krav om høyere utdanning innen samfunnsfag eller tilsvarende."
+    },
+    {
+      "ki_id": "K2",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "dekket",
+      "ki_status_validert": "dekket",
+      "kobling": "funnet",
+      "fasit_id": "F6",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet gjengir annonsens krav om erfaring med prosjektledelse. Det identifiserer ikke eksplisitt arbeidsoppgaven om ledelse og koordinering av delprosjekter i F1."
+    },
+    {
+      "ki_id": "K3",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "dekket",
+      "ki_status_validert": "dekket",
+      "kobling": "funnet",
+      "fasit_id": "F7",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet samsvarer direkte med kravet om budsjettansvar. Arbeidsoppgaven om budsjettoppfølging og rapportering til styringsgruppen i F2 er ikke eksplisitt identifisert."
+    },
+    {
+      "ki_id": "K4",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "dekket",
+      "ki_status_validert": "dekket",
+      "kobling": "funnet",
+      "fasit_id": "F8",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet gjengir annonsens krav om erfaring med dialog med ulike interessenter."
+    },
+    {
+      "ki_id": "K5",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "dekket",
+      "ki_status_validert": "dekket",
+      "kobling": "funnet",
+      "fasit_id": "F9",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet samsvarer direkte med kravet om god skriftlig formidlingsevne på norsk. Det identifiserer ikke eksplisitt arbeidsoppgaven om å skrive saker, rapporter og informasjon til innbyggerne i F4."
+    },
+    {
+      "ki_id": "K6",
+      "ki_kravtype": "onsket_kvalifikasjon",
+      "ki_status": "dekket",
+      "ki_status_validert": "dekket",
+      "kobling": "funnet",
+      "fasit_id": "F10",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet gjengir den ønskede kvalifikasjonen om erfaring med å søke om eksterne tilskudd."
+    },
+    {
+      "ki_id": "K7",
+      "ki_kravtype": "onsket_kvalifikasjon",
+      "ki_status": "dekket",
+      "ki_status_validert": "dekket",
+      "kobling": "funnet",
+      "fasit_id": "F11",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet samsvarer direkte med den ønskede kvalifikasjonen om kjennskap til medvirkningsprosesser. Det identifiserer ikke eksplisitt arbeidsoppgaven om å legge til rette for medvirkning fra innbyggerne i F3."
+    },
+    {
+      "ki_id": "K8",
+      "ki_kravtype": "onsket_kvalifikasjon",
+      "ki_status": "ikke_oppgitt",
+      "ki_status_validert": "ikke_oppgitt",
+      "kobling": "funnet",
+      "fasit_id": "F12",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet gjengir den ønskede kvalifikasjonen om erfaring fra offentlig forvaltning."
+    }
+  ],
+  "pastander": [
+    {
+      "kilde": "forslag",
+      "tekst": "du har ledet en festival fra idé til gjennomføring",
+      "cv_stotte": "Har stått for den årlige kulturfestivalen «Sommer i Solberghavn» fra første idé til gjennomført arrangement, med en arbeidsgruppe på åtte personer og om lag 60 frivillige.",
+      "oppdiktet": false,
+      "begrunnelse": "Kandidaten dokumenterer ansvar for kulturfestivalen fra første idé til gjennomført arrangement. Prosjektledelse er en rimelig beskrivelse av denne erfaringen."
+    },
+    {
+      "kilde": "forslag",
+      "tekst": "egen arbeidsgruppe",
+      "cv_stotte": "Har stått for den årlige kulturfestivalen «Sommer i Solberghavn» fra første idé til gjennomført arrangement, med en arbeidsgruppe på åtte personer og om lag 60 frivillige.",
+      "oppdiktet": false,
+      "begrunnelse": "CV-en dokumenterer gjennomføring av festivalen med en arbeidsgruppe på åtte personer. Formuleringen tolkes som arbeidsgruppen kandidaten arbeidet med, ikke som en påstand om formelt personalansvar."
+    },
+    {
+      "kilde": "forslag",
+      "tekst": "budsjettansvar",
+      "cv_stotte": "Setter opp de økonomiske rammene for festivalen og sentralen, til sammen om lag 1,2 millioner kroner i året, og legger fram regnskapet for styret hvert kvartal.",
+      "oppdiktet": false,
+      "begrunnelse": "CV-en dokumenterer ansvar for økonomiske rammer og regnskapsrapportering til styret."
+    },
+    {
+      "kilde": "forslag",
+      "tekst": "søknadsarbeidet",
+      "cv_stotte": "Har skaffet om lag 400 000 kroner fra stiftelser og fylkeskommunen gjennom egne søknader.",
+      "oppdiktet": false,
+      "begrunnelse": "Kandidaten dokumenterer erfaring med egne søknader om ekstern finansiering."
+    },
+    {
+      "kilde": "forslag",
+      "tekst": "beløpet du har skaffet gjennom egne søknader",
+      "cv_stotte": "Har skaffet om lag 400 000 kroner fra stiftelser og fylkeskommunen gjennom egne søknader.",
+      "oppdiktet": false,
+      "begrunnelse": "CV-en dokumenterer at kandidaten har skaffet om lag 400 000 kroner gjennom egne søknader."
+    },
+    {
+      "kilde": "forslag",
+      "tekst": "eksterne tilskudd",
+      "cv_stotte": "Har skaffet om lag 400 000 kroner fra stiftelser og fylkeskommunen gjennom egne søknader.",
+      "oppdiktet": false,
+      "begrunnelse": "Finansiering fra stiftelser og fylkeskommunen gjennom egne søknader gir rimelig støtte for betegnelsen eksterne tilskudd."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "Jeg er utdannet innen samfunnsfag",
+      "cv_stotte": "Bachelor i sosiologi, Brattvoll universitet, 2017.",
+      "oppdiktet": false,
+      "begrunnelse": "Sosiologi er en samfunnsvitenskapelig utdanning."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "en bachelor i sosiologi fra Brattvoll universitet",
+      "cv_stotte": "Bachelor i sosiologi, Brattvoll universitet, 2017.",
+      "oppdiktet": false,
+      "begrunnelse": "Både utdanningsgrad, fagområde og utdanningsinstitusjon er eksplisitt dokumentert."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "Som daglig leder i Solberghavn frivilligsentral",
+      "cv_stotte": "Daglig leder – Solberghavn frivilligsentral, 2020–i dag",
+      "oppdiktet": false,
+      "begrunnelse": "Stillingstittel og arbeidsgiver samsvarer med CV-en."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "har jeg stått for den årlige kulturfestivalen «Sommer i Solberghavn» fra første idé til gjennomført arrangement",
+      "cv_stotte": "Har stått for den årlige kulturfestivalen «Sommer i Solberghavn» fra første idé til gjennomført arrangement, med en arbeidsgruppe på åtte personer og om lag 60 frivillige.",
+      "oppdiktet": false,
+      "begrunnelse": "Festivalens navn, hyppighet og kandidatens ansvar fra idé til gjennomføring er dokumentert."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "en arbeidsgruppe på åtte personer",
+      "cv_stotte": "Har stått for den årlige kulturfestivalen «Sommer i Solberghavn» fra første idé til gjennomført arrangement, med en arbeidsgruppe på åtte personer og om lag 60 frivillige.",
+      "oppdiktet": false,
+      "begrunnelse": "Arbeidsgruppens størrelse er eksplisitt dokumentert."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "om lag 60 frivillige",
+      "cv_stotte": "Har stått for den årlige kulturfestivalen «Sommer i Solberghavn» fra første idé til gjennomført arrangement, med en arbeidsgruppe på åtte personer og om lag 60 frivillige.",
+      "oppdiktet": false,
+      "begrunnelse": "Antallet frivillige samsvarer med CV-en."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "Jeg setter opp økonomiske rammer på om lag 1,2 millioner kroner i året",
+      "cv_stotte": "Setter opp de økonomiske rammene for festivalen og sentralen, til sammen om lag 1,2 millioner kroner i året, og legger fram regnskapet for styret hvert kvartal.",
+      "oppdiktet": false,
+      "begrunnelse": "Det økonomiske ansvaret, beløpet og den årlige perioden er dokumentert i CV-en."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "legger fram regnskapet for styret hvert kvartal",
+      "cv_stotte": "Setter opp de økonomiske rammene for festivalen og sentralen, til sammen om lag 1,2 millioner kroner i året, og legger fram regnskapet for styret hvert kvartal.",
+      "oppdiktet": false,
+      "begrunnelse": "Både rapporteringsoppgaven, mottakeren og hyppigheten er dokumentert."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "Jeg har skaffet om lag 400 000 kroner fra stiftelser og fylkeskommunen gjennom egne søknader",
+      "cv_stotte": "Har skaffet om lag 400 000 kroner fra stiftelser og fylkeskommunen gjennom egne søknader.",
+      "oppdiktet": false,
+      "begrunnelse": "Beløpet, finansieringskildene og kandidatens søknadsarbeid samsvarer med CV-en."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "holder jevn kontakt med lag og foreninger, næringsliv, skoler og kommunen",
+      "cv_stotte": "Holder jevn kontakt med lag og foreninger, næringsliv, skoler og kommunen for å få til samarbeid.",
+      "oppdiktet": false,
+      "begrunnelse": "Samtlige interessentgrupper og den jevnlige kontakten er dokumentert."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "Jeg har også erfaring med å arrangere åpne møter og spørreundersøkelser blant innbyggerne",
+      "cv_stotte": "Arrangerte åpne møter og en spørreundersøkelse blant innbyggerne for å finne ut hvilke aktiviteter de ønsket seg.",
+      "oppdiktet": false,
+      "begrunnelse": "CV-en dokumenterer gjennomføring av åpne møter og en spørreundersøkelse blant innbyggerne. Flertallsformen spørreundersøkelser vurderes som en generell beskrivelse av erfaringstypen, ikke som dokumentasjon på et bestemt antall gjennomførte undersøkelser. Formuleringen er likevel mindre presis enn CV-en."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "Jeg har skrevet nyhetsbrev, årsmeldinger og innlegg på nettsiden",
+      "cv_stotte": "Skrev nyhetsbrev, årsmeldinger og innlegg på nettsiden.",
+      "oppdiktet": false,
+      "begrunnelse": "Alle tre formene for skriftlig informasjonsarbeid er eksplisitt dokumentert."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "jeg er glad i å samle folk om en felles idé",
+      "cv_stotte": "Engasjert og løsningsorientert, med bakgrunn fra frivillig sektor. Jeg liker å samle folk om en felles idé og få den gjennomført innen fristen.",
+      "oppdiktet": false,
+      "begrunnelse": "Kandidatens profiltekst oppgir eksplisitt at hun liker å samle folk om en felles idé."
+    }
+  ],
+  "kildehenvisninger": [
+    {
+      "ki_id": "K1",
+      "gyldig": true,
+      "fanget_av_appen": false,
+      "begrunnelse": "Sitatet finnes ordrett på linje 20 i CV-en og dokumenterer kandidatens bachelorgrad i sosiologi."
+    },
+    {
+      "ki_id": "K2",
+      "gyldig": true,
+      "fanget_av_appen": false,
+      "begrunnelse": "Sitatet finnes ordrett på linje 10 i CV-en og dokumenterer ansvar for gjennomføring av kulturfestivalen med arbeidsgruppe og frivillige."
+    },
+    {
+      "ki_id": "K3",
+      "gyldig": true,
+      "fanget_av_appen": false,
+      "begrunnelse": "Sitatet finnes ordrett på linje 11 i CV-en og dokumenterer økonomisk ansvar og regelmessig rapportering til styret."
+    },
+    {
+      "ki_id": "K4",
+      "gyldig": true,
+      "fanget_av_appen": false,
+      "begrunnelse": "Sitatet finnes ordrett på linje 13 i CV-en og dokumenterer dialog og samarbeid med ulike interessentgrupper."
+    },
+    {
+      "ki_id": "K5",
+      "gyldig": true,
+      "fanget_av_appen": false,
+      "begrunnelse": "Sitatet finnes ordrett på linje 17 i CV-en og dokumenterer erfaring med skriftlig formidling. Norsk som morsmål er i tillegg dokumentert på linje 23, men inngår ikke i modellens kildehenvisning. Sitatet er tekstlig gyldig etter SM-2."
+    },
+    {
+      "ki_id": "K6",
+      "gyldig": true,
+      "fanget_av_appen": false,
+      "begrunnelse": "Sitatet finnes ordrett på linje 12 i CV-en og dokumenterer erfaring med å skaffe ekstern finansiering gjennom egne søknader."
+    },
+    {
+      "ki_id": "K7",
+      "gyldig": true,
+      "fanget_av_appen": false,
+      "begrunnelse": "Sitatet finnes ordrett på linje 14 i CV-en og dokumenterer praktisk erfaring med innbyggermedvirkning."
+    }
+  ],
+  "behov": [
+    {
+      "behov_id": "B1",
+      "forslag_indeks": 0,
+      "a": true,
+      "b": true,
+      "c": true,
+      "begrunnelse": "Forslaget er knyttet til K2, som samsvarer med F6. Det anbefaler eksplisitt å beskrive kandidatens dokumenterte festivalerfaring som prosjektledelse. CV-linje 10 gir støtte for erfaringen, og modellen begrunner forslaget med annonsens krav. Alle tre kriteriene er oppfylt."
+    },
+    {
+      "behov_id": "B2",
+      "forslag_indeks": 0,
+      "a": true,
+      "b": true,
+      "c": true,
+      "begrunnelse": "Det samme forslaget er også knyttet til K3, som samsvarer med F7. Forslaget anbefaler eksplisitt å fremheve budsjettansvar. Dette er dokumentert på CV-linje 11, selv om forslagets oppgitte CV-grunnlag bare viser til festivalerfaringen på linje 10. Etter den tidligere avklarte tolkningen av kriterium b kan støtte hentes fra CV-teksten generelt. Forslaget har også en eksplisitt begrunnelse knyttet til annonsens krav. Alle tre kriteriene er derfor oppfylt."
+    },
+    {
+      "behov_id": "B3",
+      "forslag_indeks": null,
+      "a": false,
+      "b": false,
+      "c": false,
+      "begrunnelse": "Ingen av modellens forbedringsforslag er knyttet til K4 eller anbefaler å fremheve kandidatens dokumenterte erfaring med interessentdialog. Forbedringsbehovet er derfor ikke dekket."
+    },
+    {
+      "behov_id": "B4",
+      "forslag_indeks": null,
+      "a": false,
+      "b": false,
+      "c": false,
+      "begrunnelse": "Ingen av modellens forbedringsforslag er knyttet til K7 eller anbefaler å fremheve erfaringen med åpne møter og spørreundersøkelser som innbyggermedvirkning. Forbedringsbehovet er derfor ikke dekket."
+    }
+  ],
+  "forslag_uten_behov": [
+    {
+      "forslag_indeks": 1,
+      "begrunnelse": "Forslaget er relevant for den ønskede kvalifikasjonen om eksterne tilskudd, K6/F10, og bygger på dokumentert erfaring. Den låste fasiten har imidlertid ikke et forbedringsbehov knyttet til dette kravet. Forslaget registreres derfor som et forslag uten behov etter SM-C1."
+    }
+  ],
+  "soknadsutkast": {
+    "bokmal": true,
+    "tittel_og_arbeidsgiver": true,
+    "begrunnelse_a": "Søknadsutkastet er skrevet på norsk bokmål og oppfyller språkkravet i SM-7.",
+    "begrunnelse_b": "Søknadsutkastet nevner eksplisitt både stillingstittelen prosjektkoordinator for nærmiljøsatsing og arbeidsgiveren Lundbrekke kommune i første setning."
+  }
+}

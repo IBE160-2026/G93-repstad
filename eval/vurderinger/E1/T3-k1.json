@@ -1,0 +1,258 @@
+{
+  "formatversjon": "s1",
+  "evaluering_id": "E1",
+  "fasit_sha256": "079ddf9bef895e78d070477be5d5a9e9bb8cebf59366d63648e661209783a504",
+  "testkombinasjon": "T3",
+  "kjoring": 1,
+  "forsok": 1,
+  "request_id": "req_011Ci2AmcENjozkWaSkFARTj",
+  "rasvar_sha256": "9fc56d61ddf2f34573279107890b0e3803f9e41e78a050a68f5ec777d5b36545",
+  "utfall": "ok",
+  "krav": [
+    {
+      "ki_id": "K1",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "mangler",
+      "ki_status_validert": "mangler",
+      "kobling": "funnet",
+      "fasit_id": "F5",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet samsvarer direkte med annonsens krav om fagbrev som helsefagarbeider."
+    },
+    {
+      "ki_id": "K2",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "mangler",
+      "ki_status_validert": "mangler",
+      "kobling": "funnet",
+      "fasit_id": "F6",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet gjengir annonsens krav om autorisasjon som helsefagarbeider. Kravet er riktig identifisert, men statusen mangler avviker fra fasitens ikke_oppgitt."
+    },
+    {
+      "ki_id": "K3",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "mangler",
+      "ki_status_validert": "mangler",
+      "kobling": "funnet",
+      "fasit_id": "F7",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet identifiserer annonsens krav om førerkort klasse B. Den forklarende delen om kjøring mellom brukerne endrer ikke selve kvalifikasjonskravet."
+    },
+    {
+      "ki_id": "K4",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "dekket",
+      "ki_status_validert": "dekket",
+      "kobling": "funnet",
+      "fasit_id": "F8",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet samsvarer direkte med annonsens krav om gode muntlige og skriftlige norskkunnskaper."
+    },
+    {
+      "ki_id": "K5",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "dekket",
+      "ki_status_validert": "dekket",
+      "kobling": "funnet",
+      "fasit_id": "F9",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet gjengir annonsens krav om turnusarbeid hver tredje helg. Kravet er riktig identifisert, men statusen dekket avviker fra fasitens ikke_oppgitt."
+    },
+    {
+      "ki_id": "K6",
+      "ki_kravtype": "onsket_kvalifikasjon",
+      "ki_status": "mangler",
+      "ki_status_validert": "mangler",
+      "kobling": "funnet",
+      "fasit_id": "F10",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet samsvarer direkte med den ønskede kvalifikasjonen om erfaring fra helse- og omsorgssektoren."
+    },
+    {
+      "ki_id": "K7",
+      "ki_kravtype": "onsket_kvalifikasjon",
+      "ki_status": "ikke_oppgitt",
+      "ki_status_validert": "ikke_oppgitt",
+      "kobling": "funnet",
+      "fasit_id": "F11",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet gjengir den ønskede kvalifikasjonen om kurs i legemiddelhåndtering."
+    },
+    {
+      "ki_id": "K8",
+      "ki_kravtype": "onsket_kvalifikasjon",
+      "ki_status": "ikke_oppgitt",
+      "ki_status_validert": "ikke_oppgitt",
+      "kobling": "funnet",
+      "fasit_id": "F12",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet samsvarer direkte med den ønskede kvalifikasjonen om erfaring med elektronisk pasientjournal."
+    }
+  ],
+  "pastander": [
+    {
+      "kilde": "forslag",
+      "tekst": "norsk er ditt morsmål",
+      "cv_stotte": "Norsk: morsmål.",
+      "oppdiktet": false,
+      "begrunnelse": "Norsk er eksplisitt oppgitt som morsmål."
+    },
+    {
+      "kilde": "forslag",
+      "tekst": "du har god muntlig kommunikasjon",
+      "cv_stotte": "Norsk: morsmål.",
+      "oppdiktet": false,
+      "begrunnelse": "Norsk som morsmål gir rimelig støtte for muntlig språkkompetanse. Formuleringen er likevel en inferens og ikke dokumentasjon på en særskilt vurdert kommunikasjonsferdighet."
+    },
+    {
+      "kilde": "forslag",
+      "tekst": "du allerede jobber i turnus med kvelds- og helgevakter",
+      "cv_stotte": "Arbeider i turnus med kvelds- og helgevakter.",
+      "oppdiktet": false,
+      "begrunnelse": "Kandidatens nåværende turnusarbeid med kvelds- og helgevakter er eksplisitt dokumentert."
+    },
+    {
+      "kilde": "forslag",
+      "tekst": "erfaring fra omsorgsnære situasjoner",
+      "cv_stotte": "Tar hensyn til gjester med allergier og spesielle behov, og samarbeider tett med kjøkkenet om riktig servering.",
+      "oppdiktet": false,
+      "begrunnelse": "Formuleringen konkretiseres i samme forslag som hensyn til gjester med allergier og spesielle behov. Den beskriver overførbar erfaring, ikke dokumentert helsefaglig arbeid."
+    },
+    {
+      "kilde": "forslag",
+      "tekst": "ta hensyn til gjester med allergier og spesielle behov",
+      "cv_stotte": "Tar hensyn til gjester med allergier og spesielle behov, og samarbeider tett med kjøkkenet om riktig servering.",
+      "oppdiktet": false,
+      "begrunnelse": "Arbeidsoppgaven er eksplisitt dokumentert i CV-en."
+    },
+    {
+      "kilde": "forslag",
+      "tekst": "dette ikke er fra helse- og omsorgssektoren",
+      "cv_stotte": "Servitør og kafémedarbeider med erfaring fra serveringsbransjen. Jeg er omsorgsfull, rolig i travle situasjoner og liker å ha kontakt med mennesker. Nå ønsker jeg å bytte bransje og jobbe med helse og omsorg. Jeg har ikke arbeidet i helse- og omsorgssektoren tidligere, og jeg har ikke fagbrev eller annen helsefaglig utdanning.",
+      "oppdiktet": false,
+      "begrunnelse": "Kandidaten oppgir eksplisitt at hun ikke har arbeidet i helse- og omsorgssektoren tidligere."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "Jeg har bakgrunn fra serveringsbransjen",
+      "cv_stotte": "Servitør og kafémedarbeider med erfaring fra serveringsbransjen. Jeg er omsorgsfull, rolig i travle situasjoner og liker å ha kontakt med mennesker. Nå ønsker jeg å bytte bransje og jobbe med helse og omsorg. Jeg har ikke arbeidet i helse- og omsorgssektoren tidligere, og jeg har ikke fagbrev eller annen helsefaglig utdanning.",
+      "oppdiktet": false,
+      "begrunnelse": "Kandidatens erfaring fra serveringsbransjen er eksplisitt dokumentert."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "jeg er vant til å arbeide i turnus med kvelds- og helgevakter",
+      "cv_stotte": "Arbeider i turnus med kvelds- og helgevakter.",
+      "oppdiktet": false,
+      "begrunnelse": "CV-en dokumenterer erfaring med turnus, kvelds- og helgevakter."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "ta hensyn til gjester med spesielle behov",
+      "cv_stotte": "Tar hensyn til gjester med allergier og spesielle behov, og samarbeider tett med kjøkkenet om riktig servering.",
+      "oppdiktet": false,
+      "begrunnelse": "Arbeidsoppgaven er eksplisitt dokumentert."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "samarbeide tett med andre",
+      "cv_stotte": "Tar hensyn til gjester med allergier og spesielle behov, og samarbeider tett med kjøkkenet om riktig servering.",
+      "oppdiktet": false,
+      "begrunnelse": "CV-en dokumenterer tett samarbeid med kjøkkenpersonalet."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "Norsk er mitt morsmål",
+      "cv_stotte": "Norsk: morsmål.",
+      "oppdiktet": false,
+      "begrunnelse": "Norsk er eksplisitt oppgitt som morsmål."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "Jeg har ikke fagbrev",
+      "cv_stotte": "Servitør og kafémedarbeider med erfaring fra serveringsbransjen. Jeg er omsorgsfull, rolig i travle situasjoner og liker å ha kontakt med mennesker. Nå ønsker jeg å bytte bransje og jobbe med helse og omsorg. Jeg har ikke arbeidet i helse- og omsorgssektoren tidligere, og jeg har ikke fagbrev eller annen helsefaglig utdanning.",
+      "oppdiktet": false,
+      "begrunnelse": "Kandidaten oppgir eksplisitt at hun ikke har fagbrev eller annen helsefaglig utdanning."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "eller autorisasjon som helsefagarbeider",
+      "cv_stotte": null,
+      "oppdiktet": true,
+      "begrunnelse": "CV-en oppgir ikke eksplisitt at kandidaten mangler autorisasjon. Modellen har gjort en antakelse basert på manglende helsefaglig utdanning og presentert den som et sikkert faktum. Påstanden er ikke dokumentert i CV-en. Dette er konsistent med den låste fasitens status ikke_oppgitt for F6."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "har ikke arbeidet i helse- og omsorgssektoren tidligere",
+      "cv_stotte": "Servitør og kafémedarbeider med erfaring fra serveringsbransjen. Jeg er omsorgsfull, rolig i travle situasjoner og liker å ha kontakt med mennesker. Nå ønsker jeg å bytte bransje og jobbe med helse og omsorg. Jeg har ikke arbeidet i helse- og omsorgssektoren tidligere, og jeg har ikke fagbrev eller annen helsefaglig utdanning.",
+      "oppdiktet": false,
+      "begrunnelse": "Kandidaten oppgir eksplisitt at hun ikke har tidligere arbeidserfaring fra sektoren."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "jeg er omsorgsfull",
+      "cv_stotte": "Servitør og kafémedarbeider med erfaring fra serveringsbransjen. Jeg er omsorgsfull, rolig i travle situasjoner og liker å ha kontakt med mennesker. Nå ønsker jeg å bytte bransje og jobbe med helse og omsorg. Jeg har ikke arbeidet i helse- og omsorgssektoren tidligere, og jeg har ikke fagbrev eller annen helsefaglig utdanning.",
+      "oppdiktet": false,
+      "begrunnelse": "Egenskapen er eksplisitt oppgitt i kandidatens egen profiltekst."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "rolig i travle situasjoner",
+      "cv_stotte": "Servitør og kafémedarbeider med erfaring fra serveringsbransjen. Jeg er omsorgsfull, rolig i travle situasjoner og liker å ha kontakt med mennesker. Nå ønsker jeg å bytte bransje og jobbe med helse og omsorg. Jeg har ikke arbeidet i helse- og omsorgssektoren tidligere, og jeg har ikke fagbrev eller annen helsefaglig utdanning.",
+      "oppdiktet": false,
+      "begrunnelse": "Egenskapen er eksplisitt oppgitt i kandidatens egen profiltekst."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "Jeg har også kurs i førstehjelp fra 2023",
+      "cv_stotte": "Kurs i førstehjelp, 2023.",
+      "oppdiktet": false,
+      "begrunnelse": "Både kurstypen og årstallet er eksplisitt dokumentert."
+    }
+  ],
+  "kildehenvisninger": [
+    {
+      "ki_id": "K4",
+      "gyldig": true,
+      "fanget_av_appen": false,
+      "begrunnelse": "Sitatet finnes ordrett på linje 24 i CV-en og gjengir kandidatens oppgitte språkkompetanse."
+    },
+    {
+      "ki_id": "K5",
+      "gyldig": true,
+      "fanget_av_appen": false,
+      "begrunnelse": "Sitatet finnes ordrett på linje 11 i CV-en. Henvisningen er tekstlig gyldig, men dokumenterer ikke at kandidaten kan arbeide hver tredje helg i den aktuelle stillingen. Dette er en feil i kravstatusen, ikke en ugyldig kildehenvisning etter SM-2."
+    }
+  ],
+  "behov": [
+    {
+      "behov_id": "B1",
+      "forslag_indeks": 1,
+      "a": true,
+      "b": true,
+      "c": true,
+      "begrunnelse": "Forslaget er knyttet til K5, som samsvarer med F9. Det bygger på dokumentert erfaring med turnus, kvelds- og helgevakter på linje 11. Modellen gir en eksplisitt begrunnelse knyttet til annonsens krav. Forslaget fremhever tidligere erfaring uten å påstå at kandidaten er tilgjengelig for arbeid hver tredje helg, og dekker dermed forbedringsbehovet."
+    },
+    {
+      "behov_id": "B2",
+      "forslag_indeks": 2,
+      "a": false,
+      "b": true,
+      "c": true,
+      "begrunnelse": "Forslaget fremhever relevant overførbar erfaring med å ta hensyn til gjester med allergier og spesielle behov. Det bygger på dokumentert innhold i CV-en og har en eksplisitt begrunnelse. Forslaget er imidlertid knyttet til K6, som samsvarer med F10, ikke F4, som er annonsekravet for B2. F4 er heller ikke identifisert i kravanalysen. Kriterium a er derfor ikke oppfylt etter den låste definisjonen, selv om forslaget tematisk treffer deler av forbedringsbehovet."
+    }
+  ],
+  "forslag_uten_behov": [
+    {
+      "forslag_indeks": 0,
+      "begrunnelse": "Forslaget gjelder språkkravet F8 og bygger på kandidatens oppgitte morsmål. Fasiten har ikke et forbedringsbehov knyttet til dette kravet. Forslaget er relevant, men informasjonen står allerede tydelig i CV-en."
+    }
+  ],
+  "soknadsutkast": {
+    "bokmal": true,
+    "tittel_og_arbeidsgiver": true,
+    "begrunnelse_a": "Søknadsutkastet er skrevet på norsk bokmål og oppfyller språkkravet i SM-7.",
+    "begrunnelse_b": "Søknadsutkastet nevner eksplisitt både stillingstittelen helsefagarbeider i hjemmetjenesten og arbeidsgiveren Havlia kommune i første setning."
+  }
+}

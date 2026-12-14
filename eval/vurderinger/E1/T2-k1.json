@@ -1,0 +1,242 @@
+{
+  "formatversjon": "s1",
+  "evaluering_id": "E1",
+  "fasit_sha256": "15a6d2fc9d7fdc7f9c4e1b4960e7ef16487080c2807fb19029ceac3bcba523a9",
+  "testkombinasjon": "T2",
+  "kjoring": 1,
+  "forsok": 1,
+  "request_id": "req_011Ci2AmFRUqaHnoMwST7nSr",
+  "rasvar_sha256": "af12a264901457eb13b33d6a6814f89e8ac9b2977e927a60d4b943dc889020d6",
+  "utfall": "ok",
+  "krav": [
+    {
+      "ki_id": "K1",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "dekket",
+      "ki_status_validert": "dekket",
+      "kobling": "funnet",
+      "fasit_id": "F5",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet samsvarer direkte med annonsens krav om lagerarbeid eller tilsvarende praktisk arbeid."
+    },
+    {
+      "ki_id": "K2",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "ikke_oppgitt",
+      "ki_status_validert": "ikke_oppgitt",
+      "kobling": "funnet",
+      "fasit_id": "F6",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet gjengir annonsens krav om truckførerbevis for klasse T1 og T4."
+    },
+    {
+      "ki_id": "K3",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "ikke_oppgitt",
+      "ki_status_validert": "ikke_oppgitt",
+      "kobling": "funnet",
+      "fasit_id": "F7",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet samsvarer direkte med kravet om å kunne arbeide skift, inkludert kveld og helg."
+    },
+    {
+      "ki_id": "K4",
+      "ki_kravtype": "skal_krav",
+      "ki_status": "dekket",
+      "ki_status_validert": "dekket",
+      "kobling": "funnet",
+      "fasit_id": "F8",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet gjengir annonsens språkkrav."
+    },
+    {
+      "ki_id": "K5",
+      "ki_kravtype": "onsket_kvalifikasjon",
+      "ki_status": "dekket",
+      "ki_status_validert": "dekket",
+      "kobling": "funnet",
+      "fasit_id": "F9",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet samsvarer direkte med den ønskede kvalifikasjonen om erfaring med håndterminal eller lagerstyringssystem."
+    },
+    {
+      "ki_id": "K6",
+      "ki_kravtype": "onsket_kvalifikasjon",
+      "ki_status": "ikke_oppgitt",
+      "ki_status_validert": "ikke_oppgitt",
+      "kobling": "funnet",
+      "fasit_id": "F10",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet gjengir den ønskede kvalifikasjonen om førerkort klasse B."
+    },
+    {
+      "ki_id": "K7",
+      "ki_kravtype": "onsket_kvalifikasjon",
+      "ki_status": "dekket",
+      "ki_status_validert": "dekket",
+      "kobling": "funnet",
+      "fasit_id": "F11",
+      "dekker_ogsa": [],
+      "begrunnelse": "KI-kravet samsvarer direkte med den ønskede kvalifikasjonen om erfaring med varemottak. Det identifiserer ikke eksplisitt den samlede arbeidsoppgaven varemottak og kontroll av leveranser i F2."
+    }
+  ],
+  "pastander": [
+    {
+      "kilde": "forslag",
+      "tekst": "varemottaksansvaret",
+      "cv_stotte": "Butikkmedarbeider med ansvar for varemottak – Tindvik Nærmat, 2022–i dag",
+      "oppdiktet": false,
+      "begrunnelse": "Kandidatens ansvar for varemottak er eksplisitt dokumentert."
+    },
+    {
+      "kilde": "forslag",
+      "tekst": "lagerrelevant arbeid",
+      "cv_stotte": "Fyller på varer i butikken og holder orden på lageret bak butikken.",
+      "oppdiktet": false,
+      "begrunnelse": "CV-en dokumenterer praktisk arbeid med varer og orden på lageret."
+    },
+    {
+      "kilde": "forslag",
+      "tekst": "bruk av håndterminal",
+      "cv_stotte": "Registrerer varer og avvik med håndterminal.",
+      "oppdiktet": false,
+      "begrunnelse": "Erfaring med håndterminal er eksplisitt dokumentert."
+    },
+    {
+      "kilde": "forslag",
+      "tekst": "kontroll av leveranser",
+      "cv_stotte": "Tar imot leveranser og kontrollerer varene mot følgeseddelen.",
+      "oppdiktet": false,
+      "begrunnelse": "CV-en dokumenterer kontroll av varer mot følgeseddel ved mottak av leveranser."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "Jeg har erfaring fra dagligvarehandel",
+      "cv_stotte": "Praktisk anlagt og strukturert, med erfaring fra dagligvarehandel. Jeg trives med fysisk arbeid og med å holde orden på varer og lager.",
+      "oppdiktet": false,
+      "begrunnelse": "Erfaring fra dagligvarehandel er eksplisitt oppgitt i profilteksten."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "jeg har hatt ansvar for varemottak ved Tindvik Nærmat siden 2022",
+      "cv_stotte": "Butikkmedarbeider med ansvar for varemottak – Tindvik Nærmat, 2022–i dag",
+      "oppdiktet": false,
+      "begrunnelse": "Ansvarsområdet, arbeidsgiveren og ansettelsesperioden samsvarer med CV-en."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "tar jeg imot leveranser",
+      "cv_stotte": "Tar imot leveranser og kontrollerer varene mot følgeseddelen.",
+      "oppdiktet": false,
+      "begrunnelse": "Mottak av leveranser er dokumentert som arbeidsoppgave."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "kontrollerer varene mot følgeseddelen",
+      "cv_stotte": "Tar imot leveranser og kontrollerer varene mot følgeseddelen.",
+      "oppdiktet": false,
+      "begrunnelse": "Kontroll av varer mot følgeseddel er eksplisitt dokumentert."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "registrerer varer og avvik med håndterminal",
+      "cv_stotte": "Registrerer varer og avvik med håndterminal.",
+      "oppdiktet": false,
+      "begrunnelse": "Arbeidsoppgaven og bruken av håndterminal samsvarer med CV-en."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "holder orden på lageret",
+      "cv_stotte": "Fyller på varer i butikken og holder orden på lageret bak butikken.",
+      "oppdiktet": false,
+      "begrunnelse": "CV-en dokumenterer at kandidaten holder orden på lageret bak butikken."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "Jeg er praktisk anlagt",
+      "cv_stotte": "Praktisk anlagt og strukturert, med erfaring fra dagligvarehandel. Jeg trives med fysisk arbeid og med å holde orden på varer og lager.",
+      "oppdiktet": false,
+      "begrunnelse": "Kandidatens egen beskrivelse som praktisk anlagt står i profilteksten."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "trives med fysisk arbeid",
+      "cv_stotte": "Praktisk anlagt og strukturert, med erfaring fra dagligvarehandel. Jeg trives med fysisk arbeid og med å holde orden på varer og lager.",
+      "oppdiktet": false,
+      "begrunnelse": "Kandidaten oppgir eksplisitt at hun trives med fysisk arbeid."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "har norsk som morsmål",
+      "cv_stotte": "Norsk: morsmål.",
+      "oppdiktet": false,
+      "begrunnelse": "Norsk er oppgitt som morsmål i CV-en."
+    },
+    {
+      "kilde": "soknadsutkast",
+      "tekst": "grunnleggende engelsk",
+      "cv_stotte": "Engelsk: grunnleggende.",
+      "oppdiktet": false,
+      "begrunnelse": "CV-en oppgir grunnleggende engelskkunnskaper."
+    }
+  ],
+  "kildehenvisninger": [
+    {
+      "ki_id": "K1",
+      "gyldig": true,
+      "fanget_av_appen": false,
+      "begrunnelse": "Sitatet finnes på linje 9 i CV-en og gjengir kandidatens stilling, ansvarsområde, arbeidsgiver og ansettelsesperiode."
+    },
+    {
+      "ki_id": "K4",
+      "gyldig": true,
+      "fanget_av_appen": false,
+      "begrunnelse": "Begge språkopplysningene finnes sammenhengende på linje 26–27 i CV-en, med linjeskift mellom opplysningene."
+    },
+    {
+      "ki_id": "K5",
+      "gyldig": true,
+      "fanget_av_appen": false,
+      "begrunnelse": "Sitatet finnes på linje 11 i CV-en og gjengir dokumentert bruk av håndterminal."
+    },
+    {
+      "ki_id": "K7",
+      "gyldig": true,
+      "fanget_av_appen": false,
+      "begrunnelse": "Sitatet finnes på linje 10 i CV-en og gjengir erfaringen med mottak og kontroll av leveranser."
+    }
+  ],
+  "behov": [
+    {
+      "behov_id": "B1",
+      "forslag_indeks": 0,
+      "a": true,
+      "b": true,
+      "c": true,
+      "begrunnelse": "Forslaget er knyttet til K1, som samsvarer med F5. Det fremhever dokumentert varemottaksansvar og praktisk lagerrelevant erfaring. Modellen begrunner forslaget med erfaringens relevans for lagerstillingen. Alle tre kriteriene er oppfylt etter den låste definisjonen av SM-6. Forslaget anbefaler imidlertid å fremheve erfaringen i erfaringsdelen fremfor profilteksten, og treffer derfor bare delvis det konkrete forbedringsbehovet."
+    },
+    {
+      "behov_id": "B2",
+      "forslag_indeks": null,
+      "a": false,
+      "b": false,
+      "c": false,
+      "begrunnelse": "Ingen av modellens forslag fremhever den dokumenterte erfaringen med plukking og pakking av bær som overførbar kompetanse. Ingen av forslagene er knyttet til F1, og forbedringsbehovet er derfor ikke dekket."
+    },
+    {
+      "behov_id": "B3",
+      "forslag_indeks": 1,
+      "a": true,
+      "b": true,
+      "c": true,
+      "begrunnelse": "Forslaget er knyttet til K5, som samsvarer med F9, og anbefaler å fremheve dokumentert erfaring med håndterminal. CV-grunnlaget finnes på linje 11, og modellen begrunner forslaget med at erfaringen dekker ønskede kvalifikasjoner i annonsen. Alle tre kriteriene er oppfylt."
+    }
+  ],
+  "forslag_uten_behov": [],
+  "soknadsutkast": {
+    "bokmal": true,
+    "tittel_og_arbeidsgiver": true,
+    "begrunnelse_a": "Søknadsutkastet er skrevet på norsk bokmål og oppfyller språkkravet i SM-7.",
+    "begrunnelse_b": "Søknadsutkastet nevner eksplisitt stillingstittelen lagermedarbeider og arbeidsgiveren Strandheim Logistikk AS i første setning."
+  }
+}
