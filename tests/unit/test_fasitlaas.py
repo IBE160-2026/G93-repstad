@@ -38,6 +38,9 @@ REGLER = (
     "eval/budsjett.py",
     "eval/laaskontroll.py",
     "eval/kjor_utvikling.py",
+    # Utvidet i Story 4.5 (godkjent av Syvert 2026-12-14): kontroll og resultattabell.
+    "eval/kontroller_vurderinger.py",
+    "eval/lag_resultattabell.py",
 )
 SEKSJONER = {"laast", "fasit", "testdata", "regler"}
 LOKALE_FILER = re.compile(r"^(\.DS_Store|.*\.swp|.*~)$")

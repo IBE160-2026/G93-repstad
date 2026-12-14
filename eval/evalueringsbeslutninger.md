@@ -119,17 +119,39 @@ Syvert godkjente 2026-12-14 at `eval/fasit-laas.json` utvides fra 21 til 26 file
 - **App-filene er bevisst holdt utenfor låsen.** De kontrolleres i forhåndskontrollen nedenfor.
 - **Fasitlåsen er en integritetskontroll, ikke en garanti mot manipulering.** Den oppdager utilsiktede eller ikke-dokumenterte endringer i de låste filene. Den kan ikke hindre at noen med skrivetilgang endrer både en fil og låsefila. Git-historikken og denne fila er sporet for slike endringer.
 
+### Utvidelse av fasitlåsen fra 26 til 28 filer (2026-12-14, Story 4.5)
+
+Syvert godkjente 2026-12-14 at låsen utvides med vurderingsverktøyet. Det ble gjort før den formelle evalueringen (det fantes ingen `eval/logg/forsok.jsonl`), og før noen formelle KI-svar var kjent:
+
+| Fil | Begrunnelse | SHA-256 |
+|---|---|---|
+| `eval/kontroller_vurderinger.py` (ny) | Binder hvert vurderingsskjema til loggen, råsvaret og fasiten, og kontrollerer at skjemaet dekker hele råsvaret. Hindrer at ufullstendige vurderinger regnes som bestått. | `9140ee602c39cad4a0053fa8b8fc62cb0f446c2f8e141068cb1a799293169294` |
+| `eval/lag_resultattabell.py` (ny) | Lager resultattabellen etter faste regler. Hindrer tilpasning etter at svarene er kjent. | `46c2aacdaa3acdda14ece226fed2d6df4f9b661b58283b3a4cb11e28c523d076` |
+| `eval/laaskontroll.py` (endret med vilje) | Er selv låst. `REGLER` er utvidet med de to filene, og ingenting annet er endret i fila. | gammel `06bb20712c26eae7b222548a8b7d86ed97d9207ee6dd8c53b5b2896c3cc34989`, ny `21af51b525ecfa29d6ff3b071a4193c0e2f5b4dc9bd577f88a9ee60b063a5b0d` |
+
+- De øvrige 25 hashene og låsedatoen (`laast: 2026-12-14`) er uendret. Låsefila ble erstattet atomisk.
+- `eval/lag_vurderingsutkast.py` og `eval/forhandskontroll.py` er ikke låst. Feil i utkastet fanges av kontrollen, og forhåndskontrollen er dekket av baselinediffen.
+
+
 ### Forhåndskontroll mot godkjent Git-commit
 
-Versjonsnumrene i plan-posten (modell, `PROMPTVERSJON`, `SKJEMAVERSJON`, SDK-versjon og innstillinger) er **ikke alene bevis på at implementasjonen er uendret**. Derfor gjøres denne kontrollen før første formelle kjøring **og på nytt før hver gjenopptakelse**, og resultatet føres i en ny, datert linje nederst i fila:
+Versjonsnumrene i plan-posten (modell, `PROMPTVERSJON`, `SKJEMAVERSJON`, SDK-versjon og innstillinger) er **ikke alene bevis på at implementasjonen er uendret**. Derfor kjøres forhåndskontrollen før første formelle kjøring **og på nytt før hver gjenopptakelse** (revidert og godkjent av Syvert 2026-12-14, Story 4.5):
 
-1. `git status --porcelain` er tom. Eneste unntak er `eval/logg/` ved gjenopptakelse.
-2. `git rev-parse HEAD` er lik `git rev-parse origin/main`, og begge er lik den godkjente commiten for Story 4.4. Hashen føres inn.
-3. `git diff <godkjent commit> -- app/ eval/ data/ pyproject.toml uv.lock` er tom. Det omfatter appkode, prompt, modell, skjema, innstillinger, avhengigheter, fasit, testdata og evalueringsskriptene. Eneste unntak er `eval/logg/` ved gjenopptakelse.
-4. Låsekontrollen er grønn. Det formelle skriptet kontrollerer den selv før hver kjøring, og `tests/unit/test_fasitlaas.py` består.
-5. Konsollen er lest av, og `startforbruk` er notert.
+```
+git fetch origin
+uv run --offline --locked --no-sync python eval/forhandskontroll.py --baseline <godkjent implementasjonscommit>
+```
+
+- **Baselinen er den godkjente implementasjonscommiten**, ikke HEAD. Commits med bare dokumentasjon og logger etter baselinen er tillatt. Kravet er at HEAD er lik `origin/main` (alt er pushet), og at baselinen er en forfar av HEAD.
+- **Beskyttet omfang:** `app/`, `data/fasit/`, `data/testdata/`, `data/utviklingseksempler/`, `eval/*.py`, `eval/FORMAT.md`, `eval/fasit-laas.json`, `pyproject.toml` og `uv.lock`. Innenfor omfanget skal det ikke finnes sporede eller usporede endringer, og diffen mot baselinen skal være tom.
+- **Låsekontrollen** skal være grønn.
+- **Installert `anthropic`-versjon** (fra installasjonen, ikke dokumentasjonen) skal være lik versjonen i `uv.lock`.
+- **Ved gjenopptakelse:** planen i den formelle loggen skal ha samme SDK-versjon og samme fasitlås som nå.
+- **Utenfor omfanget:** dokumentasjon (`eval/*.md` utenom `FORMAT.md`, `.logs/`, `_bmad-output/`), `eval/logg/` og `eval/vurderinger/`. De gjennomgås og dokumenteres likevel. Resultatet av hver kontroll føres som en ny, datert linje nederst i denne fila, med baseline-commit, HEAD og utfall. Fila er utenfor omfanget, så dokumentasjonen bryter ikke kontrollen.
+- Konsollen leses av før kjøringen, og `startforbruk` noteres.
 
 Avvik gir stopp. Ingen kjøring skjer før avviket er lagt fram for Syvert.
+
 
 **Konsollavstemmingen for U1 og U2 står fortsatt åpen** til forbruket er registrert i konsollen og sammenlignet med de beregnede kostnadene.
 
