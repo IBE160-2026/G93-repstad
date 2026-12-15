@@ -164,7 +164,7 @@ I vanlig modus analyserer appen din egen tekst med Anthropics modell `claude-hai
 5. Under «Søknadsutkast» kan du redigere og kopiere utkastet, og bruke «Analyser på nytt» eller «Generer nytt søknadsutkast» ved behov.
 6. Avvises nøkkelen, velger du «Gå til demomodus» eller «Lukk» i varselboksen. «Gå til demomodus» tømmer innlimt tekst, resultater og søknadsutkast.
 
-**Hva som er prøvd med ekte API-kall:** analysekallet (kravanalyse, forslag og første søknadsutkast) er kjørt med ekte API-nøkkel gjennom evalueringsskriptene, i utviklingstestene U1 og U2 og i den formelle evalueringen E1, til sammen åtte kall. Ikke alle funksjonene i vanlig modus er prøvd med ekte API-kall: nytt søknadsutkast og bruk fra nettleseren er bare testet mot en mock-port. En manuell røyktest av vanlig modus med ekte nøkkel er planlagt i Story 5.4.
+**Hva som er prøvd med ekte API-kall:** analysekallet (kravanalyse, forslag og første søknadsutkast) er kjørt med ekte API-nøkkel gjennom evalueringsskriptene, i utviklingstestene U1 og U2 og i den formelle evalueringen E1, til sammen åtte kall. I tillegg ble vanlig modus prøvd manuelt fra nettleseren med ekte nøkkel 2026-12-15 (røyktest, Story 5.4). Røyktesten omfattet analyse, ny analyse, nytt søknadsutkast, redigering og kopiering, og ett forsøk med bevisst ugyldig nøkkel som ga feilmeldingen og overgang til demomodus. Syvert bekreftet at de funksjonelle stegene besto, inkludert eksplisitt bekreftelse før erstatning av redigert utkast. Utklippstavlekontrollen bekreftet bare markøren `RØYKTEST-REDIGERT`, ikke hele teksten. Eksakt E2-kode og leverandørrespons ble ikke uavhengig kontrollert; «Gå til demomodus» ble prøvd manuelt, mens «Lukk» bare er dekket av automatiske tester. Skjermbilder er oppgitt for analyse, ny analyse og overgangen til demomodus; de ligger ikke i repoet og er ikke kontrollert av Codex. Røyktesten er ikke en del av evalueringen og dokumenterer ikke KI-kvalitet. Se [røyktestrapporten](_bmad-output/implementation-artifacts/royktest-5-4.md).
 
 ### Miljøvariabler og API-nøkler
 
@@ -233,7 +233,7 @@ Den formelle evalueringen E1 ble kjørt 14.12.2026 med `claude-haiku-5-5`, promp
 - **Oppdiktede påstander:** T3 og T6 har én oppdiktet påstand hver (SM-1). Begge funnene bygger på dokumenterte metodiske tolkninger: i T3 er en negativ påstand regnet som oppdiktet, og i T6 er en tvetydig formulering klassifisert konservativt. Se avsnitt 3 og 4 i [`eval/resultattabell-E1-tillegg.md`](eval/resultattabell-E1-tillegg.md).
 - **Forbedringsforslagene** dekker ikke alle forbedringsbehovene i T2, T3, T4 og T6 (SM-6). T3 har feil status på to av åtte krav (SM-4).
 - **Det som var i orden:** det var ingen ugyldige kildehenvisninger (SM-2), og bokmål, stillingstittel og arbeidsgiver var riktige i alle utkastene (SM-7).
-- **Kostnad:** den lokalt beregnede API-kostnaden for hele prosjektet hittil er omtrent 0,10 kr, av et budsjett på 200 kr. Det er ikke et endelig bekreftet fakturert beløp: avstemmingen mot Anthropic Console er foreløpig og delvis.
+- **Kostnad:** den lokalt beregnede API-kostnaden for U1, U2 og E1 før røyktesten er omtrent 0,10 kr, av et budsjett på 200 kr. Røyktesten er ikke inkludert. Tokenforbruket før røyktesten (27 755 input og 11 107 output) var avstemt mot Anthropic Console ifølge Syverts avlesning 15.12.2026 kl. 00:45. Faktisk fakturert kostnad er ikke verifisert. Omtrent 0,23 kr var et konservativt forhåndsestimat for røyktesten, ikke en garantert øvre grense eller målt kostnad. Konsolloversikten var ikke oppdatert etter røyktesten; saldoendringen fra 5,00 til 4,99 USD fastslår ikke røyktestens eksakte kostnad. Kostnadsavstemmingen er delvis oppfylt og følges opp i Story 5.5.
 
 **Metodiske begrensninger som påvirker hvor mye resultatene kan brukes til:**
 - **Én formell kjøring per testkombinasjon** (reserveplanen i NFR-13, valgt før kjøringen). Variasjonen mellom kjøringer er derfor ikke undersøkt.
@@ -330,7 +330,7 @@ Metode, måletabeller, avvik og sjekkliste: [`tilgjengelighetskontroll-5-2.md`](
 - **Vurderingene er KI-assistert:** vurderingsforslagene er utarbeidet av ChatGPT og godkjent av én vurderer, Syvert. Det er ingen uavhengig menneskelig evaluering.
 - **Én formell kjøring per testkombinasjon:** variasjonen mellom kjøringer er ikke undersøkt.
 - **Promptene for ny analyse og nytt søknadsutkast er ikke evaluert formelt.** Evalueringen dekker bare den første analysen med utkast.
-- **Vanlig modus er bare delvis prøvd med ekte API-kall:** analysekallet er kjørt via evalueringsskriptene, men nytt søknadsutkast og bruk fra nettleseren er ikke prøvd. Det samme gjelder gjenkjenningen av avvist nøkkel, kredittfeil og loggingen, som er testet med en falsk klient.
+- **Vanlig modus er bare delvis prøvd med ekte API-kall:** analysen, den nye analysen, nytt søknadsutkast og en avvist nøkkel er prøvd én gang hver i røyktesten (Story 5.4). Kredittfeil og loggingen er ikke prøvd med ekte kall, men er testet med en falsk klient.
 - **FR-15 og `mangler.json`:** FR-15 er ikke oppfylt for en testkombinasjon som står i `data/lagrede-svar/mangler.json`. Fila finnes ikke nå, fordi alle seks har et gyldig lagret svar.
 - **Plattformer og NFR-17:**
   - Appen er bare verifisert på macOS (x86_64).
