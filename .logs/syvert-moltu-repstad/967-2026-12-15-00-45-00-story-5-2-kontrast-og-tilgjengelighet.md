@@ -32,3 +32,7 @@ Måle kontrasten i den ferdige appen i begge modusene og kontrollere tastaturbru
 
 ### Åpne punkter
 - Skjermlesere, andre nettlesere, zoom og mobil er ikke kontrollert. Dette er dokumentert som en begrensning, og det er ingen oppfølging før leveransen.
+
+## 2026-12-15 kl. 00:47 — Syvert Moltu Repstad (korrigering)
+
+**Korrigering av tidsstempelet:** tidspunktet 00:45 i filnavnet og i overskriften over var anslått, ikke det faktiske tidspunktet da loggen ble skrevet. Loggcommiten `b409215` har tidsstempelet 2026-12-15 kl. 00:35:03, så loggen ble skrevet før det. Filnavnet beholdes, så lenker og Git-historikk ikke endres.
