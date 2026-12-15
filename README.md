@@ -14,7 +14,7 @@ En lokal webapp som sammenligner en CV med en stillingsannonse ved hjelp av KI. 
 - **Formål i emnet:** vise utvikling, testing og kvalitetssikring av en KI-basert app. Det gjelder særlig at KI-kvaliteten evalueres for seg, mot en fasit, og ikke tas for gitt fordi programvaretestene består.
 
 **Leveransestatus:**
-- Funksjonaliteten som er beskrevet under, er implementert, og den er dekket av automatiske tester med mock-port og lagrede svar. Det betyr ikke at hvert enkelt krav (FR-1–FR-22) er verifisert og oppfylt hver for seg. Den endelige kravkontrollen gjøres i Story 5.5.
+- Funksjonaliteten som er beskrevet under, er implementert, og den er dekket av automatiske tester med mock-port og lagrede svar. Det betyr ikke at hvert enkelt krav (FR-1–FR-22) er verifisert og oppfylt hver for seg. Story 5.5 har nå gjennomført den endelige kravkontrollen; status og begrunnelser står i [leveransekontrollen](_bmad-output/implementation-artifacts/leveransekontroll-5-5.md).
 - Demomodus viser de faktiske KI-svarene fra den formelle evalueringen, og appen kan brukes uten API-nøkkel.
 - Den formelle evalueringen ga «ikke bestått» på KI-kvalitet for alle seks testkombinasjonene (se [Evaluering og resultater](#evaluering-og-resultater)).
 - Hva som ikke er oppfylt eller verifisert, står i [Kjente begrensninger](#kjente-begrensninger).
@@ -233,7 +233,7 @@ Den formelle evalueringen E1 ble kjørt 14.12.2026 med `claude-haiku-5-5`, promp
 - **Oppdiktede påstander:** T3 og T6 har én oppdiktet påstand hver (SM-1). Begge funnene bygger på dokumenterte metodiske tolkninger: i T3 er en negativ påstand regnet som oppdiktet, og i T6 er en tvetydig formulering klassifisert konservativt. Se avsnitt 3 og 4 i [`eval/resultattabell-E1-tillegg.md`](eval/resultattabell-E1-tillegg.md).
 - **Forbedringsforslagene** dekker ikke alle forbedringsbehovene i T2, T3, T4 og T6 (SM-6). T3 har feil status på to av åtte krav (SM-4).
 - **Det som var i orden:** det var ingen ugyldige kildehenvisninger (SM-2), og bokmål, stillingstittel og arbeidsgiver var riktige i alle utkastene (SM-7).
-- **Kostnad:** den lokalt beregnede API-kostnaden for U1, U2 og E1 før røyktesten er omtrent 0,10 kr, av et budsjett på 200 kr. Røyktesten er ikke inkludert. Tokenforbruket før røyktesten (27 755 input og 11 107 output) var avstemt mot Anthropic Console ifølge Syverts avlesning 15.12.2026 kl. 00:45. Faktisk fakturert kostnad er ikke verifisert. Omtrent 0,23 kr var et konservativt forhåndsestimat for røyktesten, ikke en garantert øvre grense eller målt kostnad. Konsolloversikten var ikke oppdatert etter røyktesten; saldoendringen fra 5,00 til 4,99 USD fastslår ikke røyktestens eksakte kostnad. Kostnadsavstemmingen er delvis oppfylt og følges opp i Story 5.5.
+- **Kostnad:** Konsollavlesningen 15.12.2026 kl. 07:35 viste at oversiktene sist var oppdatert 07:06 CET. De registrerte siste-30-dagers-tallene var 36 697 input-tokens og 13 860 output-tokens. Før røyktesten var tilsvarende tall 27 755 og 11 107; differansen er 8 942 input og 2 753 output, som med forbehold om annen aktivitet kan knyttes til røyktesten. Lokalt beregnet kostnad for U1, U2 og E1 før røyktesten er omtrent 0,10 kr. Beregnet kostnad for differansen er 0,0022707 USD, omtrent 0,0272484 kr ved 12 kr/USD, og samlet beregnet kostnad er 0,0105997 USD, omtrent 0,1271964 kr. Dette er beregninger, ikke eksakt fakturering. Konsollen viste fortsatt 0,01 USD total kostnad og 0,01 USD tokenkostnad, avrundet. Røyktestens forbruk kan derfor knyttes til differansen med forbehold, men kan ikke avstemmes per enkeltkall eller som faktisk fakturert beløp. Kostnadsavstemmingen er delvis oppfylt.
 
 **Metodiske begrensninger som påvirker hvor mye resultatene kan brukes til:**
 - **Én formell kjøring per testkombinasjon** (reserveplanen i NFR-13, valgt før kjøringen). Variasjonen mellom kjøringer er derfor ikke undersøkt.
@@ -334,7 +334,7 @@ Metode, måletabeller, avvik og sjekkliste: [`tilgjengelighetskontroll-5-2.md`](
 - **FR-15 og `mangler.json`:** FR-15 er ikke oppfylt for en testkombinasjon som står i `data/lagrede-svar/mangler.json`. Fila finnes ikke nå, fordi alle seks har et gyldig lagret svar.
 - **Plattformer og NFR-17:**
   - Appen er bare verifisert på macOS (x86_64).
-  - NFR-17, verifiseringen fra en ny klone, er ikke gjennomført på et annet operativsystem. Kontrollen fra ny klone gjøres i Story 5.5.
+  - NFR-17 er verifisert fra en fersk GitHub-klone på macOS. Kontroll på et annet operativsystem er ikke gjennomført.
   - Evalueringsskriptene krever Unix og virker ikke på Windows.
 - **Appen er ikke publisert.** Den kjører bare lokalt, og det er ikke et krav i emnet å publisere den (LF-4).
 
