@@ -28,12 +28,12 @@ context:
 - [x] Budsjettet ble kontrollert før kallene med et konservativt forhåndsestimat på omtrent 0,23 kr for røyktesten (ikke en garantert øvre grense eller målt kostnad), og Syvert godkjente kallene.
 - [x] Én analyse, én ny analyse og ett nytt søknadsutkast er gjort med U1. Resultatene og kildehenvisningene ble vist, og utkastet ble redigert og kopiert. Syvert bekreftet eksplisitt erstatning av det redigerte utkastet. Utklippstavlekontrollen bekreftet bare `RØYKTEST-REDIGERT`, ikke samsvar for hele teksten.
 - [x] Syvert bekreftet en feilmelding ved ugyldig nøkkel; eksakt E2-kode og leverandørrespons ble ikke uavhengig kontrollert. «Gå til demomodus» er prøvd manuelt; «Lukk» er bare dekket av de automatiske testene.
-- [ ] **Delvis:** konsollen ble lest før og etter, men oversikten var ikke oppdatert etter røyktesten. Faktisk forbruk og kostnad for røyktesten er derfor ikke avstemt og står som åpent punkt til konsollkontrollen i Story 5.5 (SM-10).
+- [ ] **Delvis:** ny konsollavlesning 15.12 kl. 07:35 viste 36 697 input- og 13 860 output-tokens, mot 27 755 og 11 107 før røyktesten. Differansen kan med forbehold knyttes til røyktesten, men aggregert oversikt, avrundet kostnad på 0,01 USD og manglende kostnad per kall gjør at faktisk fakturert kostnad fortsatt ikke er avstemt (SM-10).
 - [x] Resultat, dato, modell og promptversjon er ført uten nøkkelverdier. Det står at røyktesten ikke er en del av evalueringen.
 
 ## Arbeidsnotater
 
-- Tokenforbruket for U1, U2 og E1 (27 755 input og 11 107 output) stemmer med konsollen ifølge Syverts avlesning kl. 00:45. Omtrent 0,10 kr gjelder lokal beregning for disse kjøringene før røyktesten; faktisk fakturert kostnad er ikke verifisert. Saldoendringen fra 5,00 til 4,99 USD fastslår ikke røyktestens kostnad.
+- Tokenforbruket for U1, U2 og E1 (27 755 input og 11 107 output) stemte med konsollen ifølge Syverts avlesning kl. 00:45. Ny avlesning 15.12 kl. 07:35 viste 36 697 input og 13 860 output, sist oppdatert kl. 07:06 CET. Differansen er 8 942 input og 2 753 output. Omtrent 0,10 kr gjelder lokal beregning for kjøringene før røyktesten; differansen er beregnet til omtrent 0,0272484 kr, ikke faktisk fakturert kostnad.
 - Syvert rapporterte ingen funksjonelle feil i de prøvde stegene. Skjermbilder av steg 1, 2 og overgangen i steg 5 er oppgitt, men finnes ikke i repoet og er ikke kontrollert av Codex.
 - Storyen beholdes som `done` etter Syverts beslutning, selv om kostnadsavstemmingen bare er delvis oppfylt. Ingen nye API-kall er tillatt.
 - **Uendret:** låsen (28 filer, 0 avvik), forsøksloggene (2 av 2) og demofilene (6 av 6).

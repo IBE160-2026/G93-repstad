@@ -39,12 +39,14 @@ Resultatene nedenfor bygger på Syverts manuelle bekreftelser. De er ikke gjenta
 - automatisk påfylling av, forbruksgrense 500 USD per måned
 - oversikten sist oppdatert 2026-12-14 kl. 23:02 UTC
 
-**Oppdatert avstemming av tokenforbruket:** ifølge Syverts konsollavlesning stemmer tokenantallet med de lokale loggene for U1, U2 og E1 før røyktesten:
+**Oppdatert avstemming av tokenforbruket:** Syverts konsollavlesning 15.12.2026 kl. 07:35 viste at oversikten sist var oppdatert kl. 07:06 CET. Før røyktesten stemte tokenantallet med de lokale loggene for U1, U2 og E1:
 - `eval/logg/utvikling.jsonl` (U1 og U2): 6 415 input og 2 538 output
 - `eval/logg/forsok.jsonl` (E1): 21 340 input og 8 569 output
 - til sammen 27 755 input og 11 107 output
 
 **Det fakturerte beløpet er ikke verifisert.** Konsollen viser beløpene avrundet til hele cent.
+
+**Ny konsollavlesning etter røyktesten:** siste 30 dager viste 36 697 input-tokens og 13 860 output-tokens. Differansen fra avlesningen før røyktesten er 8 942 input og 2 753 output, til sammen 11 695 tokens. Differansen kan med forbehold knyttes til røyktesten dersom det ikke var annen aktivitet mellom avlesningene, men oversikten er aggregert og viser ikke kostnad per enkeltkall. Med de dokumenterte prisantakelsene er differansen lokalt beregnet til 0,0022707 USD, omtrent 0,0272484 kr ved 12 kr/USD. Samlet beregnet kostnad fra de oppdaterte tokenverdiene er 0,0105997 USD, omtrent 0,1271964 kr.
 
 **Budsjettet før kallene:**
 - Planleggingsgrunnlaget var 0,18 kr: det høyeste av den lokale beregningen for U1, U2 og E1 (omtrent 0,10 kr, uten røyktesten) og et anslag basert på konsollens avrundede verdi (0,015 USD × antatt budsjettkurs 12 kr/USD). Dette er et beregningsgrunnlag, ikke bekreftet fakturert kostnad.
@@ -57,7 +59,7 @@ Resultatene nedenfor bygger på Syverts manuelle bekreftelser. De er ikke gjenta
 - 0,00 USD for nettsøk, kodekjøring og kjøretid for økter
 - oversikten **fortsatt sist oppdatert 2026-12-14 kl. 23:02 UTC**, altså før røyktesten
 
-**Røyktestens forbruk er ikke avstemt.** Tokenforbruket og kostnaden vises ikke i konsollen ennå. Endringen i kredittsaldoen fra 5,00 til 4,99 USD er avrundet og kan ikke knyttes sikkert til røyktesten. Om API-forsøket med ugyldig nøkkel kostet noe, er heller ikke kjent; det antas ikke å være gratis. Kostnadsavstemmingen er delvis oppfylt og står som åpent punkt til ny konsollkontroll i Story 5.5.
+**Røyktestens forbruk er delvis avstemt.** Token-differansen kan med forbehold knyttes til røyktesten, men faktisk fakturert kostnad, kostnad per kall og eventuell kostnad for ugyldig nøkkel er ikke verifisert. Konsollens viste 0,01 USD er avrundet. Kostnadsavstemmingen er derfor fortsatt delvis oppfylt.
 
 ## Konklusjon
 
